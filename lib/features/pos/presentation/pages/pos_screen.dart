@@ -20,8 +20,8 @@ class _PosScreenState extends State<PosScreen> {
 
   final List<CartItem> _cart = [];
   final Map<String, int> _availableQtyById = {};
-  final List> _products = [];
-  List> _filteredProducts = [];
+  final List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _filteredProducts = [];
 
   bool _loading = true;
   bool _processing = false;
@@ -126,7 +126,7 @@ class _PosScreenState extends State<PosScreen> {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
       if (query.isEmpty) {
-        _filteredProducts = List>.from(_products);
+        _filteredProducts = List<Map<String, dynamic>>.from(_products);
         return;
       }
       _filteredProducts = _products.where((p) {
@@ -227,6 +227,24 @@ class _PosScreenState extends State<PosScreen> {
         );
       }
     });
+  }
+
+  void _increaseCartQty(int index) {
+    if (index < 0 || index >= _cart.length) return;
+
+    final item = _cart[index];
+    final maxQty = _availableQtyById[item.productId] ?? 0;
+    if (item.qty >= maxQty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('الحد الأقصى المتاح في المخزون هو $maxQty'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    setState(() => item.qty++);
   }
 
   void _removeFromCart(int index) {
@@ -369,7 +387,6 @@ class _PosScreenState extends State<PosScreen> {
 
       try {
         await ReceiptService.printReceipt(
-          context: context,
           shopName: _shopName, // استخدام اسم المحل من الداتابيز
           shopPhone: _shopPhone, // استخدام رقم التليفون من الداتابيز
           items: receiptItems,
@@ -616,4 +633,71 @@ class _PosScreenState extends State<PosScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: const Icon(
+                              tooltip: 'تقليل الكمية',
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed: _processing ? null : () => _removeFromCart(i),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              child: Text(
+                                '${c.qty}',
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: 'زيادة الكمية',
+                              icon: const Icon(Icons.add_circle_outline),
+                              onPressed: _processing ? null : () => _increaseCartQty(i),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'الإجمالي',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      '${_total.toStringAsFixed(2)} ج.م',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: _cart.isEmpty || _processing ? null : _showCheckoutDialog,
+                    icon: _processing
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.point_of_sale),
+                    label: Text(_processing ? 'جارٍ إتمام البيع...' : 'إتمام البيع'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
