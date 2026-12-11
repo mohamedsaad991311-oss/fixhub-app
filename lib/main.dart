@@ -44,8 +44,6 @@ Future<void> main() async {
     debugPrint('✅ Supabase initialized');
     debugPrint('🔑 Supabase URL: ${AppEnv.supabaseUrl}');
     debugPrint(
-        '🔑 Supabase Key (first 30): ${AppEnv.supabaseAnonKey.substring(0, 30)}...');
-    debugPrint(
         '🔑 Supabase isLoggedIn: ${Supabase.instance.client.auth.currentSession != null}');
     debugPrint(
         '🔑 Supabase currentUser: ${Supabase.instance.client.auth.currentUser?.id}');

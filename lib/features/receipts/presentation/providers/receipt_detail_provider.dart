@@ -13,6 +13,7 @@ import 'receipts_list_provider.dart'; // ✅ جديد: عشان ريفريش ا�
 class ReceiptDetailState {
   final String receiptId;
   final Receipt? receipt;
+  final String? devicePassword;
   final List<Map<String, dynamic>> statusHistory;
   final bool isLoading;
   final bool isUpdating;
@@ -21,6 +22,7 @@ class ReceiptDetailState {
   const ReceiptDetailState({
     required this.receiptId,
     this.receipt,
+    this.devicePassword,
     this.statusHistory = const [],
     this.isLoading = false,
     this.isUpdating = false,
@@ -34,6 +36,8 @@ class ReceiptDetailState {
     String? receiptId,
     Receipt? receipt,
     bool clearReceipt = false,
+    String? devicePassword,
+    bool clearDevicePassword = false,
     List<Map<String, dynamic>>? statusHistory,
     bool? isLoading,
     bool? isUpdating,
@@ -44,6 +48,7 @@ class ReceiptDetailState {
       receiptId: receiptId ?? this.receiptId,
       receipt: clearReceipt ? null : (receipt ?? this.receipt),
       statusHistory: statusHistory ?? this.statusHistory,
+      devicePassword: devicePassword ?? (clearDevicePassword ? null : this.devicePassword),
       isLoading: isLoading ?? this.isLoading,
       isUpdating: isUpdating ?? this.isUpdating,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -90,10 +95,13 @@ class ReceiptDetailNotifier extends StateNotifier<ReceiptDetailState> {
       }
 
       final history = await _service.getStatusHistory(state.receiptId);
+      final devicePassword = await _service.getDevicePassword(state.receiptId);
 
       state = state.copyWith(
         receipt: receipt,
         statusHistory: history,
+        devicePassword: devicePassword,
+        clearDevicePassword: true,
         isLoading: false,
       );
     } catch (e) {
@@ -110,7 +118,8 @@ class ReceiptDetailNotifier extends StateNotifier<ReceiptDetailState> {
       final receipt = await _service.getById(state.receiptId);
       if (receipt == null) return;
       final history = await _service.getStatusHistory(state.receiptId);
-      state = state.copyWith(receipt: receipt, statusHistory: history);
+      final devicePassword = await _service.getDevicePassword(state.receiptId);
+      state = state.copyWith(receipt: receipt, statusHistory: history, devicePassword: devicePassword, clearDevicePassword: true);
     } catch (e) {
       debugPrint('ReceiptDetailNotifier.refresh error: $e');
     }

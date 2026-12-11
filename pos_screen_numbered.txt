@@ -1,0 +1,619 @@
+1:// lib/features/pos/presentation/pages/pos_screen.dart
+2:
+3:import 'package:flutter/material.dart';
+4:import 'package:supabase_flutter/supabase_flutter.dart';
+5:import '../../data/models/cart_item.dart';
+6:import '../../data/services/sales_service.dart';
+7:import '../../data/services/receipt_service.dart';
+8:import '../../../inventory/presentation/pages/inventory_list_v2_page.dart';
+9:
+10:class PosScreen extends StatefulWidget {
+11:  const PosScreen({super.key});
+12:
+13:  @override
+14:  State<PosScreen> createState() => _PosScreenState();
+15:}
+16:
+17:class _PosScreenState extends State<PosScreen> {
+18:  final _sales = SalesService();
+19:  final _searchController = TextEditingController();
+20:
+21:  final List<CartItem> _cart = [];
+22:  final Map<String, int> _availableQtyById = {};
+23:  final List> _products = [];
+24:  List> _filteredProducts = [];
+25:
+26:  bool _loading = true;
+27:  bool _processing = false;
+28:  String? _error;
+29:  String? _tenantId;
+30:
+31:  // متغيرات المحل
+32:  String _shopName = 'FixHub';
+33:  String _shopPhone = 'غير مسجل';
+34:
+35:  @override
+36:  void initState() {
+37:    super.initState();
+38:    _bootstrap();
+39:    _searchController.addListener(_filterProducts);
+40:  }
+41:
+42:  @override
+43:  void dispose() {
+44:    _searchController.removeListener(_filterProducts);
+45:    _searchController.dispose();
+46:    super.dispose();
+47:  }
+48:
+49:  Future<void> _bootstrap() async {
+50:    try {
+51:      final client = Supabase.instance.client;
+52:      final user = client.auth.currentUser;
+53:      if (user == null) {
+54:        throw 'المستخدم غير مسجل دخول';
+55:      }
+56:
+57:      final staff = await client
+58:          .from('staff')
+59:          .select('tenant_id')
+60:          .eq('user_id', user.id)
+61:          .maybeSingle();
+62:
+63:      _tenantId = staff?['tenant_id'] as String?;
+64:      if (_tenantId == null || _tenantId!.trim().isEmpty) {
+65:        throw 'لم يتم العثور على tenant_id لهذا المستخدم';
+66:      }
+67:
+68:      // جلب بيانات المحل
+69:      final tenant = await client
+70:          .from('tenants')
+71:          .select('name, phone')
+72:          .eq('id', _tenantId!)
+73:          .maybeSingle();
+74:
+75:      if (tenant != null) {
+76:        final fetchedName = (tenant['name'] as String?)?.trim() ?? '';
+77:        final fetchedPhone = (tenant['phone'] as String?)?.trim() ?? '';
+78:        _shopName = fetchedName.isNotEmpty ? fetchedName : 'FixHub';
+79:        _shopPhone = fetchedPhone.isNotEmpty ? fetchedPhone : 'غير مسجل';
+80:      }
+81:
+82:      final inv = await client
+83:          .from('inventory')
+84:          .select(
+85:              'id, name, name_ar, selling_price, quantity, barcode, category, item_type')
+86:          .eq('tenant_id', _tenantId!)
+87:          .eq('is_shop_item', true)
+88:          .isFilter('deleted_at', null)
+89:          .limit(200);
+90:
+91:      _products.clear();
+92:      _availableQtyById.clear();
+93:
+94:      for (final row in (inv as List)) {
+95:        final id = row['id'].toString();
+96:        final qty = (row['quantity'] as num?)?.toInt() ?? 0;
+97:        _availableQtyById[id] = qty;
+98:        _products.add({
+99:          'id': id,
+100:          'name': row['name_ar'] ?? row['name'] ?? 'بدون اسم',
+101:          'name_en': row['name'] ?? '',
+102:          'price': (row['selling_price'] as num?)?.toDouble() ?? 0.0,
+103:          'qty': qty,
+104:          'barcode': row['barcode'] ?? '',
+105:          'category': row['category'] ?? '',
+106:          'item_type': row['item_type'] ?? 'accessory',
+107:        });
+108:      }
+109:
+110:      _filterProducts();
+111:      if (!mounted) return;
+112:      setState(() {
+113:        _error = null;
+114:        _loading = false;
+115:      });
+116:    } catch (e) {
+117:      if (!mounted) return;
+118:      setState(() {
+119:        _error = e.toString();
+120:        _loading = false;
+121:      });
+122:    }
+123:  }
+124:
+125:  void _filterProducts() {
+126:    final query = _searchController.text.trim().toLowerCase();
+127:    setState(() {
+128:      if (query.isEmpty) {
+129:        _filteredProducts = List>.from(_products);
+130:        return;
+131:      }
+132:      _filteredProducts = _products.where((p) {
+133:        final nameAr = p['name'].toString().toLowerCase();
+134:        final nameEn = p['name_en'].toString().toLowerCase();
+135:        final barcode = p['barcode'].toString().toLowerCase();
+136:        return nameAr.contains(query) ||
+137:            nameEn.contains(query) ||
+138:            barcode.contains(query);
+139:      }).toList();
+140:    });
+141:  }
+142:
+143:  IconData _getIconForProduct(Map<String, dynamic> p) {
+144:    if (p['item_type'] == 'phone_new') return Icons.phone_iphone;
+145:    if (p['item_type'] == 'phone_used') return Icons.phone_android;
+146:
+147:    final nameAr = (p['name'] ?? '').toString();
+148:    final nameEn = (p['name_en'] ?? '').toString().toLowerCase();
+149:    final cat = (p['category'] ?? '').toString();
+150:
+151:    if (cat == 'جراب' ||
+152:        nameAr.contains('جراب') ||
+153:        nameEn.contains('case') ||
+154:        nameEn.contains('cover')) {
+155:      return Icons.phone_iphone;
+156:    }
+157:    if (cat == 'اسكرينة' ||
+158:        nameAr.contains('اسكرين') ||
+159:        nameAr.contains('حماية') ||
+160:        nameEn.contains('screen') ||
+161:        nameEn.contains('glass')) {
+162:      return Icons.screen_lock_portrait;
+163:    }
+164:    if (cat == 'سماعة' ||
+165:        nameAr.contains('سماع') ||
+166:        nameAr.contains('هيدفون') ||
+167:        nameEn.contains('headphone') ||
+168:        nameEn.contains('earphone')) {
+169:      return Icons.headphones;
+170:    }
+171:    if (cat == 'شاحن' ||
+172:        nameAr.contains('شاحن') ||
+173:        nameEn.contains('charger')) {
+174:      return Icons.power;
+175:    }
+176:    if (cat == 'كابل' ||
+177:        nameAr.contains('كابل') ||
+178:        nameAr.contains('سلك') ||
+179:        nameEn.contains('cable')) {
+180:      return Icons.cable;
+181:    }
+182:    if (cat == 'باور بانك' ||
+183:        nameAr.contains('بطاري') ||
+184:        nameAr.contains('باور') ||
+185:        nameEn.contains('power') ||
+186:        nameEn.contains('battery')) {
+187:      return Icons.battery_charging_full;
+188:    }
+189:    return Icons.inventory_2_outlined;
+190:  }
+191:
+192:  void _addToCart(Map<String, dynamic> p) {
+193:    final productId = p['id'].toString();
+194:    final maxQty = _availableQtyById[productId] ?? ((p['qty'] as int?) ?? 0);
+195:    if (maxQty <= 0) {
+196:      ScaffoldMessenger.of(context).showSnackBar(
+197:        const SnackBar(
+198:          content: Text('الكمية غير متوفرة في المخزون'),
+199:          backgroundColor: Colors.orange,
+200:        ),
+201:      );
+202:      return;
+203:    }
+204:
+205:    final idx = _cart.indexWhere((c) => c.productId == productId);
+206:    final currentQty = idx >= 0 ? _cart[idx].qty : 0;
+207:    if (currentQty >= maxQty) {
+208:      ScaffoldMessenger.of(context).showSnackBar(
+209:        SnackBar(
+210:          content: Text('الحد الأقصى المتاح في المخزون هو $maxQty'),
+211:          backgroundColor: Colors.orange,
+212:        ),
+213:      );
+214:      return;
+215:    }
+216:
+217:    setState(() {
+218:      if (idx >= 0) {
+219:        _cart[idx].qty++;
+220:      } else {
+221:        _cart.add(
+222:          CartItem(
+223:            productId: productId,
+224:            name: p['name'].toString(),
+225:            price: ((p['price'] as num?)?.toDouble() ?? 0.0),
+226:          ),
+227:        );
+228:      }
+229:    });
+230:  }
+231:
+232:  void _removeFromCart(int index) {
+233:    setState(() {
+234:      if (_cart[index].qty > 1) {
+235:        _cart[index].qty--;
+236:      } else {
+237:        _cart.removeAt(index);
+238:      }
+239:    });
+240:  }
+241:
+242:  double get _total => _cart.fold(0.0, (a, b) => a + b.total);
+243:
+244:  Future<void> _showCheckoutDialog() async {
+245:    String paymentMethod = 'نقدي';
+246:    final customerNameController = TextEditingController();
+247:    final addressController = TextEditingController();
+248:    final paidAmountController =
+249:        TextEditingController(text: _total.toStringAsFixed(2));
+250:
+251:    final result = await showDialog<bool>(
+252:      context: context,
+253:      builder: (dialogContext) => AlertDialog(
+254:        title: const Text('إتمام البيع'),
+255:        content: SingleChildScrollView(
+256:          child: Column(
+257:            mainAxisSize: MainAxisSize.min,
+258:            children: [
+259:              DropdownButtonFormField<String>(
+260:                initialValue: paymentMethod,
+261:                decoration: const InputDecoration(labelText: 'طريقة الدفع'),
+262:                items: const [
+263:                  DropdownMenuItem(value: 'نقدي', child: Text('نقدي')),
+264:                  DropdownMenuItem(value: 'آجل', child: Text('آجل')),
+265:                  DropdownMenuItem(value: 'كاش', child: Text('كاش')),
+266:                  DropdownMenuItem(value: 'إنستاباي', child: Text('إنستاباي')),
+267:                ],
+268:                onChanged: (val) {
+269:                  if (val != null) {
+270:                    paymentMethod = val;
+271:                  }
+272:                },
+273:              ),
+274:              const SizedBox(height: 12),
+275:              TextField(
+276:                controller: customerNameController,
+277:                decoration:
+278:                    const InputDecoration(labelText: 'اسم العميل (اختياري)'),
+279:              ),
+280:              const SizedBox(height: 12),
+281:              TextField(
+282:                controller: addressController,
+283:                decoration:
+284:                    const InputDecoration(labelText: 'العنوان (اختياري)'),
+285:              ),
+286:              const SizedBox(height: 12),
+287:              TextField(
+288:                controller: paidAmountController,
+289:                keyboardType:
+290:                    const TextInputType.numberWithOptions(decimal: true),
+291:                decoration: const InputDecoration(labelText: 'المبلغ المدفوع'),
+292:              ),
+293:            ],
+294:          ),
+295:        ),
+296:        actions: [
+297:          TextButton(
+298:            onPressed: () => Navigator.pop(dialogContext, false),
+299:            child: const Text('إلغاء'),
+300:          ),
+301:          FilledButton(
+302:            onPressed: () => Navigator.pop(dialogContext, true),
+303:            child: const Text('تأكيد وطباعة'),
+304:          ),
+305:        ],
+306:      ),
+307:    );
+308:
+309:    final customerName = customerNameController.text.trim();
+310:    final address = addressController.text.trim();
+311:    final parsedPaid = double.tryParse(paidAmountController.text.trim());
+312:
+313:    customerNameController.dispose();
+314:    addressController.dispose();
+315:    paidAmountController.dispose();
+316:
+317:    if (result == true) {
+318:      await _checkout(
+319:        paymentMethod: paymentMethod,
+320:        customerName: customerName,
+321:        address: address,
+322:        paidAmount: parsedPaid ?? _total,
+323:      );
+324:    }
+325:  }
+326:
+327:  Future<void> _checkout({
+328:    required String paymentMethod,
+329:    required String customerName,
+330:    required String address,
+331:    required double paidAmount,
+332:  }) async {
+333:    if (_cart.isEmpty || _tenantId == null) {
+334:      return;
+335:    }
+336:
+337:    setState(() => _processing = true);
+338:    try {
+339:      final items = _cart
+340:          .map((c) => {
+341:                'product_id': c.productId,
+342:                'name': c.name,
+343:                'item_type': 'accessory',
+344:                'quantity': c.qty,
+345:                'unit_price': c.price,
+346:                'line_total': c.total,
+347:              })
+348:          .toList();
+349:
+350:      await _sales.createSaleInvoice(
+351:        tenantId: _tenantId!,
+352:        items: items,
+353:        paidAmount: paidAmount,
+354:        customerName: customerName.isEmpty ? null : customerName,
+355:      );
+356:
+357:      if (!mounted) {
+358:        return;
+359:      }
+360:
+361:      final receiptItems = _cart
+362:          .map((c) => {
+363:                'name': c.name,
+364:                'qty': c.qty,
+365:                'price': c.price,
+366:                'total': c.total,
+367:              })
+368:          .toList();
+369:
+370:      try {
+371:        await ReceiptService.printReceipt(
+372:          context: context,
+373:          shopName: _shopName, // استخدام اسم المحل من الداتابيز
+374:          shopPhone: _shopPhone, // استخدام رقم التليفون من الداتابيز
+375:          items: receiptItems,
+376:          totalAmount: _total,
+377:          paymentMethod: paymentMethod,
+378:          customerName: customerName,
+379:          address: address,
+380:          paidAmount: paidAmount,
+381:        );
+382:      } catch (printError) {
+383:        debugPrint('فشل الطباعة: $printError');
+384:      }
+385:
+386:      if (!mounted) {
+387:        return;
+388:      }
+389:
+390:      ScaffoldMessenger.of(context).showSnackBar(
+391:        const SnackBar(
+392:          content: Text('تم إتمام البيع بنجاح ✅'),
+393:          backgroundColor: Colors.green,
+394:        ),
+395:      );
+396:
+397:      setState(() {
+398:        _cart.clear();
+399:        _processing = false;
+400:      });
+401:      await _bootstrap();
+402:    } catch (e) {
+403:      if (!mounted) {
+404:        return;
+405:      }
+406:      setState(() => _processing = false);
+407:      ScaffoldMessenger.of(context).showSnackBar(
+408:        SnackBar(
+409:          content: Text('خطأ في البيع: $e'),
+410:          backgroundColor: Colors.red,
+411:        ),
+412:      );
+413:    }
+414:  }
+415:
+416:  @override
+417:  Widget build(BuildContext context) {
+418:    if (_loading) {
+419:      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+420:    }
+421:    if (_error != null) {
+422:      return Scaffold(
+423:        appBar: AppBar(title: const Text('نقطة البيع')),
+424:        body: Center(
+425:          child: Padding(
+426:            padding: const EdgeInsets.all(24),
+427:            child: Text(
+428:              _error!,
+429:              textAlign: TextAlign.center,
+430:              style: const TextStyle(color: Colors.red),
+431:            ),
+432:          ),
+433:        ),
+434:      );
+435:    }
+436:
+437:    final theme = Theme.of(context);
+438:
+439:    return Scaffold(
+440:      appBar: AppBar(
+441:        title: const Text('نقطة البيع - كاشير'),
+442:        actions: [
+443:          IconButton(
+444:            icon: const Icon(Icons.inventory, color: Colors.blue),
+445:            tooltip: 'إدارة المخزون',
+446:            onPressed: () async {
+447:              await Navigator.push(
+448:                context,
+449:                MaterialPageRoute(
+450:                  builder: (_) => const InventoryListV2Page(),
+451:                ),
+452:              );
+453:              if (!mounted) {
+454:                return;
+455:              }
+456:              setState(() {
+457:                _loading = true;
+458:                _products.clear();
+459:              });
+460:              await _bootstrap();
+461:            },
+462:          ),
+463:          IconButton(
+464:            icon: const Icon(Icons.refresh),
+465:            onPressed: () {
+466:              setState(() {
+467:                _loading = true;
+468:                _products.clear();
+469:              });
+470:              _bootstrap();
+471:            },
+472:          ),
+473:        ],
+474:      ),
+475:      body: LayoutBuilder(
+476:        builder: (context, constraints) {
+477:          final isWide = constraints.maxWidth >= 750;
+478:          final productsSection = _buildProductsSection(theme);
+479:          final cartSection = _buildCartSection(
+480:            theme,
+481:            width: isWide ? 350 : double.infinity,
+482:          );
+483:
+484:          if (isWide) {
+485:            return Row(
+486:              children: [
+487:                Expanded(flex: 2, child: productsSection),
+488:                cartSection,
+489:              ],
+490:            );
+491:          }
+492:
+493:          return Column(
+494:            children: [
+495:              Expanded(flex: 3, child: productsSection),
+496:              const Divider(height: 1),
+497:              Expanded(flex: 2, child: cartSection),
+498:            ],
+499:          );
+500:        },
+501:      ),
+502:    );
+503:  }
+504:
+505:  Widget _buildProductsSection(ThemeData theme) {
+506:    return Column(
+507:      children: [
+508:        Padding(
+509:          padding: const EdgeInsets.all(12.0),
+510:          child: TextField(
+511:            controller: _searchController,
+512:            decoration: InputDecoration(
+513:              hintText: 'ابحث بالاسم أو الباركود...',
+514:              prefixIcon: const Icon(Icons.search),
+515:              border: OutlineInputBorder(
+516:                borderRadius: BorderRadius.circular(12),
+517:              ),
+518:              filled: true,
+519:              fillColor: theme.colorScheme.surfaceContainerHighest,
+520:            ),
+521:          ),
+522:        ),
+523:        Expanded(
+524:          child: _filteredProducts.isEmpty
+525:              ? const Center(child: Text('لا توجد منتجات مطابقة'))
+526:              : GridView.builder(
+527:                  padding: const EdgeInsets.symmetric(horizontal: 12),
+528:                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+529:                    maxCrossAxisExtent: 200,
+530:                    mainAxisSpacing: 10,
+531:                    crossAxisSpacing: 10,
+532:                    childAspectRatio: 1.1,
+533:                  ),
+534:                  itemCount: _filteredProducts.length,
+535:                  itemBuilder: (context, i) {
+536:                    final p = _filteredProducts[i];
+537:                    return InkWell(
+538:                      onTap: () => _addToCart(p),
+539:                      borderRadius: BorderRadius.circular(12),
+540:                      child: Card(
+541:                        elevation: 2,
+542:                        child: Padding(
+543:                          padding: const EdgeInsets.all(8.0),
+544:                          child: Column(
+545:                            mainAxisAlignment: MainAxisAlignment.center,
+546:                            children: [
+547:                              Icon(
+548:                                _getIconForProduct(p),
+549:                                size: 36,
+550:                                color: theme.colorScheme.primary,
+551:                              ),
+552:                              const SizedBox(height: 8),
+553:                              Text(
+554:                                p['name'].toString(),
+555:                                textAlign: TextAlign.center,
+556:                                maxLines: 2,
+557:                                overflow: TextOverflow.ellipsis,
+558:                                style: const TextStyle(
+559:                                  fontWeight: FontWeight.bold,
+560:                                ),
+561:                              ),
+562:                              const SizedBox(height: 4),
+563:                              Text(
+564:                                '${p['price']} ج.م',
+565:                                style: TextStyle(
+566:                                  color: theme.colorScheme.primary,
+567:                                  fontWeight: FontWeight.w800,
+568:                                ),
+569:                              ),
+570:                              const SizedBox(height: 2),
+571:                              Text(
+572:                                'متاح: ${p['qty']}',
+573:                                style: TextStyle(
+574:                                  fontSize: 11,
+575:                                  color: theme.colorScheme.onSurfaceVariant,
+576:                                ),
+577:                              ),
+578:                            ],
+579:                          ),
+580:                        ),
+581:                      ),
+582:                    );
+583:                  },
+584:                ),
+585:        ),
+586:      ],
+587:    );
+588:  }
+589:
+590:  Widget _buildCartSection(ThemeData theme, {required double width}) {
+591:    return Container(
+592:      width: width,
+593:      color: theme.colorScheme.surfaceContainerLow,
+594:      child: Column(
+595:        children: [
+596:          const Padding(
+597:            padding: EdgeInsets.all(16.0),
+598:            child: Text(
+599:              'سلة المشتريات',
+600:              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+601:            ),
+602:          ),
+603:          const Divider(height: 1),
+604:          Expanded(
+605:            child: _cart.isEmpty
+606:                ? const Center(child: Text('السلة فارغة'))
+607:                : ListView.separated(
+608:                    itemCount: _cart.length,
+609:                    separatorBuilder: (_, __) => const Divider(height: 1),
+610:                    itemBuilder: (context, i) {
+611:                      final c = _cart[i];
+612:                      return ListTile(
+613:                        title: Text(c.name),
+614:                        subtitle: Text('${c.price} ج.م × ${c.qty}'),
+615:                        trailing: Row(
+616:                          mainAxisSize: MainAxisSize.min,
+617:                          children: [
+618:                            IconButton(
+619:                              icon: const Icon(

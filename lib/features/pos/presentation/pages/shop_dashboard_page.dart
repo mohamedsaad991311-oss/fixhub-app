@@ -14,7 +14,7 @@ class ShopDashboardPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('المحل - مبيعات وإكسسوارات'),
+        title: const Text('المبيعات - مبيعات وإكسسوارات'),
         centerTitle: true,
       ),
       body: Padding(
@@ -23,7 +23,7 @@ class ShopDashboardPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'أهلاً بك في إدارة المحل',
+              'أهلاً بك في إدارة المبيعات',
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),

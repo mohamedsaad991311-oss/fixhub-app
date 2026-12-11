@@ -1,8 +1,9 @@
-﻿// lib/core/router/app_router.dart
+// lib/core/router/app_router.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../features/inventory/data/models/inventory_item.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -19,6 +20,7 @@ import '../../features/receipts/presentation/pages/receipts_list_page.dart';
 import '../../features/inventory/presentation/pages/inventory_detail_page.dart';
 import '../../features/inventory/presentation/pages/inventory_form_page.dart';
 import '../../features/inventory/presentation/pages/inventory_list_page.dart';
+import '../../features/inventory/presentation/pages/inventory_list_v2_page.dart';
 import '../../features/suppliers/data/models/supplier.dart';
 import '../../features/pos/presentation/pages/pos_screen.dart';
 import '../../features/pos/presentation/pages/shop_dashboard_page.dart';
@@ -38,6 +40,7 @@ import '../../features/scanner/presentation/pages/scanner_page.dart';
 import '../../features/settings/presentation/pages/settings_page.dart';
 import '../../features/settings/presentation/pages/shop_info_page.dart';
 import '../../features/settings/presentation/pages/whatsapp_settings_page.dart';
+import '../../features/settings/presentation/pages/issue_templates_page.dart';
 import '../../features/settings/presentation/pages/language_settings_page.dart';
 import '../../features/settings/presentation/pages/theme_settings_page.dart';
 import '../../features/settings/presentation/pages/security_settings_page.dart';
@@ -110,6 +113,7 @@ class AppRouter {
           RouteNames.forgotPassword,
           RouteNames.resetPassword,
         };
+
         final isAuthRoute = authRoutes.contains(location);
         final isPinLock = location == RouteNames.pinLock;
 
@@ -271,7 +275,17 @@ class AppRouter {
           ],
         ),
 
-        // 4: Expenses
+        // 4: Sales Inventory
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.salesInventory,
+              name: 'salesInventory',
+              builder: (context, state) => const InventoryListV2Page(),
+            ),
+          ],
+        ),
+        // 5: Expenses
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -297,7 +311,7 @@ class AppRouter {
           ],
         ),
 
-        // 5: Delivery
+        // 6: Delivery
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -318,7 +332,7 @@ class AppRouter {
           ],
         ),
 
-        // 6: Reports
+        // 7: Reports
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -329,7 +343,7 @@ class AppRouter {
           ],
         ),
 
-        // 7: Settings
+        // 8: Settings
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -346,6 +360,11 @@ class AppRouter {
                   path: 'whatsapp',
                   name: 'whatsappSettings',
                   builder: (context, state) => const WhatsappSettingsPage(),
+                ),
+                GoRoute(
+                  path: 'issue-templates',
+                  name: 'issueTemplates',
+                  builder: (context, state) => const IssueTemplatesPage(),
                 ),
                 GoRoute(
                   path: 'theme',

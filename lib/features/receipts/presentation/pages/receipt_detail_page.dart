@@ -155,8 +155,8 @@ class ReceiptDetailPage extends ConsumerWidget {
                   ),
                 if (receipt.deviceColor != null)
                   _Row(label: 'اللون', value: receipt.deviceColor!),
-                if (receipt.devicePassword != null)
-                  _Row(label: 'كلمة السر', value: receipt.devicePassword!),
+                if (state.devicePassword != null && state.devicePassword!.isNotEmpty)
+                  _Row(label: 'كلمة السر', value: state.devicePassword!, ltr: true),
                 if (receipt.conditionNotes != null)
                   _Row(label: 'حالة الجهاز', value: receipt.conditionNotes!),
               ],
@@ -177,7 +177,7 @@ class ReceiptDetailPage extends ConsumerWidget {
             ],
 
             // ─── التسعير ───
-            if (receipt.total > 0 || receipt.estimatedCost > 0)
+            if (receipt.total > 0 || receipt.deposit > 0 || receipt.remainingAmount > 0 || receipt.discount > 0 || receipt.tax > 0)
               _PricingSection(receipt: receipt),
 
             const SizedBox(height: AppSizes.spaceSmMd),
@@ -513,16 +513,7 @@ class _IssuesSection extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (issue.cost != null && issue.cost! > 0)
-                    Text(
-                      CurrencyFormatter.format(issue.cost),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.primary,
-                      ),
-                    ),
-                ],
+],
               ),
             );
           }),
@@ -648,13 +639,7 @@ class _PricingSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSizes.spaceSmMd),
-          if (receipt.estimatedCost > 0)
-            _PriceRow(
-              label: 'التقديري',
-              value: CurrencyFormatter.format(receipt.estimatedCost),
-              scheme: scheme,
-            ),
-          if (receipt.discount > 0)
+if (receipt.discount > 0)
             _PriceRow(
               label: 'الخصم',
               value: '-${CurrencyFormatter.format(receipt.discount)}',

@@ -1,4 +1,4 @@
-﻿// lib/core/router/route_names.dart
+// lib/core/router/route_names.dart
 
 /// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 /// RouteNames â€” Ø«ÙˆØ§Ø¨Øª Ø£Ø³Ù…Ø§Ø¡ Ø§Ù„Ù…Ø³Ø§Ø±Ø§Øª
@@ -73,6 +73,7 @@ class RouteNames {
 
   /// Ø§Ù„Ù…Ø®Ø²ÙˆÙ†
   static const String inventory = '/inventory';
+  static const String salesInventory = '/sales-inventory';
 
   /// Point of Sale
   static const String pos = '/pos';
@@ -158,6 +159,7 @@ class RouteNames {
 
   /// Ø§Ù„ÙˆØ§ØªØ³Ø§Ø¨
   static const String whatsappSettings = '/settings/whatsapp';
+  static const String issueTemplates = '/settings/issue-templates';
 
   /// Ø§Ù„Ù…Ø¸Ù‡Ø±
   static const String themeSettings = '/settings/theme';
@@ -236,4 +238,3 @@ class RouteNames {
   /// ØªÙˆÙ„ÙŠØ¯ Ù…Ø³Ø§Ø± Ù…Ø±ØªØ¬Ø¹Ø§Øª Ù…ÙˆØ±Ø¯
   static String supplierReturnsOf(String id) => '/suppliers/$id/returns';
 }
-

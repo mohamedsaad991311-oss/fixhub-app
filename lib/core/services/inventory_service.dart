@@ -130,6 +130,7 @@ class InventoryService {
   ]) async {
     try {
       var query = _client.from(_table).select().isFilter('deleted_at', null);
+      query = query.eq('is_shop_item', false);
       if (filter.onlyActive) {
         query = query.eq('is_active', true);
       }

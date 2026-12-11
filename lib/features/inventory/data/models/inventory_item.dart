@@ -265,6 +265,7 @@ class InventoryItem {
   final String? supplierId;
   final String? location;
   final String? imageUrl;
+  final bool? isShopItem;
   final bool isActive;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -287,6 +288,7 @@ class InventoryItem {
     this.supplierId,
     this.location,
     this.imageUrl,
+    this.isShopItem,
     this.isActive = true,
     this.createdAt,
     this.updatedAt,
@@ -317,6 +319,7 @@ class InventoryItem {
     String? supplierId,
     String? location,
     String? imageUrl,
+    bool? isShopItem,
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -340,6 +343,7 @@ class InventoryItem {
       supplierId: supplierId ?? this.supplierId,
       location: location ?? this.location,
       imageUrl: imageUrl ?? this.imageUrl,
+      isShopItem: isShopItem ?? this.isShopItem,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -365,6 +369,7 @@ class InventoryItem {
       supplierId: json['supplier_id'] as String?,
       location: json['location'] as String?,
       imageUrl: json['image_url'] as String?,
+      isShopItem: json['is_shop_item'] as bool?,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
@@ -390,6 +395,7 @@ class InventoryItem {
       'supplier_id': supplierId,
       'location': location,
       'image_url': imageUrl,
+      'is_shop_item': isShopItem,
       'is_active': isActive,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),

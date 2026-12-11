@@ -106,16 +106,17 @@ class MainShellRailWrapper extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final currentIndex = navigationShell.currentIndex;
 
-    // ✅ الترتيب الجديد (8 تابات): أضفنا "المحل" في المركز الثاني
+    // ✅ الترتيب الجديد (8 تابات): أضفنا "المبيعات" في المركز الثاني
     final titles = [
-      'الرئيسية', // 0
-      'المحل', // 1  <- القسم الجديد
-      'الإيصالات', // 2
-      'المخزون', // 3
-      'المصاريف', // 4
-      'التسليم', // 5
-      'التقارير', // 6
-      'الإعدادات', // 7
+      'الرئيسية',
+      'المبيعات',
+      'الإيصالات',
+      'مخزن الصيانة',
+      'مخزن المبيعات',
+      'المصاريف',
+      'التسليم',
+      'التقارير',
+      'الإعدادات',
     ];
 
     final title =
@@ -170,9 +171,10 @@ class AppBarBuilder {
   }
 
   static String _titleForLocation(String location) {
-    if (location.contains('/shop')) return 'المحل';
+    if (location.contains('/shop')) return 'المبيعات';
     if (location.contains('/receipts')) return 'الإيصالات';
-    if (location.contains('/inventory')) return 'المخزون';
+    if (location.contains('/sales-inventory')) return 'مخزن المبيعات';
+    if (location.contains('/inventory')) return 'مخزن الصيانة';
     if (location.contains('/expenses')) return 'المصاريف';
     if (location.contains('/delivery')) return 'التسليم';
     if (location.contains('/reports')) return 'التقارير';

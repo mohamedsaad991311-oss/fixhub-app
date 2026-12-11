@@ -1,5 +1,3 @@
-// lib/features/settings/presentation/pages/settings_page.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -17,7 +15,7 @@ import '../widgets/settings_tile.dart';
 /// ═══════════════════════════════════════════════════════════════
 ///
 /// أقسام:
-/// - الورشة (معلومات + واتساب)
+/// - الورشة (معلومات + واتساب + الأعطال السريعة)
 /// - المظهر (ثيم + لغة)
 /// - الأمان (PIN + بصمة)
 /// - البيانات (نسخ + مزامنة)
@@ -33,6 +31,7 @@ class SettingsPage extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final authState = ref.watch(authProvider).valueOrNull;
     final user = authState?.user;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('الإعدادات'),
@@ -83,6 +82,12 @@ class SettingsPage extends ConsumerWidget {
                         title: 'إعدادات الواتساب',
                         subtitle: 'الرقم وقوالب الرسائل',
                         onTap: () => context.push(RouteNames.whatsappSettings),
+                      ),
+                      SettingsTile(
+                        icon: Icons.build_circle_outlined,
+                        title: 'قائمة الأعطال السريعة',
+                        subtitle: 'إضافة وتعديل وحذف الأعطال المحفوظة',
+                        onTap: () => context.push(RouteNames.issueTemplates),
                       ),
                     ],
                   ),
@@ -265,6 +270,7 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSizes.spaceSmMd),
+
           // ──── Info ────
           Expanded(
             child: Column(
@@ -297,6 +303,7 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
+
           // ──── Edit ────
           IconButton(
             icon: Icon(Icons.edit_outlined, color: scheme.primary),

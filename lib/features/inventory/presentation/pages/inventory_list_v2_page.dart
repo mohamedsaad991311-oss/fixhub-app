@@ -50,6 +50,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
           .from('inventory')
           .select()
           .eq('tenant_id', tenantId)
+          .or('is_shop_item.is.null,is_shop_item.eq.true')
           .isFilter('deleted_at', null)
           .order('created_at', ascending: false);
 

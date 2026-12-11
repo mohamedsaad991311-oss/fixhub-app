@@ -186,6 +186,26 @@ class NotificationSettings {
 // AppSettings — النموذج الرئيسي
 // ═══════════════════════════════════════════════════════════
 
+class IssueTemplate {
+  final String title;
+  final String? description;
+  final double? estimatedCost;
+
+  const IssueTemplate(
+      {required this.title, this.description, this.estimatedCost});
+
+  factory IssueTemplate.fromJson(Map<String, dynamic> json) => IssueTemplate(
+      title: json['title'] as String? ?? '',
+      description: json['description'] as String?,
+      estimatedCost: _parseDouble(json['estimated_cost']));
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'description': description,
+        'estimated_cost': estimatedCost
+      };
+}
+
 class AppSettings {
   final String id;
   final String tenantId;
@@ -203,6 +223,7 @@ class AppSettings {
 
   // ─── الواتساب ───
   final WhatsappTemplates whatsappTemplates;
+  final List<IssueTemplate> issueTemplates;
 
   // ─── الإيصالات ───
   final String? receiptFooter;
@@ -226,6 +247,7 @@ class AppSettings {
     this.taxRate = 0,
     this.currency = 'EGP',
     this.whatsappTemplates = const WhatsappTemplates(),
+    this.issueTemplates = const [],
     this.receiptFooter,
     this.termsConditions,
     this.notificationSettings = const NotificationSettings(),
@@ -246,6 +268,7 @@ class AppSettings {
     double? taxRate,
     String? currency,
     WhatsappTemplates? whatsappTemplates,
+    List<IssueTemplate>? issueTemplates,
     String? receiptFooter,
     String? termsConditions,
     NotificationSettings? notificationSettings,
@@ -263,6 +286,7 @@ class AppSettings {
       taxRate: taxRate ?? this.taxRate,
       currency: currency ?? this.currency,
       whatsappTemplates: whatsappTemplates ?? this.whatsappTemplates,
+      issueTemplates: issueTemplates ?? this.issueTemplates,
       receiptFooter: receiptFooter ?? this.receiptFooter,
       termsConditions: termsConditions ?? this.termsConditions,
       notificationSettings: notificationSettings ?? this.notificationSettings,
@@ -282,6 +306,11 @@ class AppSettings {
       shopLogoUrl: json['shop_logo_url'] as String?,
       taxRate: _parseDouble(json['tax_rate']),
       currency: json['currency'] as String? ?? 'EGP',
+      issueTemplates: (json['issue_templates'] as List? ?? const [])
+          .whereType<Map>()
+          .map(
+              (item) => IssueTemplate.fromJson(Map<String, dynamic>.from(item)))
+          .toList(growable: false),
       whatsappTemplates: WhatsappTemplates.fromJson(
         json['whatsapp_templates'] as Map<String, dynamic>?,
       ),
@@ -307,6 +336,7 @@ class AppSettings {
       'tax_rate': taxRate,
       'currency': currency,
       'whatsapp_templates': whatsappTemplates.toJson(),
+      'issue_templates': issueTemplates.map((item) => item.toJson()).toList(),
       'receipt_footer': receiptFooter,
       'terms_conditions': termsConditions,
       'notification_settings': notificationSettings.toJson(),

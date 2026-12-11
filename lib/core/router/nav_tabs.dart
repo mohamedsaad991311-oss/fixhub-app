@@ -52,10 +52,10 @@ class NavTabs {
       activeIcon: Icons.home,
       route: RouteNames.home,
     ),
-    // ─── 1. المحل (قسم المبيعات والإكسسوارات الجديد) ───
+    // ─── 1. المبيعات (قسم المبيعات والإكسسوارات الجديد) ───
     NavTab(
       key: 'shop',
-      labelAr: 'المحل',
+      labelAr: 'المبيعات',
       labelEn: 'Shop',
       icon: Icons.storefront_outlined,
       activeIcon: Icons.storefront,
@@ -73,11 +73,19 @@ class NavTabs {
     // ─── 3. المخزون ───
     NavTab(
       key: 'inventory',
-      labelAr: 'المخزون',
-      labelEn: 'Inventory',
-      icon: Icons.inventory_2_outlined,
-      activeIcon: Icons.inventory_2,
+      labelAr: 'مخزن الصيانة',
+      labelEn: 'Repair Inventory',
+      icon: Icons.build_outlined,
+      activeIcon: Icons.build,
       route: RouteNames.inventory,
+    ),
+    NavTab(
+      key: 'sales_inventory',
+      labelAr: 'مخزن المبيعات',
+      labelEn: 'Sales Inventory',
+      icon: Icons.store_outlined,
+      activeIcon: Icons.store,
+      route: RouteNames.salesInventory,
     ),
     // ─── 4. المصاريف ───
     NavTab(
