@@ -24,8 +24,8 @@ class _PosScreenState extends State<PosScreen> {
   final List<CartItem> _cart = [];
   final Map<String, int> _availableQtyById = {};
   final Map<String, Map<String, dynamic>> _productById = {};
-  final List> _products = [];
-  List> _filteredProducts = [];
+  final List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _filteredProducts = [];
 
   PosViewMode _viewMode = PosViewMode.list;
   bool _loading = true;
@@ -283,7 +283,7 @@ class _PosScreenState extends State<PosScreen> {
       shopName: _shopName,
       shopPhone: _shopPhone,
       shopAddress: _shopAddress,
-      items: List>.from(inv['items'] as List),
+      items: List<Map<String, dynamic>>.from(inv['items'] as List),
       totalAmount: (inv['totalAmount'] as num).toDouble(),
       paymentMethod: inv['paymentMethod'] as String,
       customerName: inv['customerName'] as String?,
