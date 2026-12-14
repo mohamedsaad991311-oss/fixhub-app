@@ -5,10 +5,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/models/cart_item.dart';
 import '../../data/services/sales_service.dart';
 import '../../data/services/receipt_service.dart';
-import '../../../inventory/presentation/pages/inventory_list_v2_page.dart';
+import '../../../inventory/presentation/pages/inventory_list_page.dart';
 
 class PosScreen extends StatefulWidget {
-  const PosScreen({super.key});
+  final bool isShopMode;
+  const PosScreen({super.key, this.isShopMode = true});
 
   @override
   State<PosScreen> createState() => _PosScreenState();
@@ -18,19 +19,22 @@ class _PosScreenState extends State<PosScreen> {
   final _sales = SalesService();
   final _searchController = TextEditingController();
 
-  final List<CartItem> _cart = [];
-  final Map<String, int> _availableQtyById = {};
-  final List<Map<String, dynamic>> _products = [];
-  List<Map<String, dynamic>> _filteredProducts = [];
+  final List _cart = [];
+  final Map _availableQtyById = {};
+  final Map _productById = {};
+  final List _products = [];
+  List _filteredProducts = [];
 
   bool _loading = true;
   bool _processing = false;
   String? _error;
   String? _tenantId;
 
-  // متغيرات المحل
   String _shopName = 'FixHub';
-  String _shopPhone = 'غير مسجل';
+  String _shopPhone = '';
+  String _shopAddress = '';
+
+  Map? _lastPrintedInvoice;
 
   @override
   void initState() {
@@ -65,46 +69,53 @@ class _PosScreenState extends State<PosScreen> {
         throw 'لم يتم العثور على tenant_id لهذا المستخدم';
       }
 
-      // جلب بيانات المحل
       final tenant = await client
           .from('tenants')
-          .select('name, phone')
+          .select('name, phone, address')
           .eq('id', _tenantId!)
           .maybeSingle();
 
       if (tenant != null) {
         final fetchedName = (tenant['name'] as String?)?.trim() ?? '';
         final fetchedPhone = (tenant['phone'] as String?)?.trim() ?? '';
+        final fetchedAddr = (tenant['address'] as String?)?.trim() ?? '';
         _shopName = fetchedName.isNotEmpty ? fetchedName : 'FixHub';
-        _shopPhone = fetchedPhone.isNotEmpty ? fetchedPhone : 'غير مسجل';
+        _shopPhone = fetchedPhone;
+        _shopAddress = fetchedAddr;
       }
 
       final inv = await client
           .from('inventory')
           .select(
-              'id, name, name_ar, selling_price, quantity, barcode, category, item_type')
+              'id, name, name_ar, selling_price, quantity, barcode, imei, serial_number, category, item_type')
           .eq('tenant_id', _tenantId!)
-          .eq('is_shop_item', true)
+          .eq('is_shop_item', widget.isShopMode)
           .isFilter('deleted_at', null)
-          .limit(200);
+          .limit(300);
 
       _products.clear();
       _availableQtyById.clear();
+      _productById.clear();
 
       for (final row in (inv as List)) {
         final id = row['id'].toString();
         final qty = (row['quantity'] as num?)?.toInt() ?? 0;
-        _availableQtyById[id] = qty;
-        _products.add({
+        final imei =
+            (row['imei'] ?? row['serial_number'] ?? '').toString().trim();
+        final itemMap = {
           'id': id,
           'name': row['name_ar'] ?? row['name'] ?? 'بدون اسم',
           'name_en': row['name'] ?? '',
           'price': (row['selling_price'] as num?)?.toDouble() ?? 0.0,
           'qty': qty,
           'barcode': row['barcode'] ?? '',
+          'imei': imei,
           'category': row['category'] ?? '',
           'item_type': row['item_type'] ?? 'accessory',
-        });
+        };
+        _availableQtyById[id] = qty;
+        _productById[id] = itemMap;
+        _products.add(itemMap);
       }
 
       _filterProducts();
@@ -126,21 +137,24 @@ class _PosScreenState extends State<PosScreen> {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
       if (query.isEmpty) {
-        _filteredProducts = List<Map<String, dynamic>>.from(_products);
+        _filteredProducts = List.from(_products);
         return;
       }
-      _filteredProducts = _products.where((p) {
+      _filteredProducts = _products.where((raw) {
+        final p = raw as Map;
         final nameAr = p['name'].toString().toLowerCase();
         final nameEn = p['name_en'].toString().toLowerCase();
         final barcode = p['barcode'].toString().toLowerCase();
+        final imei = p['imei'].toString().toLowerCase();
         return nameAr.contains(query) ||
             nameEn.contains(query) ||
-            barcode.contains(query);
+            barcode.contains(query) ||
+            imei.contains(query);
       }).toList();
     });
   }
 
-  IconData _getIconForProduct(Map<String, dynamic> p) {
+  IconData _getIconForProduct(Map p) {
     if (p['item_type'] == 'phone_new') return Icons.phone_iphone;
     if (p['item_type'] == 'phone_used') return Icons.phone_android;
 
@@ -189,9 +203,10 @@ class _PosScreenState extends State<PosScreen> {
     return Icons.inventory_2_outlined;
   }
 
-  void _addToCart(Map<String, dynamic> p) {
+  void _addToCart(Map p) {
     final productId = p['id'].toString();
-    final maxQty = _availableQtyById[productId] ?? ((p['qty'] as int?) ?? 0);
+    final maxQty =
+        (_availableQtyById[productId] as int?) ?? ((p['qty'] as int?) ?? 0);
     if (maxQty <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -202,8 +217,8 @@ class _PosScreenState extends State<PosScreen> {
       return;
     }
 
-    final idx = _cart.indexWhere((c) => c.productId == productId);
-    final currentQty = idx >= 0 ? _cart[idx].qty : 0;
+    final idx = _cart.indexWhere((c) => (c as CartItem).productId == productId);
+    final currentQty = idx >= 0 ? (_cart[idx] as CartItem).qty : 0;
     if (currentQty >= maxQty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -216,7 +231,7 @@ class _PosScreenState extends State<PosScreen> {
 
     setState(() {
       if (idx >= 0) {
-        _cart[idx].qty++;
+        (_cart[idx] as CartItem).qty++;
       } else {
         _cart.add(
           CartItem(
@@ -232,8 +247,8 @@ class _PosScreenState extends State<PosScreen> {
   void _increaseCartQty(int index) {
     if (index < 0 || index >= _cart.length) return;
 
-    final item = _cart[index];
-    final maxQty = _availableQtyById[item.productId] ?? 0;
+    final item = _cart[index] as CartItem;
+    final maxQty = (_availableQtyById[item.productId] as int?) ?? 0;
     if (item.qty >= maxQty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -249,39 +264,65 @@ class _PosScreenState extends State<PosScreen> {
 
   void _removeFromCart(int index) {
     setState(() {
-      if (_cart[index].qty > 1) {
-        _cart[index].qty--;
+      final item = _cart[index] as CartItem;
+      if (item.qty > 1) {
+        item.qty--;
       } else {
         _cart.removeAt(index);
       }
     });
   }
 
-  double get _total => _cart.fold(0.0, (a, b) => a + b.total);
+  double get _total => _cart.fold(0.0, (a, b) => a + (b as CartItem).total);
+
+  Future<void> _reprintLastInvoice() async {
+    final inv = _lastPrintedInvoice;
+    if (inv == null) return;
+    await ReceiptService.printReceipt(
+      shopName: _shopName,
+      shopPhone: _shopPhone,
+      shopAddress: _shopAddress,
+      items: List.from(inv['items'] as List),
+      totalAmount: (inv['totalAmount'] as num).toDouble(),
+      paymentMethod: inv['paymentMethod'] as String,
+      customerName: inv['customerName'] as String?,
+      customerPhone: inv['customerPhone'] as String?,
+      address: inv['address'] as String?,
+      paidAmount: (inv['paidAmount'] as num).toDouble(),
+      invoiceId: inv['invoiceId'] as String?,
+    );
+  }
 
   Future<void> _showCheckoutDialog() async {
     String paymentMethod = 'نقدي';
     final customerNameController = TextEditingController();
+    final customerPhoneController = TextEditingController();
     final addressController = TextEditingController();
     final paidAmountController =
-        TextEditingController(text: _total.toStringAsFixed(2));
+        TextEditingController(text: _total.toStringAsFixed(0));
 
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('إتمام البيع'),
+        title: const Text('إتمام البيع وطباعة الفاتورة'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: paymentMethod,
-                decoration: const InputDecoration(labelText: 'طريقة الدفع'),
+                decoration: const InputDecoration(
+                  labelText: 'طريقة الدفع',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
                 items: const [
-                  DropdownMenuItem(value: 'نقدي', child: Text('نقدي')),
-                  DropdownMenuItem(value: 'آجل', child: Text('آجل')),
-                  DropdownMenuItem(value: 'كاش', child: Text('كاش')),
+                  DropdownMenuItem(value: 'نقدي', child: Text('نقدي (كاش)')),
+                  DropdownMenuItem(
+                      value: 'فودافون كاش', child: Text('فودافون كاش / محفظة')),
                   DropdownMenuItem(value: 'إنستاباي', child: Text('إنستاباي')),
+                  DropdownMenuItem(
+                      value: 'آجل', child: Text('آجل (متبقي على العميل)')),
                 ],
                 onChanged: (val) {
                   if (val != null) {
@@ -289,24 +330,45 @@ class _PosScreenState extends State<PosScreen> {
                   }
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               TextField(
                 controller: customerNameController,
-                decoration:
-                    const InputDecoration(labelText: 'اسم العميل (اختياري)'),
+                decoration: const InputDecoration(
+                  labelText: 'اسم العميل (اختياري)',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              TextField(
+                controller: customerPhoneController,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  labelText: 'رقم تليفون العميل (اختياري)',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 10),
               TextField(
                 controller: addressController,
-                decoration:
-                    const InputDecoration(labelText: 'العنوان (اختياري)'),
+                decoration: const InputDecoration(
+                  labelText: 'العنوان / ملاحظات الضمان (اختياري)',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               TextField(
                 controller: paidAmountController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'المبلغ المدفوع'),
+                decoration: const InputDecoration(
+                  labelText: 'المبلغ المدفوع',
+                  suffixText: 'ج.م',
+                  border: OutlineInputBorder(),
+                  isDense: true,
+                ),
               ),
             ],
           ),
@@ -316,19 +378,22 @@ class _PosScreenState extends State<PosScreen> {
             onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('إلغاء'),
           ),
-          FilledButton(
+          FilledButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('تأكيد وطباعة'),
+            icon: const Icon(Icons.print_outlined, size: 18),
+            label: const Text('تأكيد وطباعة 80mm'),
           ),
         ],
       ),
     );
 
     final customerName = customerNameController.text.trim();
+    final customerPhone = customerPhoneController.text.trim();
     final address = addressController.text.trim();
     final parsedPaid = double.tryParse(paidAmountController.text.trim());
 
     customerNameController.dispose();
+    customerPhoneController.dispose();
     addressController.dispose();
     paidAmountController.dispose();
 
@@ -336,6 +401,7 @@ class _PosScreenState extends State<PosScreen> {
       await _checkout(
         paymentMethod: paymentMethod,
         customerName: customerName,
+        customerPhone: customerPhone,
         address: address,
         paidAmount: parsedPaid ?? _total,
       );
@@ -345,6 +411,7 @@ class _PosScreenState extends State<PosScreen> {
   Future<void> _checkout({
     required String paymentMethod,
     required String customerName,
+    required String customerPhone,
     required String address,
     required double paidAmount,
   }) async {
@@ -354,47 +421,88 @@ class _PosScreenState extends State<PosScreen> {
 
     setState(() => _processing = true);
     try {
-      final items = _cart
-          .map((c) => {
-                'product_id': c.productId,
-                'name': c.name,
-                'item_type': 'accessory',
-                'quantity': c.qty,
-                'unit_price': c.price,
-                'line_total': c.total,
-              })
-          .toList();
+      for (final raw in _cart) {
+        final c = raw as CartItem;
+        final available = _availableQtyById[c.productId] as int?;
+        if (available == null || c.qty > available) {
+          throw Exception('الكمية المطلوبة غير متوفرة في المخزون');
+        }
+      }
 
-      await _sales.createSaleInvoice(
+      final items = _cart.map((raw) {
+        final c = raw as CartItem;
+        final prod = _productById[c.productId] as Map?;
+        final itemType = (prod?['item_type'] ?? 'accessory').toString();
+        final imei = (prod?['imei'] ?? '').toString();
+        return {
+          'product_id': c.productId,
+          'name': c.name,
+          'item_type': itemType,
+          if (imei.isNotEmpty) 'imei': imei,
+          'is_shop_item': widget.isShopMode,
+          'quantity': c.qty,
+          'unit_price': c.price,
+          'line_total': c.total,
+        };
+      }).toList();
+
+      final saleRes = await _sales.createSaleInvoice(
         tenantId: _tenantId!,
         items: items,
         paidAmount: paidAmount,
         customerName: customerName.isEmpty ? null : customerName,
+        paymentMethod: paymentMethod,
+        address: address,
+        totalAmount: _total,
       );
 
       if (!mounted) {
         return;
       }
 
-      final receiptItems = _cart
-          .map((c) => {
-                'name': c.name,
-                'qty': c.qty,
-                'price': c.price,
-                'total': c.total,
-              })
-          .toList();
+      final invoiceNumber = (saleRes['invoice_number'] ??
+              saleRes['receipt_number'] ??
+              saleRes['id'] ??
+              '')
+          .toString();
+
+      final receiptItems = _cart.map((raw) {
+        final c = raw as CartItem;
+        final prod = _productById[c.productId] as Map?;
+        final imei = (prod?['imei'] ?? '').toString();
+        return {
+          'name': c.name,
+          'imei': imei,
+          'qty': c.qty,
+          'price': c.price,
+          'total': c.total,
+        };
+      }).toList();
+
+      _lastPrintedInvoice = {
+        'items': receiptItems,
+        'totalAmount': _total,
+        'paymentMethod': paymentMethod,
+        'customerName': customerName,
+        'customerPhone': customerPhone,
+        'address': address,
+        'paidAmount': paidAmount,
+        'invoiceId': invoiceNumber,
+      };
 
       try {
         await ReceiptService.printReceipt(
-          shopName: _shopName, // استخدام اسم المحل من الداتابيز
-          shopPhone: _shopPhone, // استخدام رقم التليفون من الداتابيز
+          shopName: _shopName,
+          shopPhone: _shopPhone,
+          shopAddress: _shopAddress,
           items: receiptItems,
           totalAmount: _total,
           paymentMethod: paymentMethod,
           customerName: customerName,
+          customerPhone: customerPhone,
           address: address,
           paidAmount: paidAmount,
+          invoiceId: invoiceNumber,
         );
       } catch (printError) {
         debugPrint('فشل الطباعة: $printError');
@@ -406,8 +514,8 @@ class _PosScreenState extends State<PosScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('تم إتمام البيع بنجاح ✅'),
-          backgroundColor: Colors.green,
+          content: Text('تم إتمام البيع وطباعة الفاتورة بنجاح'),
+          backgroundColor: Color(0xFF10B981),
         ),
       );
 
@@ -455,8 +563,14 @@ class _PosScreenState extends State<PosScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('نقطة البيع - كاشير'),
+        title: Text(widget.isShopMode ? 'كاشير المبيعات' : 'كاشير الصيانة'),
         actions: [
+          if (_lastPrintedInvoice != null)
+            IconButton(
+              icon: const Icon(Icons.print_outlined),
+              tooltip: 'إعادة طباعة آخر فاتورة 80mm',
+              onPressed: _reprintLastInvoice,
+            ),
           IconButton(
             icon: const Icon(Icons.inventory, color: Colors.blue),
             tooltip: 'إدارة المخزون',
@@ -464,7 +578,8 @@ class _PosScreenState extends State<PosScreen> {
               await Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const InventoryListV2Page(),
+                  builder: (_) =>
+                      InventoryListPage(isShopMode: widget.isShopMode),
                 ),
               );
               if (!mounted) {
@@ -479,6 +594,7 @@ class _PosScreenState extends State<PosScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
+            tooltip: 'تحديث',
             onPressed: () {
               setState(() {
                 _loading = true;
@@ -495,7 +611,7 @@ class _PosScreenState extends State<PosScreen> {
           final productsSection = _buildProductsSection(theme);
           final cartSection = _buildCartSection(
             theme,
-            width: isWide ? 350 : double.infinity,
+            width: isWide ? 360 : double.infinity,
           );
 
           if (isWide) {
@@ -527,7 +643,7 @@ class _PosScreenState extends State<PosScreen> {
           child: TextField(
             controller: _searchController,
             decoration: InputDecoration(
-              hintText: 'ابحث بالاسم أو الباركود...',
+              hintText: 'ابحث بالاسم أو الباركود أو IMEI...',
               prefixIcon: const Icon(Icons.search),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -543,14 +659,15 @@ class _PosScreenState extends State<PosScreen> {
               : GridView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 200,
+                    maxCrossAxisExtent: 205,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 1.1,
+                    childAspectRatio: 1.05,
                   ),
                   itemCount: _filteredProducts.length,
                   itemBuilder: (context, i) {
-                    final p = _filteredProducts[i];
+                    final p = _filteredProducts[i] as Map;
+                    final imei = (p['imei'] ?? '').toString();
                     return InkWell(
                       onTap: () => _addToCart(p),
                       borderRadius: BorderRadius.circular(12),
@@ -563,10 +680,10 @@ class _PosScreenState extends State<PosScreen> {
                             children: [
                               Icon(
                                 _getIconForProduct(p),
-                                size: 36,
+                                size: 32,
                                 color: theme.colorScheme.primary,
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Text(
                                 p['name'].toString(),
                                 textAlign: TextAlign.center,
@@ -574,11 +691,25 @@ class _PosScreenState extends State<PosScreen> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
+                                  fontSize: 13,
                                 ),
                               ),
+                              if (imei.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  'IMEI: $imei',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: theme.colorScheme.secondary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                               const SizedBox(height: 4),
                               Text(
-                                '${p['price']} ج.م',
+                                '${(p['price'] as num).toStringAsFixed(0)} ج.م',
                                 style: TextStyle(
                                   color: theme.colorScheme.primary,
                                   fontWeight: FontWeight.w800,
@@ -611,10 +742,10 @@ class _PosScreenState extends State<PosScreen> {
       child: Column(
         children: [
           const Padding(
-            padding: EdgeInsets.all(16.0),
+            padding: EdgeInsets.all(14.0),
             child: Text(
               'سلة المشتريات',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
           const Divider(height: 1),
@@ -625,29 +756,38 @@ class _PosScreenState extends State<PosScreen> {
                     itemCount: _cart.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, i) {
-                      final c = _cart[i];
+                      final c = _cart[i] as CartItem;
                       return ListTile(
-                        title: Text(c.name),
-                        subtitle: Text('${c.price} ج.م × ${c.qty}'),
+                        title: Text(
+                          c.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(
+                            '${c.price.toStringAsFixed(0)} ج.م × ${c.qty}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
                               tooltip: 'تقليل الكمية',
                               icon: const Icon(Icons.remove_circle_outline),
-                              onPressed: _processing ? null : () => _removeFromCart(i),
+                              onPressed:
+                                  _processing ? null : () => _removeFromCart(i),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               child: Text(
                                 '${c.qty}',
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.bold),
                               ),
                             ),
                             IconButton(
                               tooltip: 'زيادة الكمية',
                               icon: const Icon(Icons.add_circle_outline),
-                              onPressed: _processing ? null : () => _increaseCartQty(i),
+                              onPressed: _processing
+                                  ? null
+                                  : () => _increaseCartQty(i),
                             ),
                           ],
                         ),
@@ -657,7 +797,7 @@ class _PosScreenState extends State<PosScreen> {
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -666,10 +806,11 @@ class _PosScreenState extends State<PosScreen> {
                   children: [
                     const Text(
                       'الإجمالي',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      '${_total.toStringAsFixed(2)} ج.م',
+                      '${_total.toStringAsFixed(0)} ج.م',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -678,19 +819,28 @@ class _PosScreenState extends State<PosScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 SizedBox(
                   height: 48,
                   child: FilledButton.icon(
-                    onPressed: _cart.isEmpty || _processing ? null : _showCheckoutDialog,
+                    onPressed: _cart.isEmpty || _processing
+                        ? null
+                        : _showCheckoutDialog,
                     icon: _processing
                         ? const SizedBox(
                             width: 18,
                             height: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.point_of_sale),
-                    label: Text(_processing ? 'جارٍ إتمام البيع...' : 'إتمام البيع'),
+                        : const Icon(Icons.print_outlined),
+                    label: Text(
+                      _processing
+                          ? 'جاري الحفظ والطباعة...'
+                          : 'إتمام البيع وطباعة 80mm',
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF10B981),
+                    ),
                   ),
                 ),
               ],

@@ -73,7 +73,7 @@ class RouteNames {
 
   /// Ø§Ù„Ù…Ø®Ø²ÙˆÙ†
   static const String inventory = '/inventory';
-  static const String salesInventory = '/sales-inventory';
+  static const String salesInventory = '/sales-inventory'; static const String recycleBin = '/recycle-bin';
 
   /// Point of Sale
   static const String pos = '/pos';

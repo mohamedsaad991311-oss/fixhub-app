@@ -92,9 +92,9 @@ class InventoryDetailPage extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    // ✅ استخدام inventoryListProvider.notifier.delete
+    // ✅ استخدام inventoryListProvider(item.isShopItem ?? false).notifier.delete
     final ok = await ref
-        .read(inventoryListProvider.notifier)
+        .read(inventoryListProvider(item.isShopItem ?? false).notifier)
         .delete(item.id);
 
     if (!context.mounted) return;

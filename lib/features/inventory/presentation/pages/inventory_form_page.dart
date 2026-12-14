@@ -17,7 +17,7 @@ import '../providers/inventory_form_provider.dart';
 import '../providers/inventory_list_provider.dart';
 
 class InventoryFormPage extends ConsumerStatefulWidget {
-  const InventoryFormPage({super.key, this.editingItem});
+  const InventoryFormPage({super.key, this.editingItem, this.isShopMode = false}); final bool isShopMode;
   final InventoryItem? editingItem;
   @override
   ConsumerState<InventoryFormPage> createState() => _InventoryFormPageState();
@@ -52,7 +52,7 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
             .read(inventoryFormProvider.notifier)
             .loadForEdit(widget.editingItem!.id);
       } else {
-        ref.read(inventoryFormProvider.notifier).reset();
+        ref.read(inventoryFormProvider.notifier).reset(isShopItem: widget.isShopMode);
       }
       _hydrateFromProvider();
     });
@@ -190,7 +190,7 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
               ),
               const SizedBox(height: AppSizes.spaceSm),
               _CategoryPicker(
-                selected: _selectedCategory,
+                selected: _selectedCategory, isShopMode: widget.isShopMode,
                 onChanged: (c) {
                   setState(() => _selectedCategory = c);
                   ref.read(inventoryFormProvider.notifier).setCategory(c);
@@ -409,7 +409,7 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
     if (!mounted) return;
 
     if (result != null) {
-      ref.read(inventoryListProvider.notifier).refresh();
+      ref.read(inventoryListProvider(widget.isShopMode).notifier).refresh();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isEditing ? 'تم تعديل الصنف' : 'تم إضافة الصنف'),
@@ -515,7 +515,7 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, required this.scheme});
+  const _SectionTitle({required this.title, required this.scheme, this.isShopMode = false}); final bool isShopMode;
   final String title;
   final ColorScheme scheme;
 
@@ -542,7 +542,7 @@ class _SectionTitle extends StatelessWidget {
 
 class _CategoryPicker extends StatelessWidget {
   const _CategoryPicker(
-      {required this.selected, required this.onChanged, required this.scheme});
+      {required this.selected, required this.onChanged, required this.scheme, this.isShopMode = false}); final bool isShopMode;
   final InventoryCategory selected;
   final ValueChanged<InventoryCategory> onChanged;
   final ColorScheme scheme;
@@ -560,7 +560,7 @@ class _CategoryPicker extends StatelessWidget {
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: InventoryCategory.values.map((c) {
+          children: (isShopMode ? InventoryCategoryX.shopCategories : InventoryCategoryX.repairCategories).map((c) {
             final isSelected = c == selected;
             return InkWell(
               onTap: () => onChanged(c),
@@ -613,7 +613,7 @@ class _CategoryPicker extends StatelessWidget {
 
 class _VariantPicker extends StatelessWidget {
   const _VariantPicker(
-      {required this.selected, required this.onChanged, required this.scheme});
+      {required this.selected, required this.onChanged, required this.scheme, this.isShopMode = false}); final bool isShopMode;
   final InventoryVariant selected;
   final ValueChanged<InventoryVariant> onChanged;
   final ColorScheme scheme;
@@ -682,7 +682,7 @@ class _ProfitPreview extends StatelessWidget {
   const _ProfitPreview(
       {required this.costPrice,
       required this.sellingPrice,
-      required this.scheme});
+      required this.scheme, this.isShopMode = false}); final bool isShopMode;
   final double costPrice;
   final double sellingPrice;
   final ColorScheme scheme;

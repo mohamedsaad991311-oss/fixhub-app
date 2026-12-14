@@ -18,7 +18,7 @@ class InventoryFilter {
     this.search,
     this.onlyLowStock = false,
     this.onlyOutOfStock = false,
-    this.onlyActive = true,
+    this.onlyActive = true, this.isShopItem = false,
     this.sortBy = InventorySortBy.name,
     this.sortAscending = true,
     this.limit = 100,
@@ -31,7 +31,7 @@ class InventoryFilter {
   final String? search;
   final bool onlyLowStock;
   final bool onlyOutOfStock;
-  final bool onlyActive;
+  final bool onlyActive; final bool isShopItem;
   final InventorySortBy sortBy;
   final bool sortAscending;
   final int limit;
@@ -47,7 +47,7 @@ class InventoryFilter {
     String? search,
     bool? onlyLowStock,
     bool? onlyOutOfStock,
-    bool? onlyActive,
+    bool? onlyActive, bool? isShopItem,
     InventorySortBy? sortBy,
     bool? sortAscending,
     int? limit,
@@ -60,7 +60,7 @@ class InventoryFilter {
       search: search ?? this.search,
       onlyLowStock: onlyLowStock ?? this.onlyLowStock,
       onlyOutOfStock: onlyOutOfStock ?? this.onlyOutOfStock,
-      onlyActive: onlyActive ?? this.onlyActive,
+      onlyActive: onlyActive ?? this.onlyActive, isShopItem: isShopItem ?? this.isShopItem,
       sortBy: sortBy ?? this.sortBy,
       sortAscending: sortAscending ?? this.sortAscending,
       limit: limit ?? this.limit,
@@ -130,7 +130,7 @@ class InventoryService {
   ]) async {
     try {
       var query = _client.from(_table).select().isFilter('deleted_at', null);
-      query = query.eq('is_shop_item', false);
+      query = query.eq('is_shop_item', filter.isShopItem);
       if (filter.onlyActive) {
         query = query.eq('is_active', true);
       }
@@ -264,7 +264,7 @@ class InventoryService {
   //  CREATE / UPDATE / DELETE
   // ─────────────────────────────────────────────────────────────
 
-  Future<InventoryItem?> create(InventoryItem item) async {
+  Future<InventoryItem?> create(InventoryItem item, {bool isShopItem = false}) async {
     try {
       final tenantId = await _authService.getUserTenantId();
       final userId = _authService.currentUser?.id;
@@ -272,7 +272,8 @@ class InventoryService {
 
       final payload = item.toInsertJson()
         ..['tenant_id'] = tenantId
-        ..['created_by'] = userId;
+        ..['created_by'] = userId ..['is_shop_item'] = isShopItem
+        ..['is_shop_item'] = false;
 
       try {
         final inserted =
@@ -295,14 +296,15 @@ class InventoryService {
     }
   }
 
-  Future<InventoryItem?> update(InventoryItem item) async {
+  Future<InventoryItem?> update(InventoryItem item, {bool isShopItem = false}) async {
     try {
       final payload = item.toJson()
         ..remove('id')
         ..remove('tenant_id')
         ..remove('created_at')
         ..remove('updated_at')
-        ..remove('quantity');
+        ..remove('quantity') ..['is_shop_item'] = isShopItem
+        ..['is_shop_item'] = false;
 
       final updated = await _client
           .from(_table)
@@ -333,6 +335,26 @@ class InventoryService {
       if (kDebugMode) print('InventoryService.delete error: $e');
       return false;
     }
+  Future<List<Map<String, dynamic>>> listDeletedRaw() async {
+    try {
+      final r = await _client.from(_table).select().not('deleted_at', 'is', null).order('deleted_at', ascending: false);
+      return List<Map<String, dynamic>>.from(r as List);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<String?> restoreWithError(String id) async { try { final res = await _client.rpc('restore_row', params: {'p_table': _table, 'p_id': id.trim()}); return res == true ? null : 'DB returned: $res'; } catch (e) { return e.toString(); } } Future<bool> restore(String id) async => (await restoreWithError(id)) == null;
+
+  Future<bool> permanentDelete(String id) async {
+    try {
+      final res = await _client.rpc('hard_delete_inventory_item', params: {'p_id': id}); return res == true;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   }
 
   Future<bool> setActive(String id, {required bool isActive}) async {
@@ -495,11 +517,11 @@ class InventoryService {
   //  STATS
   // ─────────────────────────────────────────────────────────────
 
-  Future<InventoryStats> getStats() async {
+  Future<InventoryStats> getStats({bool isShopItem = false}) async {
     try {
       final data = await _client
           .from(_table)
-          .select('category, quantity, min_quantity, cost_price')
+          .select('category, quantity, min_quantity, cost_price').eq('is_shop_item', isShopItem)
           .eq('is_active', true);
 
       final rows = (data as List).cast<Map<String, dynamic>>();
@@ -545,7 +567,7 @@ class InventoryService {
   //  BULK OPERATIONS
   // ─────────────────────────────────────────────────────────────
 
-  Future<int> bulkImport(List<InventoryItem> items) async {
+  Future<int> bulkImport(List<InventoryItem> items, {bool isShopItem = false}) async {
     if (items.isEmpty) return 0;
     try {
       final tenantId = await _authService.getUserTenantId();
@@ -555,7 +577,8 @@ class InventoryService {
       final payloads = items
           .map((i) => i.toInsertJson()
             ..['tenant_id'] = tenantId
-            ..['created_by'] = userId)
+            ..['created_by'] = userId ..['is_shop_item'] = isShopItem
+            ..['is_shop_item'] = false)
           .toList();
 
       final inserted = await _client.from(_table).insert(payloads).select('id');
@@ -600,6 +623,26 @@ class InventoryService {
     if (v is String) return double.tryParse(v) ?? 0;
     return 0;
   }
+
+  Future<List<Map<String, dynamic>>> listDeletedRaw() async {
+    try {
+      final r = await _client.from(_table).select().not('deleted_at', 'is', null).order('deleted_at', ascending: false);
+      return List<Map<String, dynamic>>.from(r as List);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<String?> restoreWithError(String id) async { try { final res = await _client.rpc('restore_row', params: {'p_table': _table, 'p_id': id.trim()}); return res == true ? null : 'DB returned: $res'; } catch (e) { return e.toString(); } } Future<bool> restore(String id) async => (await restoreWithError(id)) == null;
+
+  Future<bool> permanentDelete(String id) async {
+    try {
+      final res = await _client.rpc('hard_delete_inventory_item', params: {'p_id': id}); return res == true;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -621,4 +664,4 @@ final inventoryStreamProvider = StreamProvider.autoDispose
   await for (final _ in Stream.periodic(const Duration(seconds: 30))) {
     yield await service.list(filter);
   }
-});
+ });

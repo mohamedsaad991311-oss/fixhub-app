@@ -1,3 +1,4 @@
+import 'route_names.dart';
 // lib/core/router/main_shell.dart
 
 import 'package:flutter/material.dart';
@@ -127,7 +128,7 @@ class MainShellRailWrapper extends ConsumerWidget {
       backgroundColor: scheme.surfaceContainer,
       actions: [
         IconButton(
-          icon: const Icon(Icons.palette_outlined),
+          icon: const Icon(Icons.delete_outline), tooltip: 'سلة المهملات', onPressed: () => context.push(RouteNames.recycleBin)), IconButton(icon: const Icon(Icons.palette_outlined),
           tooltip: 'إعدادات المظهر',
           onPressed: () {
             Navigator.push(

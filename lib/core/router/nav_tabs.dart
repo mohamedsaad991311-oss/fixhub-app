@@ -43,25 +43,22 @@ class NavTabs {
   NavTabs._();
 
   static const List<NavTab> main = [
-    // ─── 0. الرئيسية ───
     NavTab(
       key: 'home',
-      labelAr: 'الرئيسية',
+      labelAr: 'اليومية',
       labelEn: 'Home',
       icon: Icons.home_outlined,
       activeIcon: Icons.home,
       route: RouteNames.home,
     ),
-    // ─── 1. المبيعات (قسم المبيعات والإكسسوارات الجديد) ───
     NavTab(
       key: 'shop',
       labelAr: 'المبيعات',
-      labelEn: 'Shop',
+      labelEn: 'Sales',
       icon: Icons.storefront_outlined,
       activeIcon: Icons.storefront,
       route: '/shop',
     ),
-    // ─── 2. الإيصالات ───
     NavTab(
       key: 'receipts',
       labelAr: 'الإيصالات',
@@ -70,7 +67,6 @@ class NavTabs {
       activeIcon: Icons.receipt_long,
       route: RouteNames.receipts,
     ),
-    // ─── 3. المخزون ───
     NavTab(
       key: 'inventory',
       labelAr: 'مخزن الصيانة',
@@ -87,16 +83,14 @@ class NavTabs {
       activeIcon: Icons.store,
       route: RouteNames.salesInventory,
     ),
-    // ─── 4. المصاريف ───
     NavTab(
       key: 'expenses',
-      labelAr: 'المصاريف',
+      labelAr: 'المصروفات',
       labelEn: 'Expenses',
       icon: Icons.account_balance_wallet_outlined,
       activeIcon: Icons.account_balance_wallet,
       route: RouteNames.expenses,
     ),
-    // ─── 5. التسليم ───
     NavTab(
       key: 'delivery',
       labelAr: 'التسليم',
@@ -105,7 +99,6 @@ class NavTabs {
       activeIcon: Icons.local_shipping,
       route: RouteNames.delivery,
     ),
-    // ─── 6. التقارير ───
     NavTab(
       key: 'reports',
       labelAr: 'التقارير',
@@ -114,7 +107,6 @@ class NavTabs {
       activeIcon: Icons.bar_chart,
       route: RouteNames.reports,
     ),
-    // ─── 7. الإعدادات ───
     NavTab(
       key: 'settings',
       labelAr: 'الإعدادات',

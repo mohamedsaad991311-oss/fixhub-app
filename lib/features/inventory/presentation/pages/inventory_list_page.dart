@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/router/route_names.dart';
+import '../../../../core/router/route_names.dart'; import '../../../pos/presentation/pages/pos_screen.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../data/models/inventory_item.dart';
 import '../providers/inventory_list_provider.dart';
 import '../widgets/inventory_card.dart';
-import '../widgets/inventory_filters_bar.dart';
+import '../widgets/inventory_filters_bar.dart'; import 'inventory_form_page.dart';
 
 class InventoryListPage extends ConsumerStatefulWidget {
-  const InventoryListPage({super.key});
+  const InventoryListPage({super.key, this.isShopMode = false}); final bool isShopMode;
 
   @override
   ConsumerState<InventoryListPage> createState() => _InventoryListPageState();
@@ -32,7 +32,7 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final state = ref.watch(inventoryListProvider);
+    final state = ref.watch(inventoryListProvider(widget.isShopMode));
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -40,9 +40,14 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
         backgroundColor: scheme.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        title: const Text('المخزون',
+        title: Text(widget.isShopMode ? 'مخزن المبيعات' : 'مخزن الصيانة',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
+          IconButton(
+            tooltip: 'فتح الكاشير',
+            icon: const Icon(Icons.point_of_sale),
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PosScreen(isShopMode: widget.isShopMode))),
+          ),
           _ViewModeToggle(
             currentMode: _viewMode,
             onChanged: (mode) => setState(() => _viewMode = mode),
@@ -50,7 +55,7 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
           IconButton(
             tooltip: 'تحديث',
             icon: const Icon(Icons.refresh),
-            onPressed: () => ref.read(inventoryListProvider.notifier).refresh(),
+            onPressed: () => ref.read(inventoryListProvider(widget.isShopMode).notifier).refresh(),
           ),
         ],
       ),
@@ -62,31 +67,29 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
             searchController: _searchController,
             stats: state.stats,
             onSearchChanged: (q) {
-              ref.read(inventoryListProvider.notifier).search(q);
+              ref.read(inventoryListProvider(widget.isShopMode).notifier).search(q);
               setState(() {});
             },
             onCategoryChanged: (c) {
-              ref.read(inventoryListProvider.notifier).filterByCategory(c);
+              ref.read(inventoryListProvider(widget.isShopMode).notifier).filterByCategory(c);
             },
             onSupplierChanged: (supplierId) {
-              // ✅ ربط فلتر الموردين
               ref
-                  .read(inventoryListProvider.notifier)
+                  .read(inventoryListProvider(widget.isShopMode).notifier)
                   .filterBySupplier(supplierId);
             },
             onBrandChanged: (brandName) {
-              // ✅ ربط فلتر الماركة
-              ref.read(inventoryListProvider.notifier).filterByBrand(brandName);
+              ref.read(inventoryListProvider(widget.isShopMode).notifier).filterByBrand(brandName);
             },
             onToggleLowStock: () {
-              ref.read(inventoryListProvider.notifier).toggleLowStock();
+              ref.read(inventoryListProvider(widget.isShopMode).notifier).toggleLowStock();
             },
             onToggleOutOfStock: () {
-              ref.read(inventoryListProvider.notifier).toggleOutOfStock();
+              ref.read(inventoryListProvider(widget.isShopMode).notifier).toggleOutOfStock();
             },
             onClearFilters: () {
               _searchController.clear();
-              ref.read(inventoryListProvider.notifier).clearFilters();
+              ref.read(inventoryListProvider(widget.isShopMode).notifier).clearFilters();
               setState(() {});
             },
           ),
@@ -94,20 +97,21 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(RouteNames.inventoryEdit),
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => InventoryFormPage(isShopMode: widget.isShopMode))),
         icon: const Icon(Icons.add),
-        label: const Text('صنف جديد'),
+        label: Text(widget.isShopMode ? 'صنف جديد' : 'قطعة جديدة'),
       ),
     );
   }
 
   Widget _buildContent(InventoryListState state) {
-    if (state.isLoading)
+        if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
+    }
     if (state.hasError) {
       return _ErrorState(
         message: state.errorMessage!,
-        onRetry: () => ref.read(inventoryListProvider.notifier).load(),
+        onRetry: () => ref.read(inventoryListProvider(widget.isShopMode).notifier).load(),
       );
     }
     if (state.isEmpty) {
@@ -120,16 +124,16 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
             (state.filter.search != null && state.filter.search!.isNotEmpty),
         onClearFilters: () {
           _searchController.clear();
-          ref.read(inventoryListProvider.notifier).clearFilters();
+          ref.read(inventoryListProvider(widget.isShopMode).notifier).clearFilters();
           setState(() {});
         },
-        onAddNew: () => context.push(RouteNames.inventoryEdit),
+        onAddNew: () => Navigator.push(context, MaterialPageRoute(builder: (_) => InventoryFormPage(isShopMode: widget.isShopMode))),
       );
     }
 
     if (_viewMode == InventoryViewMode.table) {
       return RefreshIndicator(
-        onRefresh: () => ref.read(inventoryListProvider.notifier).refresh(),
+        onRefresh: () => ref.read(inventoryListProvider(widget.isShopMode).notifier).refresh(),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -191,7 +195,7 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
     }
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(inventoryListProvider.notifier).refresh(),
+      onRefresh: () => ref.read(inventoryListProvider(widget.isShopMode).notifier).refresh(),
       child: _viewMode == InventoryViewMode.grid
           ? GridView.builder(
               padding: const EdgeInsets.all(AppSizes.spaceMd),
@@ -294,7 +298,7 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
     );
 
     if (confirmed != true || !mounted) return;
-    final ok = await ref.read(inventoryListProvider.notifier).delete(item.id);
+    final ok = await ref.read(inventoryListProvider(widget.isShopMode).notifier).delete(item.id);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -510,7 +514,7 @@ class _EmptyState extends StatelessWidget {
                   FilledButton.icon(
                       onPressed: onAddNew,
                       icon: const Icon(Icons.add),
-                      label: const Text('صنف جديد')),
+                      label: const Text('شاشة جديدة')),
               ],
             ),
           ),

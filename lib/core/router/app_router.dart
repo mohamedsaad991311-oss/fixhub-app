@@ -1,3 +1,5 @@
+import '../../features/daily_ledger/presentation/pages/daily_ledger_page.dart';
+import '../../features/inventory/presentation/pages/recycle_bin_page.dart';
 // lib/core/router/app_router.dart
 
 import 'package:flutter/material.dart';
@@ -20,7 +22,7 @@ import '../../features/receipts/presentation/pages/receipts_list_page.dart';
 import '../../features/inventory/presentation/pages/inventory_detail_page.dart';
 import '../../features/inventory/presentation/pages/inventory_form_page.dart';
 import '../../features/inventory/presentation/pages/inventory_list_page.dart';
-import '../../features/inventory/presentation/pages/inventory_list_v2_page.dart';
+import '../../features/inventory/presentation/pages/inventory_list_page.dart';
 import '../../features/suppliers/data/models/supplier.dart';
 import '../../features/pos/presentation/pages/pos_screen.dart';
 import '../../features/pos/presentation/pages/shop_dashboard_page.dart';
@@ -181,7 +183,7 @@ class AppRouter {
             GoRoute(
               path: RouteNames.home,
               name: 'home',
-              builder: (context, state) => const HomeDashboardPage(),
+              builder: (context, state) => const DailyLedgerPage(),
             ),
           ],
         ),
@@ -250,7 +252,7 @@ class AppRouter {
             GoRoute(
               path: RouteNames.inventory,
               name: 'inventory',
-              builder: (context, state) => const InventoryListPage(),
+              builder: (context, state) => const InventoryListPage(isShopMode: false),
               routes: [
                 GoRoute(
                   path: 'edit',
@@ -281,7 +283,7 @@ class AppRouter {
             GoRoute(
               path: RouteNames.salesInventory,
               name: 'salesInventory',
-              builder: (context, state) => const InventoryListV2Page(),
+              builder: (context, state) => const InventoryListPage(isShopMode: true),
             ),
           ],
         ),
@@ -514,7 +516,7 @@ class AppRouter {
     ),
 
     GoRoute(
-      path: RouteNames.backup,
+      path: RouteNames.recycleBin, name: 'recycleBin', builder: (context, state) => const RecycleBinPage()), GoRoute(path: RouteNames.backup,
       name: 'backup',
       builder: (context, state) => const BackupSettingsPage(),
     ),

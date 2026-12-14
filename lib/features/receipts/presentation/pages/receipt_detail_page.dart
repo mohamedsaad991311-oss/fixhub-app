@@ -7,12 +7,10 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../data/models/receipt.dart';
 import '../providers/receipt_detail_provider.dart';
-import '../widgets/receipt_status_chip.dart';
 import '../widgets/receipt_actions_bar.dart';
+import '../widgets/receipt_status_chip.dart';
+import '../widgets/workshop_control_section.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// ReceiptDetailPage — صفحة تفاصيل إيصال
-/// ═══════════════════════════════════════════════════════════
 class ReceiptDetailPage extends ConsumerWidget {
   const ReceiptDetailPage({super.key, required this.receiptId});
 
@@ -21,15 +19,12 @@ class ReceiptDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(receiptDetailProvider(receiptId));
-    final scheme = Theme.of(context).colorScheme;
+    final receipt = state.receipt;
+
     return Scaffold(
-      backgroundColor: scheme.surface,
       appBar: AppBar(
-        backgroundColor: scheme.surface,
-        elevation: 0,
-        scrolledUnderElevation: 1,
         title: Text(
-          state.receipt?.receiptNumber ?? 'تفاصيل الإيصال',
+          receipt != null ? '#${receipt.receiptNumber}' : 'تفاصيل الإيصال',
           textDirection: TextDirection.ltr,
           style: const TextStyle(
             fontSize: 16,
@@ -56,33 +51,33 @@ class ReceiptDetailPage extends ConsumerWidget {
     WidgetRef ref,
     ReceiptDetailState state,
   ) {
-    // Loading
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Error
     if (state.hasError && !state.hasReceipt) {
-      final scheme = Theme.of(context).colorScheme;
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSizes.spaceLg),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.error_outline, size: 64, color: scheme.error),
+              Icon(
+                Icons.error_outline,
+                size: 56,
+                color: Theme.of(context).colorScheme.error,
+              ),
               const SizedBox(height: AppSizes.spaceMd),
               Text(
-                state.errorMessage ?? 'خطأ',
+                state.errorMessage ?? 'تعذر تحميل بيانات الإيصال',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: scheme.onSurface),
               ),
-              const SizedBox(height: AppSizes.spaceLg),
+              const SizedBox(height: AppSizes.spaceMd),
               FilledButton.icon(
                 onPressed: () =>
                     ref.read(receiptDetailProvider(receiptId).notifier).load(),
                 icon: const Icon(Icons.refresh),
-                label: const Text('حاول تاني'),
+                label: const Text('إعادة المحاولة'),
               ),
             ],
           ),
@@ -92,7 +87,7 @@ class ReceiptDetailPage extends ConsumerWidget {
 
     final receipt = state.receipt;
     if (receipt == null) {
-      return const Center(child: Text('لا توجد بيانات'));
+      return const Center(child: Text('الإيصال غير موجود'));
     }
 
     return RefreshIndicator(
@@ -104,12 +99,17 @@ class ReceiptDetailPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // ─── الحالة ───
+            // الحالة
             _StatusHeader(receipt: receipt),
+
+            const SizedBox(height: AppSizes.spaceSmMd),
+
+            // لوحة متابعة الورشة وتعيين الفني وصرف قطع الغيار
+            WorkshopControlSection(receipt: receipt),
 
             const SizedBox(height: AppSizes.spaceMd),
 
-            // ─── العميل ───
+            // العميل
             _Section(
               icon: Icons.person_outline,
               title: 'العميل',
@@ -134,7 +134,7 @@ class ReceiptDetailPage extends ConsumerWidget {
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // ─── الجهاز ───
+            // الجهاز
             _Section(
               icon: Icons.smartphone_outlined,
               title: 'الجهاز',
@@ -155,8 +155,13 @@ class ReceiptDetailPage extends ConsumerWidget {
                   ),
                 if (receipt.deviceColor != null)
                   _Row(label: 'اللون', value: receipt.deviceColor!),
-                if (state.devicePassword != null && state.devicePassword!.isNotEmpty)
-                  _Row(label: 'كلمة السر', value: state.devicePassword!, ltr: true),
+                if (state.devicePassword != null &&
+                    state.devicePassword!.isNotEmpty)
+                  _Row(
+                    label: 'كلمة السر',
+                    value: state.devicePassword!,
+                    ltr: true,
+                  ),
                 if (receipt.conditionNotes != null)
                   _Row(label: 'حالة الجهاز', value: receipt.conditionNotes!),
               ],
@@ -164,25 +169,29 @@ class ReceiptDetailPage extends ConsumerWidget {
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // ─── الأعطال ───
+            // الأعطال
             if (receipt.issues.isNotEmpty) ...[
               _IssuesSection(issues: receipt.issues),
               const SizedBox(height: AppSizes.spaceSmMd),
             ],
 
-            // ─── الملحقات ───
+            // الملحقات
             if (receipt.accessories.isNotEmpty) ...[
               _AccessoriesSection(accessories: receipt.accessories),
               const SizedBox(height: AppSizes.spaceSmMd),
             ],
 
-            // ─── التسعير ───
-            if (receipt.total > 0 || receipt.deposit > 0 || receipt.remainingAmount > 0 || receipt.discount > 0 || receipt.tax > 0)
+            // التسعير
+            if (receipt.total > 0 ||
+                receipt.deposit > 0 ||
+                receipt.remainingAmount > 0 ||
+                receipt.discount > 0 ||
+                receipt.tax > 0)
               _PricingSection(receipt: receipt),
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // ─── تواريخ ───
+            // معلومات إضافية
             _Section(
               icon: Icons.schedule_outlined,
               title: 'معلومات إضافية',
@@ -216,7 +225,7 @@ class ReceiptDetailPage extends ConsumerWidget {
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // ─── سجل الحالة (Timeline) ───
+            // سجل الحالة (Timeline)
             if (state.statusHistory.isNotEmpty)
               _HistorySection(history: state.statusHistory),
 
@@ -235,10 +244,6 @@ class ReceiptDetailPage extends ConsumerWidget {
     return '${_fmtDate(d)} ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  STATUS HEADER
-// ═══════════════════════════════════════════════════════════
 
 class _StatusHeader extends StatelessWidget {
   const _StatusHeader({required this.receipt});
@@ -320,10 +325,6 @@ class _StatusHeader extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  SECTION
-// ═══════════════════════════════════════════════════════════
 
 class _Section extends StatelessWidget {
   const _Section({
@@ -419,10 +420,6 @@ class _Row extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  ISSUES
-// ═══════════════════════════════════════════════════════════
-
 class _IssuesSection extends StatelessWidget {
   const _IssuesSection({required this.issues});
 
@@ -513,7 +510,7 @@ class _IssuesSection extends StatelessWidget {
                       ],
                     ),
                   ),
-],
+                ],
               ),
             );
           }),
@@ -522,10 +519,6 @@ class _IssuesSection extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  ACCESSORIES
-// ═══════════════════════════════════════════════════════════
 
 class _AccessoriesSection extends StatelessWidget {
   const _AccessoriesSection({required this.accessories});
@@ -595,10 +588,6 @@ class _AccessoriesSection extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  PRICING
-// ═══════════════════════════════════════════════════════════
-
 class _PricingSection extends StatelessWidget {
   const _PricingSection({required this.receipt});
 
@@ -639,7 +628,7 @@ class _PricingSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSizes.spaceSmMd),
-if (receipt.discount > 0)
+          if (receipt.discount > 0)
             _PriceRow(
               label: 'الخصم',
               value: '-${CurrencyFormatter.format(receipt.discount)}',
@@ -724,15 +713,10 @@ class _PriceRow extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  HISTORY
-// ═══════════════════════════════════════════════════════════
-
 class _HistorySection extends StatelessWidget {
   const _HistorySection({required this.history});
 
-  final List<Map<String, dynamic>> history;
-
+  final List history;
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;

@@ -10,24 +10,12 @@ import '../../data/models/app_settings.dart';
 import '../widgets/settings_section.dart';
 import '../widgets/settings_tile.dart';
 
-/// ═══════════════════════════════════════════════════════════════
-/// SettingsPage — صفحة الإعدادات الرئيسية
-/// ═══════════════════════════════════════════════════════════════
-///
-/// أقسام:
-/// - الورشة (معلومات + واتساب + الأعطال السريعة)
-/// - المظهر (ثيم + لغة)
-/// - الأمان (PIN + بصمة)
-/// - البيانات (نسخ + مزامنة)
-/// - الحساب (اشتراك + حول)
-/// - تسجيل الخروج
-///
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settingsAsync = ref.watch(appSettingsProvider);
+    final settingsAsync = ref.watch(appSettingsNotifierProvider);
     final scheme = Theme.of(context).colorScheme;
     final authState = ref.watch(authProvider).valueOrNull;
     final user = authState?.user;
@@ -51,7 +39,6 @@ class SettingsPage extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // ──── Header ────
                   settingsAsync.when(
                     data: (settings) => _buildHeader(context, settings, scheme),
                     loading: () => _buildHeaderSkeleton(scheme),
@@ -60,20 +47,30 @@ class SettingsPage extends ConsumerWidget {
 
                   const SizedBox(height: AppSizes.spaceLg),
 
-                  // ═══ قسم الورشة ═══
+                  // ═══ قسم أوضاع النشاط والربط المالي ═══
+                  settingsAsync.when(
+                    data: (settings) =>
+                        _buildBusinessModeCard(context, ref, settings, scheme),
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, __) => const SizedBox.shrink(),
+                  ),
+
+                  const SizedBox(height: AppSizes.spaceMdLg),
+
+                  // ═══ قسم الورشة / المحل ═══
                   SettingsSection(
-                    title: 'الورشة',
+                    title: 'الورشة والمحل',
                     icon: Icons.store_outlined,
                     children: [
                       SettingsTile(
                         icon: Icons.mail_outline,
                         title: 'دعوات الموظفين',
-                        subtitle: 'إدارة دعوات الانضمام للورشة',
+                        subtitle: 'إدارة دعوات الانضمام لفريق العمل',
                         onTap: () => context.push('/invitations'),
                       ),
                       SettingsTile(
                         icon: Icons.store,
-                        title: 'معلومات الورشة',
+                        title: 'معلومات الورشة / المحل',
                         subtitle: 'الاسم، العنوان، الشعار',
                         onTap: () => context.push(RouteNames.shopInfo),
                       ),
@@ -153,7 +150,7 @@ class SettingsPage extends ConsumerWidget {
 
                   const SizedBox(height: AppSizes.spaceMdLg),
 
-                  // ═══ قسم الأدمن (يظهر بس لو المستخدم أدمن) ═══
+                  // ═══ قسم الأدمن ═══
                   if (user?.isAdmin ?? false)
                     Column(
                       children: [
@@ -172,8 +169,6 @@ class SettingsPage extends ConsumerWidget {
                         const SizedBox(height: AppSizes.spaceMdLg),
                       ],
                     ),
-
-                  const SizedBox(height: AppSizes.spaceMdLg),
 
                   // ═══ تسجيل الخروج ═══
                   SettingsSection(
@@ -199,9 +194,199 @@ class SettingsPage extends ConsumerWidget {
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════
-  //  HEADER
-  // ═══════════════════════════════════════════════════════════════
+  Widget _buildBusinessModeCard(
+    BuildContext context,
+    WidgetRef ref,
+    AppSettings settings,
+    ColorScheme scheme,
+  ) {
+    Future<void> applyPatch(
+        AppSettings Function(AppSettings) updater, String msg) async {
+      final ok =
+          await ref.read(appSettingsNotifierProvider.notifier).patch(updater);
+      ref.invalidate(appSettingsProvider);
+      if (context.mounted && ok) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(msg),
+              backgroundColor: const Color(0xFF10B981),
+              duration: const Duration(seconds: 2),
+            ),
+          );
+      }
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.tune_rounded, color: scheme.primary, size: 22),
+              const SizedBox(width: 8),
+              const Text(
+                'نظام العمل والأقسام (وضع التشغيل)',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'اختر وضع جاهز لنشاطك أو خصص الربط بين الصيانة والمبيعات واليومية والأرباح:',
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+
+          // أزرار أوضاع سريعة بضغطة واحدة
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _presetChip(
+                label: 'مركز صيانة فقط',
+                selected: !settings.enableSales && settings.enableMaintenance,
+                onTap: () => applyPatch(
+                  (s) => s.copyWith(
+                    enableSales: false,
+                    enableMaintenance: true,
+                    linkMaintenanceToLedger: true,
+                    includeMaintenanceInProfit: true,
+                  ),
+                  'تم التفعيل: وضع مركز صيانة فقط ✅',
+                ),
+              ),
+              _presetChip(
+                label: 'محل مبيعات فقط',
+                selected: settings.enableSales && !settings.enableMaintenance,
+                onTap: () => applyPatch(
+                  (s) => s.copyWith(
+                    enableSales: true,
+                    enableMaintenance: false,
+                    linkMaintenanceToLedger: false,
+                    includeMaintenanceInProfit: false,
+                  ),
+                  'تم التفعيل: وضع محل مبيعات فقط ✅',
+                ),
+              ),
+              _presetChip(
+                label: 'صيانة + مبيعات (منفصلين)',
+                selected: settings.enableSales &&
+                    settings.enableMaintenance &&
+                    !settings.linkMaintenanceToLedger &&
+                    !settings.includeMaintenanceInProfit,
+                onTap: () => applyPatch(
+                  (s) => s.copyWith(
+                    enableSales: true,
+                    enableMaintenance: true,
+                    linkMaintenanceToLedger: false,
+                    includeMaintenanceInProfit: false,
+                  ),
+                  'تم التفعيل: صيانة ومبيعات منفصلين تماماً ✅',
+                ),
+              ),
+              _presetChip(
+                label: 'صيانة + مبيعات (مدمجين)',
+                selected: settings.enableSales &&
+                    settings.enableMaintenance &&
+                    settings.linkMaintenanceToLedger &&
+                    settings.includeMaintenanceInProfit,
+                onTap: () => applyPatch(
+                  (s) => s.copyWith(
+                    enableSales: true,
+                    enableMaintenance: true,
+                    linkMaintenanceToLedger: true,
+                    includeMaintenanceInProfit: true,
+                  ),
+                  'تم التفعيل: صيانة ومبيعات مدمجين في يومية وأرباح واحدة ✅',
+                ),
+              ),
+            ],
+          ),
+
+          const Divider(height: 24),
+
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('تفعيل قسم المبيعات والمخزن التجاري',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            subtitle: const Text('بيع الموبايلات والإكسسوارات والكاشير',
+                style: TextStyle(fontSize: 11)),
+            value: settings.enableSales,
+            onChanged: (v) => applyPatch(
+              (s) => s.copyWith(enableSales: v),
+              'تم تحديث إعداد قسم المبيعات',
+            ),
+          ),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('تفعيل قسم الصيانة والاستلام والتسليم',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+            subtitle: const Text('إيصالات الصيانة وحالة الأجهزة والتسليم',
+                style: TextStyle(fontSize: 11)),
+            value: settings.enableMaintenance,
+            onChanged: (v) => applyPatch(
+              (s) => s.copyWith(enableMaintenance: v),
+              'تم تحديث إعداد قسم الصيانة',
+            ),
+          ),
+          if (settings.enableMaintenance) ...[
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('ترحيل تحصيل الصيانة إلى اليومية والخزن',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text(
+                  'عند إيقافه تعمل الصيانة بشكل مستقل تماماً عن يومية المبيعات',
+                  style: TextStyle(fontSize: 11)),
+              value: settings.linkMaintenanceToLedger,
+              onChanged: (v) => applyPatch(
+                (s) => s.copyWith(linkMaintenanceToLedger: v),
+                v
+                    ? 'تم ربط تحصيل الصيانة باليومية ✅'
+                    : 'تم فصل الصيانة عن اليومية ✅',
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('دمج أرباح الصيانة في صافي الربح العام',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              subtitle: const Text(
+                  'عند إيقافه تظهر أرباح الصيانة في تقريرها المنفصل فقط',
+                  style: TextStyle(fontSize: 11)),
+              value: settings.includeMaintenanceInProfit,
+              onChanged: (v) => applyPatch(
+                (s) => s.copyWith(includeMaintenanceInProfit: v),
+                v
+                    ? 'تم دمج أرباح الصيانة في الربح العام ✅'
+                    : 'تم فصل أرباح الصيانة عن أرباح المبيعات ✅',
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _presetChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return ChoiceChip(
+      label: Text(label, style: const TextStyle(fontSize: 12)),
+      selected: selected,
+      onSelected: (_) => onTap(),
+    );
+  }
 
   Widget _buildHeader(
     BuildContext context,
@@ -233,7 +418,6 @@ class SettingsPage extends ConsumerWidget {
       ),
       child: Row(
         children: [
-          // ──── Logo / Icon ────
           Container(
             width: 60,
             height: 60,
@@ -270,8 +454,6 @@ class SettingsPage extends ConsumerWidget {
             ),
           ),
           const SizedBox(width: AppSizes.spaceSmMd),
-
-          // ──── Info ────
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -303,8 +485,6 @@ class SettingsPage extends ConsumerWidget {
               ],
             ),
           ),
-
-          // ──── Edit ────
           IconButton(
             icon: Icon(Icons.edit_outlined, color: scheme.primary),
             tooltip: 'تعديل',
@@ -324,10 +504,6 @@ class SettingsPage extends ConsumerWidget {
       ),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════════
-  //  LOGOUT
-  // ═══════════════════════════════════════════════════════════════
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
