@@ -1,7 +1,6 @@
-// lib/features/receiving/presentation/providers/receiving_form_provider.dart
+﻿// lib/features/receiving/presentation/providers/receiving_form_provider.dart
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../inventory/data/models/inventory_item.dart';
 import '../../../receipts/data/models/receipt.dart';
 
 // ═══════════════════════════════════════════════════════════

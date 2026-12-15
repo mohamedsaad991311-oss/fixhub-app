@@ -6,6 +6,7 @@ import '../../data/models/cart_item.dart';
 import '../../data/services/sales_service.dart';
 import '../../data/services/receipt_service.dart';
 import '../../../inventory/presentation/pages/inventory_list_page.dart';
+import 'sales_history_page.dart';
 
 enum PosViewMode { gridLarge, gridCompact, list }
 
@@ -631,6 +632,15 @@ class _PosScreenState extends State<PosScreen> {
                 _loading = true;
                 _products.clear();
               });
+              await _bootstrap();
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.receipt_long, color: Colors.teal),
+            tooltip: 'سجل الفواتير',
+            onPressed: () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => SalesHistoryPage(isShopMode: widget.isShopMode)));
+              if (!mounted) return;
               await _bootstrap();
             },
           ),

@@ -1,0 +1,39 @@
+Analyzing daily_ledger_page.dart...                             
+
+   info - The private field _activeShiftPeriod could be 'final'. Try making the field 'final' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:24:12 - prefer_final_fields
+  error - The named parameter 'bottomNavigationBar' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named parameter with the name 'bottomNavigationBar' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:7 - undefined_named_parameter
+  error - The argument type 'String' can't be assigned to the parameter type 'ValueChanged<bool>?'.  - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:302 - argument_type_not_assignable
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:308 - missing_identifier
+  error - Expected to find ']' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:320 - expected_token
+  error - Too many positional arguments: 0 expected, but 2 found. Try removing the extra positional arguments, or specifying the name for named arguments - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:323 - extra_positional_arguments_could_be_named
+  error - The argument type 'String' can't be assigned to the parameter type 'ValueChanged<bool>?'.  - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:466 - argument_type_not_assignable
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:472 - missing_identifier
+  error - Expected to find ')' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:897:485 - expected_token
+  error - Undefined name 'overflow'. Try correcting the name to one that is defined, or defining the name - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:898:17 - undefined_identifier
+  error - Expected to find ')' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:898:25 - expected_token
+  error - Expected to find ']' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:898:25 - expected_token
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:922:11 - missing_identifier
+  error - Expected to find ')' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:922:11 - expected_token
+  error - Expected to find ';' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:923:9 - expected_token
+warning - Dead code. Try removing the code, or fixing the code before it so that it can be reached - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:923:10 - dead_code
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:923:10 - missing_identifier
+  error - Unexpected text ';'. Try removing the text - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:923:10 - unexpected_token
+warning - The label 'actions' isn't used. Try removing the label, or using it in either a 'break' or 'continue' statement - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:924:9 - unused_label
+  error - Expected to find ';' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:942:9 - expected_token
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:942:10 - missing_identifier
+  error - Expected to find ';' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:942:10 - expected_token
+  error - Unexpected text ';'. Try removing the text - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:942:10 - unexpected_token
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:943:7 - missing_identifier
+  error - Expected to find ';' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:943:7 - expected_token
+  error - Unexpected text ';'. Try removing the text - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:943:7 - unexpected_token
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:943:8 - missing_identifier
+  error - Unexpected text ';'. Try removing the text - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:943:8 - unexpected_token
+warning - The label 'body' isn't used. Try removing the label, or using it in either a 'break' or 'continue' statement - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:944:7 - unused_label
+  error - Expected to find ';' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1273:7 - expected_token
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1273:8 - missing_identifier
+  error - Expected to find ';' - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1273:8 - expected_token
+  error - Unexpected text ';'. Try removing the text - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1273:8 - unexpected_token
+  error - Expected an identifier - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1274:5 - missing_identifier
+  error - Unexpected text ';'. Try removing the text - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1274:5 - unexpected_token
+   info - Unnecessary empty statement. Try removing the empty statement or restructuring the code - lib\features\daily_ledger\presentation\pages\daily_ledger_page.dart:1274:6 - empty_statements
+

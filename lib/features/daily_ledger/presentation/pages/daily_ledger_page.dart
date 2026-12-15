@@ -21,7 +21,8 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   bool _loading = true;
   List<PaymentAccount> _accounts = [];
   DailyShift? _shift;
-  List<LedgerEntry> _entries = [];
+    String _activeShiftPeriod = 'morning';
+List<LedgerEntry> _entries = [];
   String _entryType = 'sale';
   String? _selectedAccountId;
   String? _selectedInvId;
@@ -763,7 +764,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
-  Future<void> _showCloseShiftDialog() async {
+  Future<void> _showCloseShiftDialog({String? period, bool closeFullDay = false}) async {
     if (_shift == null) return;
     final ctrls = {
       for (final a in _accounts)
@@ -860,7 +861,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     accounts: _accounts,
                     actualBalances: actuals,
                     notes: notesCtrl.text,
-                  );
+                   shiftPeriod: period ?? _activeShiftPeriod, closeFullDay: closeFullDay,);
                   if (ctx.mounted) Navigator.pop(ctx);
                   _loadAll();
                 },
@@ -948,6 +949,49 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Card(
+              color: Colors.blueGrey.shade50,
+              child: Padding(
+                padding: const EdgeInsets.all(10),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ChoiceChip(
+                      label: Text(_t('الشفت الصباحي', 'Morning Shift')),
+                      selected: _activeShiftPeriod == 'morning',
+                      onSelected: (_) => setState(() => _activeShiftPeriod = 'morning'),
+                    ),
+                    ChoiceChip(
+                      label: Text(_t('الشفت المسائي', 'Evening Shift')),
+                      selected: _activeShiftPeriod == 'evening',
+                      onSelected: (_) => setState(() => _activeShiftPeriod = 'evening'),
+                    ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.blue.shade800, foregroundColor: Colors.white),
+                      onPressed: () => _showCloseShiftDialog(period: 'morning', closeFullDay: false),
+                      icon: const Icon(Icons.wb_sunny, size: 18),
+                      label: Text(_t('تقفيل الصباحي', 'Close Morning')),
+                    ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.orange.shade800, foregroundColor: Colors.white),
+                      onPressed: () => _showCloseShiftDialog(period: 'evening', closeFullDay: false),
+                      icon: const Icon(Icons.nights_stay, size: 18),
+                      label: Text(_t('تقفيل المسائي', 'Close Evening')),
+                    ),
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(backgroundColor: Colors.red.shade900, foregroundColor: Colors.white),
+                      onPressed: () => _showCloseShiftDialog(period: _activeShiftPeriod, closeFullDay: true),
+                      icon: const Icon(Icons.lock, size: 18),
+                      label: Text(_t('تقفيل اليوم الكامل', 'Close Full Day')),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
             Row(
               children: [
                 Text(

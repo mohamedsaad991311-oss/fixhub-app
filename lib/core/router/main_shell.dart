@@ -1,185 +1,128 @@
-import 'route_names.dart';
-// lib/core/router/main_shell.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/settings/presentation/pages/theme_settings_page.dart';
 import '../constants/app_breakpoints.dart';
 import '../localization/locale_provider.dart';
+import '../services/settings_service.dart';
+import '../../features/settings/data/models/app_settings.dart';
 import '../../shared/widgets/adaptive_nav_bar.dart';
+import 'nav_tabs.dart';
 
 class MainShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
-
-  const MainShell({
-    super.key,
-    required this.navigationShell,
-  });
-
+  const MainShell({super.key, required this.navigationShell});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentIndex = navigationShell.currentIndex;
-
+    final isMobile = AppBreakpoints.isMobile(context);
     return Scaffold(
+      appBar: isMobile ? AppBar(title: const Text('FixHub'), centerTitle: true) : null,
+      drawer: isMobile ? _FixHubMobileDrawer(currentIndex: navigationShell.currentIndex, onSelectIndex: (index) => _onTabSelected(context, index)) : null,
       body: navigationShell,
-      bottomNavigationBar: _shouldShowBottomNav(context)
-          ? _buildBottomNav(context, currentIndex)
-          : null,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
   }
-
-  bool _shouldShowBottomNav(BuildContext context) {
-    return AppBreakpoints.isMobile(context);
+  void _onTabSelected(BuildContext context, int index) {
+    Navigator.of(context).pop();
+    navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
   }
+}
 
-  Widget _buildBottomNav(BuildContext context, int currentIndex) {
-    return AdaptiveNavBar(
-      currentIndex: currentIndex,
-      onTabSelected: (index) => _onTabSelected(index),
-    );
-  }
-
-  void _onTabSelected(int index) {
-    navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
+class _FixHubMobileDrawer extends ConsumerWidget {
+  final int currentIndex;
+  final ValueChanged<int> onSelectIndex;
+  const _FixHubMobileDrawer({required this.currentIndex, required this.onSelectIndex});
+  static const Set<String> _salesKeys = {'shop', 'sales_inventory'};
+  static const Set<String> _maintenanceKeys = {'receipts', 'inventory', 'delivery'};
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(appSettingsNotifierProvider).valueOrNull ?? AppSettings.empty;
+    final langCode = ref.watch(localeProvider).languageCode;
+    final scheme = Theme.of(context).colorScheme;
+    final entries = <MapEntry<int, NavTab>>[];
+    for (var i = 0; i < NavTabs.main.length; i++) {
+      final tab = NavTabs.main[i];
+      if (!settings.enableSales && _salesKeys.contains(tab.key)) continue;
+      if (!settings.enableMaintenance && _maintenanceKeys.contains(tab.key)) continue;
+      entries.add(MapEntry(i, tab));
+    }
+    return Drawer(
+      child: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              color: scheme.primaryContainer,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.build_circle_outlined, size: 34, color: scheme.onPrimaryContainer),
+                  const SizedBox(height: 10),
+                  Text('FixHub', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer)),
+                  const SizedBox(height: 4),
+                  Text(langCode == 'ar' ? 'إدارة المبيعات والصيانة' : 'Sales & Workshop Hub', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView.builder(
+                itemCount: entries.length,
+                itemBuilder: (context, idx) {
+                  final entry = entries[idx];
+                  final selected = entry.key == currentIndex;
+                  final label = entry.value.label(langCode);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      selected: selected,
+                      selectedTileColor: scheme.secondaryContainer,
+                      leading: Icon(selected ? entry.value.activeIcon : entry.value.icon),
+                      title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: selected ? FontWeight.bold : FontWeight.w500)),
+                      onTap: () => onSelectIndex(entry.key),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class MainShellRailWrapper extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
-
-  const MainShellRailWrapper({
-    super.key,
-    required this.navigationShell,
-  });
-
+  const MainShellRailWrapper({super.key, required this.navigationShell});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final device = AppBreakpoints.getDeviceType(context);
-    final isMobile = device == DeviceType.mobile;
-
-    // Mobile: Bottom Nav
+    final isMobile = AppBreakpoints.getDeviceType(context) == DeviceType.mobile;
     if (isMobile) {
       return Scaffold(
-        appBar: _buildAppBar(context, ref),
-        body: navigationShell,
-        bottomNavigationBar: AdaptiveNavBar(
+        appBar: AppBar(title: const Text('FixHub')),
+        drawer: _FixHubMobileDrawer(
           currentIndex: navigationShell.currentIndex,
-          onTabSelected: (index) => navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
-          ),
+          onSelectIndex: (index) {
+            Navigator.of(context).pop();
+            navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+          },
         ),
+        body: navigationShell,
       );
     }
-
-    // Tablet/Desktop: Row (Rail + Content)
     return Scaffold(
       body: Row(
         children: [
           AdaptiveNavBar(
             currentIndex: navigationShell.currentIndex,
-            onTabSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
-            ),
+            onTabSelected: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
           ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Column(
-              children: [
-                _buildAppBar(context, ref),
-                Expanded(child: navigationShell),
-              ],
-            ),
-          ),
+          Expanded(child: navigationShell),
         ],
       ),
     );
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final currentIndex = navigationShell.currentIndex;
-
-    // ✅ الترتيب الجديد (8 تابات): أضفنا "المبيعات" في المركز الثاني
-    final titles = [
-      'الرئيسية',
-      'المبيعات',
-      'الإيصالات',
-      'مخزن الصيانة',
-      'مخزن المبيعات',
-      'المصاريف',
-      'التسليم',
-      'التقارير',
-      'الإعدادات',
-    ];
-
-    final title =
-        currentIndex < titles.length ? titles[currentIndex] : 'FixHub';
-
-    return AppBar(
-      title: Text(title),
-      backgroundColor: scheme.surfaceContainer,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.delete_outline), tooltip: 'سلة المهملات', onPressed: () => context.push(RouteNames.recycleBin)), IconButton(icon: const Icon(Icons.palette_outlined),
-          tooltip: 'إعدادات المظهر',
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ThemeSettingsPage(),
-              ),
-            );
-          },
-        ),
-        IconButton(
-          icon: const Icon(Icons.language),
-          tooltip: 'تغيير اللغة',
-          onPressed: () {
-            ref.read(localeProvider.notifier).toggleLocale();
-          },
-        ),
-      ],
-    );
-  }
-}
-
-class AppBarBuilder {
-  AppBarBuilder._();
-
-  static PreferredSizeWidget? build(
-    BuildContext context, {
-    required String location,
-    List<Widget>? extraActions,
-  }) {
-    final scheme = Theme.of(context).colorScheme;
-    final title = _titleForLocation(location);
-
-    return AppBar(
-      title: Text(title),
-      backgroundColor: scheme.surfaceContainer,
-      actions: [
-        if (extraActions != null) ...extraActions,
-      ],
-    );
-  }
-
-  static String _titleForLocation(String location) {
-    if (location.contains('/shop')) return 'المبيعات';
-    if (location.contains('/receipts')) return 'الإيصالات';
-    if (location.contains('/sales-inventory')) return 'مخزن المبيعات';
-    if (location.contains('/inventory')) return 'مخزن الصيانة';
-    if (location.contains('/expenses')) return 'المصاريف';
-    if (location.contains('/delivery')) return 'التسليم';
-    if (location.contains('/reports')) return 'التقارير';
-    if (location.contains('/settings')) return 'الإعدادات';
-    return 'FixHub';
   }
 }

@@ -13,7 +13,6 @@ import '../../features/auth/presentation/pages/pin_lock_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
-import '../../features/home/presentation/pages/home_dashboard_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/receiving/presentation/pages/receiving_wizard_page.dart';
 import '../../features/onboarding/presentation/pages/splash_page.dart';
@@ -21,7 +20,6 @@ import '../../features/receipts/presentation/pages/receipt_detail_page.dart';
 import '../../features/receipts/presentation/pages/receipts_list_page.dart';
 import '../../features/inventory/presentation/pages/inventory_detail_page.dart';
 import '../../features/inventory/presentation/pages/inventory_form_page.dart';
-import '../../features/inventory/presentation/pages/inventory_list_page.dart';
 import '../../features/inventory/presentation/pages/inventory_list_page.dart';
 import '../../features/suppliers/data/models/supplier.dart';
 import '../../features/pos/presentation/pages/pos_screen.dart';
@@ -283,7 +281,7 @@ class AppRouter {
             GoRoute(
               path: RouteNames.salesInventory,
               name: 'salesInventory',
-              builder: (context, state) => const InventoryListPage(isShopMode: true),
+              builder: (context, state) => const PosScreen(isShopMode: true),
             ),
           ],
         ),
