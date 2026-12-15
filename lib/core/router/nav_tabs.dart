@@ -108,6 +108,14 @@ class NavTabs {
       route: RouteNames.reports,
     ),
     NavTab(
+      key: 'wallets',
+      labelAr: 'Wallets',
+      labelEn: 'Wallets',
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet,
+      route: RouteNames.wallets,
+    ),
+    NavTab(
       key: 'settings',
       labelAr: 'الإعدادات',
       labelEn: 'Settings',

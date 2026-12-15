@@ -77,6 +77,7 @@ class RouteNames {
 
   /// Point of Sale
   static const String pos = '/pos';
+  static const String wallets = '/wallets';
 
   /// ØªÙØ§ØµÙŠÙ„ Ù‚Ø·Ø¹Ø©
   static const String inventoryDetail = '/inventory/:id';
