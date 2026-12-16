@@ -281,7 +281,7 @@ class AppRouter {
             GoRoute(
               path: RouteNames.salesInventory,
               name: 'salesInventory',
-              builder: (context, state) => const PosScreen(isShopMode: true),
+              builder: (context, state) => const InventoryListPage(isShopMode: true),
             ),
           ],
         ),

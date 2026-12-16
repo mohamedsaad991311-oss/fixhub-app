@@ -109,7 +109,7 @@ class NavTabs {
     ),
     NavTab(
       key: 'wallets',
-      labelAr: 'Wallets',
+      labelAr: 'المحافظ',
       labelEn: 'Wallets',
       icon: Icons.account_balance_wallet_outlined,
       activeIcon: Icons.account_balance_wallet,
