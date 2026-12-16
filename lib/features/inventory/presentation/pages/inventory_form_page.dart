@@ -360,11 +360,13 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
                 ],
               ),
               const SizedBox(height: AppSizes.spaceMd),
-              _ProfitPreview(
-                costPrice: formState.costPrice,
-                sellingPrice: formState.sellingPrice,
-                scheme: scheme,
-              ),
+              if (widget.isShopMode)
+                _ProfitPreview(
+                  costPrice: formState.costPrice,
+                  sellingPrice: formState.sellingPrice,
+                  scheme: scheme,
+                  isShopMode: widget.isShopMode,
+                ),
               const SizedBox(height: AppSizes.spaceLg),
               FilledButton.icon(
                 onPressed: isSaving ? null : _handleSave,
