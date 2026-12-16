@@ -187,7 +187,7 @@ class InventoryCard extends ConsumerWidget {
                 Row(
                   children: [
                     if (!hideCost) ...[
-                      Icon(Icons.shopping_cart_outlined,
+                      Icon(Icons.payments_outlined,
                           size: 14, color: scheme.onSurfaceVariant),
                       const SizedBox(width: 4),
                       Text(
