@@ -272,7 +272,7 @@ class InventoryService {
 
       final payload = item.toInsertJson()
         ..['tenant_id'] = tenantId
-        ..['created_by'] = userId ..['is_shop_item'] = isShopItem
+        ..['created_by'] = userId ..['is_shop_item'] = isShopItem;
 
       try {
         final inserted =
@@ -302,7 +302,7 @@ class InventoryService {
         ..remove('tenant_id')
         ..remove('created_at')
         ..remove('updated_at')
-        ..remove('quantity') ..['is_shop_item'] = isShopItem
+        ..remove('quantity') ..['is_shop_item'] = isShopItem;
 
       final updated = await _client
           .from(_table)
