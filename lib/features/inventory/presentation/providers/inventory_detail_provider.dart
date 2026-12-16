@@ -86,7 +86,7 @@ class InventoryDetailNotifier extends StateNotifier<InventoryDetailState> {
 
       state = state.copyWith(
         item: item,
-        movements: movements,
+        movements: item.isShopItem ? movements : movements.where((m) => m.type != MovementType.sale).toList(),
         isLoading: false,
       );
     } catch (e) {
@@ -106,7 +106,7 @@ class InventoryDetailNotifier extends StateNotifier<InventoryDetailState> {
         inventoryId: state.itemId,
         limit: 50,
       );
-      state = state.copyWith(item: item, movements: movements);
+      state = state.copyWith(item: item, movements: item.isShopItem ? movements : movements.where((m) => m.type != MovementType.sale).toList());
     } catch (e) {
       debugPrint('InventoryDetailNotifier.refresh error: $e');
     }
@@ -217,7 +217,7 @@ class InventoryDetailNotifier extends StateNotifier<InventoryDetailState> {
 
       state = state.copyWith(
         item: updated,
-        movements: movements,
+        movements: item.isShopItem ? movements : movements.where((m) => m.type != MovementType.sale).toList(),
         isUpdating: false,
       );
 
