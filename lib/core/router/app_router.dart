@@ -245,10 +245,6 @@ class AppRouter {
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: RouteNames.pos,
-              name: 'pos',
-              builder: (context, state) => const PosScreen(),
-            ),
             GoRoute(
               path: RouteNames.inventory,
               name: 'inventory',
@@ -273,6 +269,17 @@ class AppRouter {
                   },
                 ),
               ],
+            ),
+          ],
+        ),
+
+        // POS
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: RouteNames.pos,
+              name: 'pos',
+              builder: (context, state) => const PosScreen(),
             ),
           ],
         ),
