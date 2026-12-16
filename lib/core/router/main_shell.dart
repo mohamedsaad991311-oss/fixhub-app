@@ -128,7 +128,7 @@ class MainShellRailWrapper extends ConsumerWidget {
       backgroundColor: scheme.surfaceContainer,
       actions: [
         IconButton(
-          icon: const Icon(Icons.delete_outline), tooltip: 'سلة المهملات', onPressed: () => context.push(RouteNames.recycleBin)), IconButton(icon: const Icon(Icons.palette_outlined),
+          icon: const Icon(Icons.delete_outline), tooltip: 'سلة المهملات', onPressed: () => context.push(RouteNames.recycleBin)), IconButton(icon: const Icon(Icons.account_balance_wallet_outlined), tooltip: 'المحافظ والإنستا باي', onPressed: () => context.push(RouteNames.wallets)), IconButton(icon: const Icon(Icons.palette_outlined),
           tooltip: 'إعدادات المظهر',
           onPressed: () {
             Navigator.push(

@@ -1,3 +1,4 @@
+import '../../features/wallets/presentation/pages/wallets_page.dart';
 import '../../features/daily_ledger/presentation/pages/daily_ledger_page.dart';
 import '../../features/inventory/presentation/pages/recycle_bin_page.dart';
 // lib/core/router/app_router.dart
@@ -522,7 +523,7 @@ class AppRouter {
     ),
 
     GoRoute(
-      path: RouteNames.recycleBin, name: 'recycleBin', builder: (context, state) => const RecycleBinPage()), GoRoute(path: RouteNames.backup,
+      path: RouteNames.wallets, name: 'wallets', builder: (context, state) => const WalletsPage()), GoRoute(path: RouteNames.recycleBin, name: 'recycleBin', builder: (context, state) => const RecycleBinPage()), GoRoute(path: RouteNames.backup,
       name: 'backup',
       builder: (context, state) => const BackupSettingsPage(),
     ),
