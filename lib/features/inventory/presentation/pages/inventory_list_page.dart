@@ -43,11 +43,12 @@ class _InventoryListPageState extends ConsumerState<InventoryListPage> {
         title: Text(widget.isShopMode ? 'مخزن المبيعات' : 'مخزن الصيانة',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
         actions: [
-          IconButton(
-            tooltip: 'فتح الكاشير',
-            icon: const Icon(Icons.point_of_sale),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PosScreen(isShopMode: widget.isShopMode))),
-          ),
+          if (widget.isShopMode)
+            IconButton(
+              tooltip: 'فتح الكاشير',
+              icon: const Icon(Icons.point_of_sale),
+              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PosScreen(isShopMode: widget.isShopMode))),
+            ),
           _ViewModeToggle(
             currentMode: _viewMode,
             onChanged: (mode) => setState(() => _viewMode = mode),
