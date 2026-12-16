@@ -237,7 +237,7 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
         supplierId: _nullIfEmpty(state.supplierId),
         location: _nullIfEmpty(state.location),
         imageUrl: _nullIfEmpty(state.imageUrl),
-        isShopItem: false,
+        isShopItem: state.isShopItem,
         isActive: true,
       );
 
@@ -302,7 +302,7 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
         supplierId: _nullIfEmpty(state.supplierId),
         location: _nullIfEmpty(state.location),
         imageUrl: _nullIfEmpty(state.imageUrl),
-        isShopItem: false,
+        isShopItem: state.isShopItem,
         isActive: true,
       );
 
