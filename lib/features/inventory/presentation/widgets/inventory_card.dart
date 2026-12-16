@@ -92,7 +92,7 @@ class InventoryCard extends ConsumerWidget {
                         color: scheme.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                       ),
-                      child: Icon(item.category.icon,
+                      child: Icon((item.isShopItem == true) ? item.category.icon : Icons.build_circle_outlined,
                           color: scheme.primary, size: 22),
                     ),
                     const SizedBox(width: AppSizes.spaceSm),
@@ -271,7 +271,7 @@ class InventoryCard extends ConsumerWidget {
       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       leading: CircleAvatar(
         backgroundColor: scheme.primary.withValues(alpha: 0.15),
-        child: Icon(item.category.icon, color: scheme.primary, size: 20),
+        child: Icon((item.isShopItem == true) ? item.category.icon : Icons.build_circle_outlined, color: scheme.primary, size: 20),
       ),
       title: Text(
         item.displayName(isArabic: true),
