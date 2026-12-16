@@ -245,7 +245,6 @@ class AppRouter {
         StatefulShellBranch(
           routes: [
             GoRoute(
-            GoRoute(
               path: RouteNames.inventory,
               name: 'inventory',
               builder: (context, state) => const InventoryListPage(isShopMode: false),
