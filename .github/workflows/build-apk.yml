@@ -1,55 +1,53 @@
-name: Build FixHub APK
+name: Build & Release FixHub APK
 
 on:
+  workflow_dispatch: # تشغيل يدوي بضغطة زر من GitHub
   push:
-    branches: [ "main" ]
-  workflow_dispatch:
+    tags:
+      - 'v*' # أو يشتغل تلقائياً لو رفعت Tag جديد زي v1.0.0
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
 
     steps:
-      - name: Free Disk Space
-        uses: jlumbroso/free-disk-space@main
-        with:
-          tool-cache: true
-          large-packages: true
-          docker-images: false
-          swap-storage: true
-
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
+          distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Flutter
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.2'
           channel: 'stable'
           cache: true
 
-      - name: Setup Android SDK
-        uses: amyu/setup-android@v6.0
-        with:
-          sdk-version: '36'
-          build-tools-version: '36.0.0'
-
-      - name: Get dependencies
+      - name: Install dependencies
         run: flutter pub get
 
-      - name: Build APK
-        run: flutter build apk --debug
+      - name: Build Release APK (Universal)
+        run: flutter build apk --release
 
-      - name: Upload APK
+      - name: Rename APK to FixHub.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/FixHub.apk
+
+      - name: Upload APK as Artifact (لتحميله مباشرة من صفحة Actions)
         uses: actions/upload-artifact@v4
         with:
-          name: fixhub-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 7
+          name: FixHub-APK
+          path: build/app/outputs/flutter-apk/FixHub.apk
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          name: "FixHub Android App (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
+          body: "النسخة الرسمية الجاهزة للتثبيت المباشر على هواتف أندرويد."
+          files: build/app/outputs/flutter-apk/FixHub.apk
