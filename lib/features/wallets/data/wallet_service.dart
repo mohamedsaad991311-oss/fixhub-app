@@ -37,4 +37,5 @@ class WalletService {
     await _db.from('wallet_reconciliations').insert({'tenant_id': tid, 'account_id': accountId, 'system_balance': systemBalance, 'actual_balance': actualBalance, 'notes': notes, 'created_by': _db.auth.currentUser?.id});
     await _db.from('payment_accounts').update({'current_balance': actualBalance, 'updated_at': DateTime.now().toIso8601String()}).eq('id', accountId);
   }
+  Future<void> updateAccount({required String id, required String name, String? accountNumber, String? ownerName}) async { await _db.from('payment_accounts').update({'name': name, 'account_number': accountNumber, 'owner_name': ownerName, 'updated_at': DateTime.now().toIso8601String()}).eq('id', id); }
 }

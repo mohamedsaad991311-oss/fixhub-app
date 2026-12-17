@@ -43,3 +43,21 @@ void showReconcileDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
     actions: [TextButton(onPressed: () => Navigator.pop(d), child: const Text('إلغاء')), FilledButton(onPressed: () async { await ref.read(walletServiceProvider).reconcileAccount(accountId: a.id, systemBalance: a.currentBalance, actualBalance: double.tryParse(actual.text) ?? a.currentBalance, notes: notes.text.trim()); if (d.mounted) Navigator.pop(d); ref.read(walletsProvider.notifier).load(); }, child: const Text('اعتماد'))],
   ));
 }
+
+void showEditWalletDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
+  final name = TextEditingController(text: a.name);
+  final num = TextEditingController(text: a.accountNumber ?? '');
+  final owner = TextEditingController(text: a.ownerName ?? '');
+  showDialog(context: ctx, builder: (d) => AlertDialog(
+    title: const Text('تعديل المحفظة'),
+    content: Column(mainAxisSize: MainAxisSize.min, children: [
+      TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم المحفظة / الخط')),
+      TextField(controller: num, decoration: const InputDecoration(labelText: 'رقم الخط / IPA')),
+      TextField(controller: owner, decoration: const InputDecoration(labelText: 'اسم صاحب الخط')),
+    ]),
+    actions: [
+      TextButton(onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+      FilledButton(onPressed: () async { await ref.read(walletServiceProvider).updateAccount(id: a.id, name: name.text.trim().isEmpty ? a.name : name.text.trim(), accountNumber: num.text.trim(), ownerName: owner.text.trim()); if (d.mounted) Navigator.pop(d); ref.read(walletsProvider.notifier).load(); }, child: const Text('حفظ التعديل')),
+    ],
+  ));
+}

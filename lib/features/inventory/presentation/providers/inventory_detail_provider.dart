@@ -217,7 +217,7 @@ class InventoryDetailNotifier extends StateNotifier<InventoryDetailState> {
 
       state = state.copyWith(
         item: updated,
-        movements: (item.isShopItem ?? false) ? movements : movements.where((m) => m.type != MovementType.sale).toList(),
+        movements: (updated.isShopItem ?? false) ? movements : movements.where((m) => m.type != MovementType.sale).toList(),
         isUpdating: false,
       );
 

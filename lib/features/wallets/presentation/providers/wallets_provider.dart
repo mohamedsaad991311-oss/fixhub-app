@@ -11,7 +11,7 @@ class WalletsState {
   final String? error;
   const WalletsState({this.accounts = const [], this.transactions = const [], this.filter = 'all', this.query = '', this.isLoading = true, this.error});
   WalletsState copyWith({List<WalletAccount>? accounts, List<WalletTransactionItem>? transactions, String? filter, String? query, bool? isLoading, String? error}) => WalletsState(accounts: accounts ?? this.accounts, transactions: transactions ?? this.transactions, filter: filter ?? this.filter, query: query ?? this.query, isLoading: isLoading ?? this.isLoading, error: error);
-  List<WalletAccount> get walletAccounts => accounts.where((a) => !a.isCashDrawer).toList();
+  List<WalletAccount> get walletAccounts => accounts.where((a) => !a.isCashDrawer && a.accountType != 'pos_machine' && a.provider != 'fawry_pos').toList();
   WalletAccount? get cashDrawer => accounts.where((a) => a.isCashDrawer).firstOrNull;
   List<WalletAccount> get filteredAccounts => walletAccounts.where((a) {
     if (filter == 'near_limit' && !a.isNearLimit) return false;

@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import '../../../../core/router/route_names.dart';
 // lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
 
 import 'package:flutter/material.dart';
@@ -19,7 +21,7 @@ class DailyLedgerPage extends ConsumerStatefulWidget {
 class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   final _svc = DailyLedgerService();
   bool _loading = true;
-  List<PaymentAccount> _accounts = [];
+  List<PaymentAccount> _accounts = []; List<PaymentAccount> get _homeAccounts => _accounts.where((a) => a.accountType == 'cash' || a.accountType == 'pos_machine').toList();
   DailyShift? _shift;
   List<LedgerEntry> _entries = [];
   String _entryType = 'sale';
@@ -951,9 +953,9 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
             Row(
               children: [
                 Text(
-                    _t('الخزن والماكينات والمحافظ', 'Cash, Machines & Wallets'),
+                    _t('الخزن والماكينات', 'Cash & Machines'),
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)),
+                        fontSize: 16, fontWeight: FontWeight.bold)), const SizedBox(width: 8), ElevatedButton.icon(onPressed: () => context.push(RouteNames.wallets), icon: const Icon(Icons.account_balance_wallet, size: 18), label: Text(_t('المحافظ والإنستا باي', 'Wallets & Instapay'))),
                 const Spacer(),
                 TextButton.icon(
                     onPressed: _showAddAccountDialog,
@@ -966,10 +968,10 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
               height: 112,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                itemCount: _accounts.length,
+                itemCount: _homeAccounts.length,
                 separatorBuilder: (_, __) => const SizedBox(width: 10),
                 itemBuilder: (_, i) {
-                  final a = _accounts[i];
+                  final a = _homeAccounts[i];
                   final c = _parseColor(a.colorHex);
                   return InkWell(
                     onTap: () => _showAccountActions(a),

@@ -38,6 +38,6 @@ class WalletsPage extends ConsumerWidget {
     Text('شهري: ${a.monthlyOutUsed.toStringAsFixed(0)} / ${a.monthlyOutLimit.toStringAsFixed(0)} (متبقي ${a.monthlyOutRemaining.toStringAsFixed(0)})', style: const TextStyle(fontSize: 12)),
     LinearProgressIndicator(value: a.monthlyOutRatio, color: a.monthlyOutRatio >= 0.8 ? Colors.red : Colors.blue),
     const SizedBox(height: 8),
-    Row(children: [FilledButton.icon(onPressed: () => showWalletTxSheet(ctx, ref, a, cash), icon: const Icon(Icons.swap_horiz, size: 18), label: const Text('تحويل / سحب')), const SizedBox(width: 8), OutlinedButton.icon(onPressed: () => showReconcileDialog(ctx, ref, a), icon: const Icon(Icons.fact_check_outlined, size: 18), label: const Text('تسوية'))]),
+    Row(children: [FilledButton.icon(onPressed: () => showWalletTxSheet(ctx, ref, a, cash), icon: const Icon(Icons.swap_horiz, size: 18), label: const Text('تحويل / سحب')), const SizedBox(width: 8), OutlinedButton.icon(onPressed: () => showReconcileDialog(ctx, ref, a), icon: const Icon(Icons.fact_check_outlined, size: 18), label: const Text('تسوية')), IconButton(icon: const Icon(Icons.edit_outlined), tooltip: 'تعديل الاسم والرقم', onPressed: () => showEditWalletDialog(ctx, ref, a))]),
   ])));
 }
