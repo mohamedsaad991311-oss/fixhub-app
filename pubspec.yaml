@@ -60,7 +60,7 @@ flutter:
     - assets/images/
     - assets/icons/
     - assets/lottie/
-    flutter_launcher_icons:
+  flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/images/logo.jpg"
