@@ -4,13 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/services/inventory_service.dart';
+import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../receipts/data/models/receipt.dart';
+import '../../../settings/data/models/app_settings.dart';
 import '../providers/receiving_form_provider.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// Step2Device — الخطوة 2: بيانات الجهاز + الأعطال
-/// ═══════════════════════════════════════════════════════════
 class Step2Device extends ConsumerStatefulWidget {
   const Step2Device({super.key});
 
@@ -25,11 +25,12 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
   late final TextEditingController _serialController;
   late final TextEditingController _colorController;
   late final TextEditingController _passwordController;
+  late final TextEditingController _patternController;
   late final TextEditingController _conditionController;
 
-  String? _deviceType; // نوع الجهاز المختار
+  String? _deviceType;
+  String _lockType = 'password';
 
-  /// أنواع الأجهزة الشائعة
   static const List<_DeviceType> _deviceTypes = [
     _DeviceType(id: 'smartphone', label: 'موبايل', icon: Icons.smartphone),
     _DeviceType(id: 'tablet', label: 'تابلت', icon: Icons.tablet_mac),
@@ -44,6 +45,7 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
     super.initState();
     final form = ref.read(receivingFormProvider);
     _deviceType = form.deviceType;
+    _lockType = form.lockType ?? 'password';
     _brandController = TextEditingController(text: form.deviceBrand ?? '');
     _modelController = TextEditingController(text: form.deviceModel ?? '');
     _imeiController = TextEditingController(text: form.deviceImei ?? '');
@@ -51,6 +53,8 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
     _colorController = TextEditingController(text: form.deviceColor ?? '');
     _passwordController =
         TextEditingController(text: form.devicePassword ?? '');
+    _patternController =
+        TextEditingController(text: form.lockPatternImage ?? '');
     _conditionController =
         TextEditingController(text: form.conditionNotes ?? '');
   }
@@ -63,6 +67,7 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
     _serialController.dispose();
     _colorController.dispose();
     _passwordController.dispose();
+    _patternController.dispose();
     _conditionController.dispose();
     super.dispose();
   }
@@ -72,6 +77,7 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final form = ref.watch(receivingFormProvider);
+    final settingsAsync = ref.watch(appSettingsNotifierProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSizes.spaceMd),
@@ -191,27 +197,74 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.spaceMd),
+          const SizedBox(height: AppSizes.spaceLg),
 
-          _textField(
-            controller: _passwordController,
-            label: 'كلمة سر الجهاز (اختياري)',
-            hint: 'PIN / Pattern / Password',
+          // ═══ 3) قفل الجهاز ═══
+          _SectionHeader(
             icon: Icons.lock_outline,
+            title: 'قفل الجهاز',
+            subtitle: 'نوع القفل المطلوب لفتح الجهاز',
+            scheme: scheme,
+          ),
+          const SizedBox(height: AppSizes.spaceSmMd),
+          _LockSelector(
+            selectedType: _lockType,
+            onChanged: (val) {
+              setState(() => _lockType = val);
+              ref.read(receivingFormProvider.notifier).setLockType(val);
+            },
             scheme: scheme,
             isDark: isDark,
-            onChanged: (v) => _setNullable(
-              v,
-              ref.read(receivingFormProvider.notifier).setDevicePassword,
-            ),
           ),
-          const SizedBox(height: AppSizes.spaceMd),
+          const SizedBox(height: AppSizes.spaceSmMd),
 
+          if (_lockType == 'pattern')
+            _textField(
+              controller: _patternController,
+              label: 'صورة النمط (اسم الملف أو الرابط)',
+              hint: 'pattern_image.png',
+              icon: Icons.gesture,
+              scheme: scheme,
+              isDark: isDark,
+              onChanged: (v) => _setNullable(
+                v,
+                ref.read(receivingFormProvider.notifier).setLockPatternImage,
+              ),
+            )
+          else
+            _textField(
+              controller: _passwordController,
+              label: _lockType == 'pin'
+                  ? 'رمز PIN (أرقام فقط)'
+                  : 'كلمة السر (حروف وأرقام)',
+              hint: '****',
+              icon: Icons.password,
+              scheme: scheme,
+              isDark: isDark,
+              keyboardType: _lockType == 'pin'
+                  ? TextInputType.number
+                  : TextInputType.text,
+              onChanged: (v) => _setNullable(
+                v,
+                ref.read(receivingFormProvider.notifier).setDevicePassword,
+              ),
+            ),
+
+          const SizedBox(height: AppSizes.spaceLg),
+
+          // ═══ 4) حالة الجهاز الظاهرية ═══
+          _SectionHeader(
+            icon: Icons.visibility_outlined,
+            title: 'حالة الجهاز الظاهرية',
+            subtitle: 'الخدوش أو الكسور (اختياري)',
+            scheme: scheme,
+          ),
+          const SizedBox(height: AppSizes.spaceSmMd),
           _textField(
             controller: _conditionController,
-            label: 'حالة الجهاز الظاهرية (اختياري)',
+            label: 'وصف الحالة',
             hint: 'خدوش، كسر شاشة، انبعاج...',
-            icon: Icons.visibility_outlined,
+            icon: Icons.edit_note,
             scheme: scheme,
             isDark: isDark,
             maxLines: 2,
@@ -223,7 +276,7 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
 
           const SizedBox(height: AppSizes.spaceLg),
 
-          // ═══ 3) الأعطال ═══
+          // ═══ 5) الأعطال ═══
           _SectionHeader(
             icon: Icons.build_outlined,
             title: 'الأعطال',
@@ -236,6 +289,46 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
             ),
           ),
           const SizedBox(height: AppSizes.spaceSmMd),
+
+          if (settingsAsync.valueOrNull?.issueTemplates.isNotEmpty == true) ...[
+            Wrap(
+              spacing: AppSizes.spaceSm,
+              runSpacing: AppSizes.spaceSm,
+              children:
+                  settingsAsync.valueOrNull!.issueTemplates.map((template) {
+                return ActionChip(
+                  avatar: const Icon(Icons.add_circle_outline, size: 18),
+                  label: Text(template.title),
+                  onPressed: () {
+                    final issues = ref.read(receivingFormProvider).issues;
+                    final exists = issues.any(
+                      (issue) =>
+                          issue.title.trim().toLowerCase() ==
+                          template.title.trim().toLowerCase(),
+                    );
+
+                    if (exists) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('العطل مضاف بالفعل'),
+                        ),
+                      );
+                      return;
+                    }
+
+                    ref.read(receivingFormProvider.notifier).addIssue(
+                          ReceiptIssue(
+                            title: template.title,
+                            description: template.description,
+                            cost: template.estimatedCost,
+                          ),
+                        );
+                  },
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: AppSizes.spaceSmMd),
+          ],
 
           if (form.issues.isEmpty)
             _EmptyIssues(scheme: scheme)
@@ -255,7 +348,7 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
 
           const SizedBox(height: AppSizes.spaceLg),
 
-          // ═══ 4) الملحقات ═══
+          // ═══ 6) الملحقات ═══
           _SectionHeader(
             icon: Icons.inventory_2_outlined,
             title: 'الملحقات',
@@ -287,6 +380,40 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
                       .removeAccessory(i),
                   scheme: scheme,
                 ),
+              ),
+            ),
+
+          const SizedBox(height: AppSizes.spaceLg),
+
+          // ═══ 7) قطع الغيار المستخدمة ═══
+          _SectionHeader(
+            icon: Icons.settings_outlined,
+            title: 'قطع الغيار المستخدمة',
+            subtitle: 'القطع اللي هتستخدمها من المخزن (اختياري)',
+            scheme: scheme,
+            trailing: _AddButton(
+              label: 'إضافة قطعة',
+              onTap: () => _openInventoryPicker(context),
+              scheme: scheme,
+            ),
+          ),
+          const SizedBox(height: AppSizes.spaceSmMd),
+
+          if (form.usedItems.isEmpty)
+            _EmptyUsedItems(scheme: scheme)
+          else
+            ...List.generate(
+              form.usedItems.length,
+              (i) => _UsedItemTile(
+                item: form.usedItems[i],
+                index: i,
+                onDelete: () =>
+                    ref.read(receivingFormProvider.notifier).removeUsedItem(i),
+                onQuantityChanged: (qty) => ref
+                    .read(receivingFormProvider.notifier)
+                    .updateUsedItemQuantity(i, qty),
+                scheme: scheme,
+                isDark: isDark,
               ),
             ),
         ],
@@ -381,79 +508,162 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
       text: existing?.cost != null ? existing!.cost!.toStringAsFixed(0) : '',
     );
 
+    bool saveAsTemplate = false;
+
     final result = await showDialog<ReceiptIssue>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(editIndex == null ? 'إضافة عطل' : 'تعديل العطل'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleCtrl,
-                autofocus: true,
-                decoration: const InputDecoration(
-                  labelText: 'وصف العطل',
-                  hintText: 'مثال: شاشة مكسورة',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: Text(editIndex == null ? 'إضافة عطل' : 'تعديل العطل'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: titleCtrl,
+                  autofocus: true,
+                  decoration: const InputDecoration(
+                    labelText: 'وصف العطل',
+                    hintText: 'مثال: شاشة مكسورة',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'تفاصيل (اختياري)',
+                const SizedBox(height: 12),
+                TextField(
+                  controller: descCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'تفاصيل (اختياري)',
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: costCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'التكلفة التقديرية (اختياري)',
-                  hintText: '0',
+                const SizedBox(height: 12),
+                TextField(
+                  controller: costCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'التكلفة التقديرية (اختياري)',
+                    hintText: '0',
+                  ),
                 ),
-              ),
-            ],
+                if (editIndex == null)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: saveAsTemplate,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text('حفظ في قائمة الأعطال السريعة'),
+                    onChanged: (value) {
+                      setDialogState(() {
+                        saveAsTemplate = value ?? false;
+                      });
+                    },
+                  ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final title = titleCtrl.text.trim();
+                if (title.isEmpty) return;
+
+                final cost = double.tryParse(costCtrl.text.trim());
+                final issue = ReceiptIssue(
+                  title: title,
+                  description: descCtrl.text.trim().isEmpty
+                      ? null
+                      : descCtrl.text.trim(),
+                  cost: cost,
+                );
+
+                Navigator.pop(ctx, issue);
+              },
+              child: const Text('حفظ'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final title = titleCtrl.text.trim();
-              if (title.isEmpty) return;
-              final cost = double.tryParse(costCtrl.text.trim());
-              final issue = ReceiptIssue(
-                title: title,
-                description:
-                    descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
-                cost: cost,
-              );
-              Navigator.pop(ctx, issue);
-            },
-            child: const Text('حفظ'),
-          ),
-        ],
       ),
     );
 
-    if (result == null) return;
+    titleCtrl.dispose();
+    descCtrl.dispose();
+    costCtrl.dispose();
+
+    if (result == null || !mounted) return;
+
     final notifier = ref.read(receivingFormProvider.notifier);
+
     if (editIndex == null) {
       notifier.addIssue(result);
     } else {
       notifier.updateIssue(editIndex, result);
     }
+
+    if (editIndex != null || !saveAsTemplate) return;
+
+    final settings = ref.read(appSettingsNotifierProvider).valueOrNull;
+
+    if (settings == null) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر تحميل الإعدادات، لم يتم حفظ العطل في القائمة'),
+        ),
+      );
+      return;
+    }
+
+    final alreadyExists = settings.issueTemplates.any(
+      (template) =>
+          template.title.trim().toLowerCase() ==
+          result.title.trim().toLowerCase(),
+    );
+
+    if (alreadyExists) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('العطل موجود بالفعل في القائمة السريعة'),
+        ),
+      );
+      return;
+    }
+
+    final updatedTemplates = [
+      ...settings.issueTemplates,
+      IssueTemplate(
+        title: result.title,
+        description: result.description,
+        estimatedCost: result.cost,
+      ),
+    ];
+
+    final saved = await ref.read(appSettingsNotifierProvider.notifier).patch(
+          (current) => current.copyWith(
+            issueTemplates: updatedTemplates,
+          ),
+        );
+
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          saved
+              ? 'تم حفظ العطل في القائمة السريعة'
+              : 'تعذر حفظ العطل، حاول مرة أخرى',
+        ),
+      ),
+    );
   }
 
   // ─── Accessory Dialog ───
 
   Future<void> _openAccessoryDialog(BuildContext context) async {
     final nameCtrl = TextEditingController();
+
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -483,10 +693,83 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
       ),
     );
 
-    if (result == null) return;
-    ref.read(receivingFormProvider.notifier).addAccessory(
-          ReceiptAccessory(name: result),
-        );
+    nameCtrl.dispose();
+
+    if (result == null || !mounted) return;
+
+    ref
+        .read(receivingFormProvider.notifier)
+        .addAccessory(ReceiptAccessory(name: result));
+  }
+
+  // ─── Inventory Picker ───
+
+  Future<void> _openInventoryPicker(BuildContext context) async {
+    final result = await showModalBottomSheet<UsedInventoryItem>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => const _InventoryPickerSheet(),
+    );
+
+    if (result != null && mounted) {
+      ref.read(receivingFormProvider.notifier).addUsedItem(result);
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  LOCK SELECTOR
+// ═══════════════════════════════════════════════════════════
+
+class _LockSelector extends StatelessWidget {
+  const _LockSelector({
+    required this.selectedType,
+    required this.onChanged,
+    required this.scheme,
+    required this.isDark,
+  });
+
+  final String selectedType;
+  final ValueChanged<String> onChanged;
+  final ColorScheme scheme;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return SegmentedButton<String>(
+      segments: const [
+        ButtonSegment(
+          value: 'pin',
+          label: Text('PIN'),
+          icon: Icon(Icons.pin),
+        ),
+        ButtonSegment(
+          value: 'pattern',
+          label: Text('نمط'),
+          icon: Icon(Icons.gesture),
+        ),
+        ButtonSegment(
+          value: 'password',
+          label: Text('باسورد'),
+          icon: Icon(Icons.key),
+        ),
+      ],
+      selected: {selectedType},
+      onSelectionChanged: (Set<String> newSelection) {
+        onChanged(newSelection.first);
+      },
+      style: ButtonStyle(
+        backgroundColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return scheme.primary.withValues(alpha: 0.2);
+          }
+          return isDark
+              ? scheme.surfaceContainerHigh
+              : scheme.surfaceContainerLow;
+        }),
+      ),
+    );
   }
 }
 
@@ -500,6 +783,7 @@ class _DeviceType {
     required this.label,
     required this.icon,
   });
+
   final String id;
   final String label;
   final IconData icon;
@@ -525,6 +809,7 @@ class _DeviceTypeGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final cols = constraints.maxWidth < 500 ? 3 : 6;
+
         return GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -534,6 +819,7 @@ class _DeviceTypeGrid extends StatelessWidget {
           childAspectRatio: 1,
           children: types.map((t) {
             final selected = t.id == selectedId;
+
             return Material(
               color: Colors.transparent,
               child: InkWell(
@@ -813,7 +1099,6 @@ class _EmptyIssues extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         border: Border.all(
           color: scheme.outlineVariant.withValues(alpha: 0.5),
-          style: BorderStyle.solid,
         ),
       ),
       child: Column(
@@ -876,6 +1161,45 @@ class _EmptyAccessories extends StatelessWidget {
   }
 }
 
+class _EmptyUsedItems extends StatelessWidget {
+  const _EmptyUsedItems({required this.scheme});
+
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.settings_outlined,
+            size: 24,
+            color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+          ),
+          const SizedBox(width: AppSizes.spaceSm),
+          Expanded(
+            child: Text(
+              'لا توجد قطع غيار مستخدمة',
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 // ═══════════════════════════════════════════════════════════
 //  ACCESSORY CHIP
 // ═══════════════════════════════════════════════════════════
@@ -896,6 +1220,7 @@ class _AccessoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final included = accessory.isIncluded;
+
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSizes.spaceSmMd,
@@ -943,6 +1268,213 @@ class _AccessoryChip extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  USED ITEM TILE
+// ═══════════════════════════════════════════════════════════
+
+class _UsedItemTile extends StatelessWidget {
+  const _UsedItemTile({
+    required this.item,
+    required this.index,
+    required this.onDelete,
+    required this.onQuantityChanged,
+    required this.scheme,
+    required this.isDark,
+  });
+
+  final UsedInventoryItem item;
+  final int index;
+  final VoidCallback onDelete;
+  final ValueChanged<int> onQuantityChanged;
+  final ColorScheme scheme;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSizes.spaceSm),
+      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
+      decoration: BoxDecoration(
+        color:
+            isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${index + 1}',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: scheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSizes.spaceSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  item.itemName,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'سعر البيع للعميل: ${CurrencyFormatter.format(item.sellingPrice)}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove_circle_outline, size: 20),
+                onPressed: item.quantity > 1
+                    ? () => onQuantityChanged(item.quantity - 1)
+                    : null,
+              ),
+              Text(
+                '${item.quantity}',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: scheme.primary,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.add_circle_outline, size: 20),
+                onPressed: () => onQuantityChanged(item.quantity + 1),
+              ),
+            ],
+          ),
+          IconButton(
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline, size: 18),
+            color: scheme.error,
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INVENTORY PICKER SHEET
+// ═══════════════════════════════════════════════════════════
+
+class _InventoryPickerSheet extends ConsumerStatefulWidget {
+  const _InventoryPickerSheet();
+
+  @override
+  ConsumerState<_InventoryPickerSheet> createState() =>
+      _InventoryPickerSheetState();
+}
+
+class _InventoryPickerSheetState extends ConsumerState<_InventoryPickerSheet> {
+  String _search = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final inventoryAsync =
+        ref.watch(inventoryStreamProvider(const InventoryFilter()));
+
+    return DraggableScrollableSheet(
+      initialChildSize: 0.75,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (context, scrollController) {
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSizes.spaceMd),
+              child: TextField(
+                decoration: InputDecoration(
+                  hintText: 'ابحث في المخزون...',
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+                  ),
+                ),
+                onChanged: (v) => setState(() => _search = v),
+              ),
+            ),
+            Expanded(
+              child: inventoryAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (err, _) => Center(child: Text('خطأ: $err')),
+                data: (items) {
+                  final filtered = items
+                      .where((i) =>
+                          i.displayName().contains(_search) && i.quantity > 0)
+                      .toList();
+
+                  if (filtered.isEmpty) {
+                    return const Center(
+                      child: Text('لا توجد قطع متاحة'),
+                    );
+                  }
+
+                  return ListView.builder(
+                    controller: scrollController,
+                    padding: const EdgeInsets.all(AppSizes.spaceMd),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final item = filtered[index];
+
+                      return ListTile(
+                        title: Text(item.displayName()),
+                        subtitle: Text(
+                          'المتاح: ${item.quantity} | سعر البيع: ${CurrencyFormatter.format(item.sellingPrice)}',
+                        ),
+                        trailing: const Icon(Icons.add_circle_outline),
+                        onTap: () {
+                          Navigator.pop(
+                            context,
+                            UsedInventoryItem(
+                              inventoryId: item.id,
+                              itemName: item.displayName(),
+                              quantity: 1,
+                              unitCost: item.costPrice,
+                              sellingPrice: item.sellingPrice,
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

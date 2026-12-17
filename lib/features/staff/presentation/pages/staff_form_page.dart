@@ -7,18 +7,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../auth/data/models/app_user.dart' show UserRole;
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/staff_member.dart';
 import '../providers/staff_form_provider.dart';
 import '../providers/staff_list_provider.dart';
 import '../widgets/role_badge.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// StaffFormPage — صفحة إضافة/تعديل موظف
-/// ═══════════════════════════════════════════════════════════
 class StaffFormPage extends ConsumerStatefulWidget {
   const StaffFormPage({super.key, this.editingMember});
 
-  /// لو null → وضع الإضافة، لو موجود → وضع التعديل
   final StaffMember? editingMember;
 
   @override
@@ -42,15 +39,15 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (_isEditing) {
-        ref
+        await ref
             .read(staffFormProvider.notifier)
             .loadForEdit(widget.editingMember!.id);
       } else {
         ref.read(staffFormProvider.notifier).reset();
       }
-      _hydrateFromProvider();
+      if (mounted) _hydrateFromProvider();
     });
   }
 
@@ -71,11 +68,56 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
     _fullNameArController.text = s.fullNameAr ?? '';
     _phoneController.text = s.phone ?? '';
     _emailController.text = s.email ?? '';
-    _salaryController.text =
-        (s.salary != null && s.salary! > 0) ? s.salary!.toStringAsFixed(0) : '';
+
+    final double? activeAmount;
+    switch (s.salaryType) {
+      case SalaryType.monthly:
+        activeAmount = s.salary;
+        break;
+      case SalaryType.weekly:
+        activeAmount = s.weeklyRate ?? s.salary;
+        break;
+      case SalaryType.daily:
+        activeAmount = s.dailyRate ?? s.salary;
+        break;
+      case SalaryType.perPiece:
+        activeAmount = s.pieceRate ?? s.salary;
+        break;
+      case SalaryType.cashDraw:
+        activeAmount = s.salary;
+        break;
+    }
+
+    _salaryController.text = (activeAmount != null && activeAmount > 0)
+        ? activeAmount.toStringAsFixed(0)
+        : '';
     _notesController.text = s.notes ?? '';
     _hireDate = s.hireDate;
     setState(() {});
+  }
+
+  void _syncRateValue(SalaryType type, double? val) {
+    final notifier = ref.read(staffFormProvider.notifier);
+    switch (type) {
+      case SalaryType.monthly:
+        notifier.setSalary(val);
+        break;
+      case SalaryType.weekly:
+        notifier.setWeeklyRate(val);
+        notifier.setSalary(val);
+        break;
+      case SalaryType.daily:
+        notifier.setDailyRate(val);
+        notifier.setSalary(val);
+        break;
+      case SalaryType.perPiece:
+        notifier.setPieceRate(val);
+        notifier.setSalary(val);
+        break;
+      case SalaryType.cashDraw:
+        notifier.setSalary(val);
+        break;
+    }
   }
 
   @override
@@ -83,6 +125,8 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
     final scheme = Theme.of(context).colorScheme;
     final formState = ref.watch(staffFormProvider);
     final isSaving = formState.isSaving;
+    final currentUser = ref.watch(authProvider).valueOrNull?.user;
+    final isOwner = currentUser?.role == UserRole.owner;
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -161,7 +205,7 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
 
               const SizedBox(height: AppSizes.spaceLg),
 
-              // ═══ الدور ═══
+              // ═══ الدور الوظيفي ═══
               _SectionTitle(title: 'الدور الوظيفي *', scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
 
@@ -174,11 +218,32 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
 
               const SizedBox(height: AppSizes.spaceLg),
 
-              // ═══ معلومات الوظيفة ═══
-              _SectionTitle(title: 'معلومات الوظيفة', scheme: scheme),
+              // ═══ نظام الراتب والمحاسبة (الأنواع الخمسة) ═══
+              _SectionTitle(
+                  title: 'نظام الراتب والمحاسبة (5 أنظمة)', scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
 
-              // ─── تاريخ التعيين ───
+              _buildSalaryTypeSelector(formState, scheme),
+              const SizedBox(height: AppSizes.spaceSm),
+
+              _text(
+                controller: _salaryController,
+                label: _salaryFieldLabel(formState.salaryType),
+                hint: _salaryFieldHint(formState.salaryType),
+                prefixIcon: Icons.payments_outlined,
+                keyboard: const TextInputType.numberWithOptions(decimal: true),
+                ltr: true,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                ],
+                onChanged: (v) {
+                  final parsed =
+                      v.trim().isEmpty ? null : double.tryParse(v.trim());
+                  _syncRateValue(formState.salaryType, parsed);
+                },
+              ),
+
+              const SizedBox(height: AppSizes.spaceSm),
               _DateField(
                 label: 'تاريخ التعيين (اختياري)',
                 date: _hireDate,
@@ -188,24 +253,15 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
                 },
                 scheme: scheme,
               ),
+
+              const SizedBox(height: AppSizes.spaceLg),
+
+              // ═══ صلاحيات الموظف (للأونر فقط) ═══
+              _SectionTitle(
+                  title: 'صلاحيات الموظف (للأونر فقط)', scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
 
-              // ─── الراتب ───
-              _text(
-                controller: _salaryController,
-                label: 'الراتب الشهري (اختياري)',
-                hint: 'مثال: 5000',
-                prefixIcon: Icons.attach_money,
-                keyboard: const TextInputType.numberWithOptions(decimal: true),
-                ltr: true,
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
-                ],
-                onChanged: (v) =>
-                    ref.read(staffFormProvider.notifier).setSalary(
-                          v.trim().isEmpty ? null : double.tryParse(v),
-                        ),
-              ),
+              _buildPermissionsCard(formState, isOwner, scheme),
 
               const SizedBox(height: AppSizes.spaceLg),
 
@@ -216,7 +272,7 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
               _text(
                 controller: _notesController,
                 label: 'ملاحظات (اختياري)',
-                hint: 'أي تفاصيل إضافية',
+                hint: 'أي تفاصيل إضافية عن الاتفاق أو المواعيد',
                 prefixIcon: Icons.notes_outlined,
                 maxLines: 3,
                 onChanged: (v) => ref
@@ -226,7 +282,6 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
 
               const SizedBox(height: AppSizes.spaceLg),
 
-              // ═══ الحالة ═══
               _ActiveToggle(
                 value: formState.isActive,
                 onChanged: (v) =>
@@ -236,9 +291,8 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
 
               const SizedBox(height: AppSizes.spaceLg),
 
-              // ═══ Save Button ═══
               FilledButton.icon(
-                onPressed: isSaving ? null : _handleSave,
+                onPressed: isSaving ? null : () => _handleSave(isOwner),
                 icon: isSaving
                     ? const SizedBox(
                         width: 18,
@@ -275,12 +329,225 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
     );
   }
 
-  Future<void> _handleSave() async {
+  Widget _buildSalaryTypeSelector(
+      StaffFormState formState, ColorScheme scheme) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'اختر طريقة محاسبة الموظف / الفني:',
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: SalaryType.values.map((type) {
+              final selected = formState.salaryType == type;
+              return ChoiceChip(
+                label: Text(type.labelAr, style: const TextStyle(fontSize: 12)),
+                selected: selected,
+                onSelected: (_) {
+                  ref.read(staffFormProvider.notifier).setSalaryType(type);
+                  final currentVal =
+                      double.tryParse(_salaryController.text.trim());
+                  _syncRateValue(type, currentVal);
+                },
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _salaryFieldLabel(SalaryType type) {
+    switch (type) {
+      case SalaryType.monthly:
+        return 'الراتب الشهري الثابت (ج.م)';
+      case SalaryType.weekly:
+        return 'الأجر الأسبوعي (ج.م)';
+      case SalaryType.daily:
+        return 'قيمة اليومية الواحدة (ج.م)';
+      case SalaryType.perPiece:
+        return 'قيمة القطعة الافتراضية (ج.م)';
+      case SalaryType.cashDraw:
+        return 'الحد الأقصى للسحب النقدي (اختياري)';
+    }
+  }
+
+  String _salaryFieldHint(SalaryType type) {
+    switch (type) {
+      case SalaryType.monthly:
+        return 'مثال: 6000';
+      case SalaryType.weekly:
+        return 'مثال: 1500';
+      case SalaryType.daily:
+        return 'مثال: 250';
+      case SalaryType.perPiece:
+        return 'مثال: 100';
+      case SalaryType.cashDraw:
+        return 'مثال: 3000';
+    }
+  }
+
+  Widget _buildPermissionsCard(
+    StaffFormState formState,
+    bool isOwner,
+    ColorScheme scheme,
+  ) {
+    final p = formState.permissions;
+    final notifier = ref.read(staffFormProvider.notifier);
+
+    if (!isOwner) {
+      return Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: scheme.errorContainer.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+          border: Border.all(color: scheme.error.withValues(alpha: 0.3)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.lock_outline, color: scheme.error, size: 22),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'صلاحيات الموظفين محمية — الأونر (المالك) فقط هو من يمكنه عرض أو تعديل صلاحيات الموظفين.',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    Widget permSwitch(String title, String sub, bool val,
+        StaffPermissions Function(bool) updater) {
+      return SwitchListTile(
+        dense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+        title: Text(title,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        subtitle: Text(sub, style: const TextStyle(fontSize: 11)),
+        value: val,
+        onChanged: (v) => notifier.setPermissions(updater(v)),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(color: scheme.primary.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              children: [
+                Icon(Icons.verified_user_outlined,
+                    color: scheme.primary, size: 18),
+                const SizedBox(width: 6),
+                const Expanded(
+                  child: Text(
+                    'تحكم الأونر في صلاحيات هذا الموظف:',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () =>
+                      notifier.setPermissions(StaffPermissions.all),
+                  child:
+                      const Text('تحديد الكل', style: TextStyle(fontSize: 11)),
+                ),
+              ],
+            ),
+          ),
+          const Divider(height: 8),
+          permSwitch(
+            'إدارة الصيانة والاستلام والتسليم',
+            'إنشاء إيصالات صيانة وتحديث حالتها وتسليمها',
+            p.canManageReceipts,
+            (v) => p.copyWith(canManageReceipts: v),
+          ),
+          permSwitch(
+            'إدارة المبيعات والكاشير (POS)',
+            'البيع المباشر وإصدار فواتير المبيعات',
+            p.canManageSales,
+            (v) => p.copyWith(canManageSales: v),
+          ),
+          permSwitch(
+            'إدارة المخزن وقطع الغيار',
+            'إضافة وتعديل الأصناف والكميات',
+            p.canManageInventory,
+            (v) => p.copyWith(canManageInventory: v),
+          ),
+          permSwitch(
+            'إدارة اليومية والخزن والتحصيل',
+            'تسجيل حركات الخزنة والمحافظ والتحويلات',
+            p.canManageLedger,
+            (v) => p.copyWith(canManageLedger: v),
+          ),
+          permSwitch(
+            'إدارة المصروفات',
+            'تسجيل مصروفات المحل والورشة',
+            p.canManageExpenses,
+            (v) => p.copyWith(canManageExpenses: v),
+          ),
+          permSwitch(
+            'منح خصومات للعملاء',
+            'إمكانية عمل خصم على الفاتورة أو الصيانة',
+            p.canGiveDiscounts,
+            (v) => p.copyWith(canGiveDiscounts: v),
+          ),
+          permSwitch(
+            'إدارة الموردين وفواتير الشراء',
+            'إضافة موردين وتسجيل مشتريات',
+            p.canManageSuppliers,
+            (v) => p.copyWith(canManageSuppliers: v),
+          ),
+          permSwitch(
+            'الاطلاع على التقارير والأرباح',
+            'رؤية صافي الربح والإيرادات والإحصائيات',
+            p.canViewReports,
+            (v) => p.copyWith(canViewReports: v),
+          ),
+          permSwitch(
+            'إدارة الموظفين والرواتب',
+            'إضافة موظفين وتسجيل يوميات وسلف',
+            p.canManageStaff,
+            (v) => p.copyWith(canManageStaff: v),
+          ),
+          permSwitch(
+            'تعديل إعدادات النظام',
+            'تغيير بيانات المحل وأوضاع التشغيل',
+            p.canManageSettings,
+            (v) => p.copyWith(canManageSettings: v),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleSave(bool isOwner) async {
     FocusScope.of(context).unfocus();
 
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final result = await ref.read(staffFormProvider.notifier).save();
+    final result = await ref
+        .read(staffFormProvider.notifier)
+        .save(canEditPermissions: isOwner);
 
     if (!mounted) return;
 
@@ -289,7 +556,9 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isEditing ? 'تم تعديل الموظف' : 'تم إضافة الموظف'),
+          content: Text(_isEditing
+              ? 'تم تعديل بيانات وصلاحيات الموظف ✅'
+              : 'تم إضافة الموظف بنجاح ✅'),
           backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
         ),
@@ -307,8 +576,6 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
       );
     }
   }
-
-  // ─── Helpers ───
 
   Widget _text({
     required TextEditingController controller,
@@ -371,10 +638,6 @@ class _StaffFormPageState extends ConsumerState<StaffFormPage> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  SECTION TITLE
-// ═══════════════════════════════════════════════════════════
-
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title, required this.scheme});
 
@@ -406,10 +669,6 @@ class _SectionTitle extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  DATE FIELD
-// ═══════════════════════════════════════════════════════════
 
 class _DateField extends StatelessWidget {
   const _DateField({
@@ -483,10 +742,6 @@ class _DateField extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  ACTIVE TOGGLE
-// ═══════════════════════════════════════════════════════════
 
 class _ActiveToggle extends StatelessWidget {
   const _ActiveToggle({

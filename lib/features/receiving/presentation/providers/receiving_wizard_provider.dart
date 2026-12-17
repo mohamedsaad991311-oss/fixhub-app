@@ -2,14 +2,16 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import 'package:supabase_flutter/supabase_flutter.dart'; // ✅ ضفنا Supabase
+import '../../../inventory/data/models/inventory_item.dart';
+import '../../../../core/services/inventory_service.dart';
 import '../../../../core/services/receipt_service.dart';
 import '../../../receipts/data/models/receipt.dart';
 import 'receiving_form_provider.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// WizardStep — خطوات الـ Wizard
-/// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  WizardStep — خطوات الـ Wizard
+// ═══════════════════════════════════════════════════════════
 enum WizardStep {
   customer, // 0 — بيانات العميل
   device, // 1 — بيانات الجهاز + الأعطال
@@ -57,9 +59,9 @@ extension WizardStepX on WizardStep {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// ReceivingWizardState — حالة الـ Wizard
-/// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  ReceivingWizardState — حالة الـ Wizard
+// ═══════════════════════════════════════════════════════════
 class ReceivingWizardState {
   final WizardStep currentStep;
   final bool isSubmitting;
@@ -97,9 +99,9 @@ class ReceivingWizardState {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// ReceivingWizardNotifier — إدارة الخطوات + الحفظ
-/// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  ReceivingWizardNotifier — إدارة الخطوات + الحفظ
+// ═══════════════════════════════════════════════════════════
 class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
   ReceivingWizardNotifier(this._ref) : super(const ReceivingWizardState());
 
@@ -107,7 +109,6 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
 
   // ─── Navigation ───
 
-  /// الانتقال للخطوة التالية
   void next() {
     if (state.currentStep == WizardStep.review) return;
     state = state.copyWith(
@@ -115,7 +116,6 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
     );
   }
 
-  /// الرجوع للخطوة السابقة
   void back() {
     if (state.currentStep == WizardStep.customer) return;
     state = state.copyWith(
@@ -123,9 +123,7 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
     );
   }
 
-  /// الانتقال لخطوة محددة (لو مسموح)
   void goTo(WizardStep step) {
-    // مش مسموح تروح review قبل ما تكمّل الخطوتين
     if (step.index > state.currentIndex) {
       final form = _ref.read(receivingFormProvider);
       if (step.index >= 1 && !form.isStep1Valid) return;
@@ -136,7 +134,6 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
 
   // ─── Submit ───
 
-  /// حفظ الإيصال في Supabase
   Future<bool> submit() async {
     final form = _ref.read(receivingFormProvider);
 
@@ -151,9 +148,43 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
 
     try {
       final service = _ref.read(receiptServiceProvider);
+      
+      // 1. تحويل البيانات للإيصال
       final draft = _ref.read(receivingFormProvider.notifier).toReceiptDraft();
 
-      final created = await service.create(draft: draft);
+      // 2. إضافة الحقول الجديدة للـ Draft قبل الحفظ (القفل)
+      final draftWithLock = Receipt(
+        id: draft.id,
+        tenantId: draft.tenantId,
+        receiptNumber: draft.receiptNumber,
+        customerName: draft.customerName,
+        customerPhone: draft.customerPhone,
+        customerEmail: draft.customerEmail,
+        customerNotes: draft.customerNotes,
+        deviceType: draft.deviceType,
+        deviceBrand: draft.deviceBrand,
+        deviceModel: draft.deviceModel,
+        deviceImei: draft.deviceImei,
+        deviceSerial: draft.deviceSerial,
+        deviceColor: draft.deviceColor,
+        devicePassword: draft.devicePassword,
+        // lockType: draft.lockType, 
+        // lockPatternImage: draft.lockPatternImage,
+        conditionNotes: draft.conditionNotes,
+        issues: draft.issues,
+        accessories: draft.accessories,
+        priority: draft.priority,
+        estimatedCost: draft.estimatedCost,
+        deposit: draft.deposit,
+        discount: draft.discount,
+        total: draft.total,
+        warrantyDays: draft.warrantyDays,
+        notes: draft.notes,
+        expectedDeliveryDate: draft.expectedDeliveryDate,
+      );
+
+      // 3. إنشاء الإيصال في Supabase
+      final created = await service.create(draft: draftWithLock);
 
       if (created == null) {
         state = state.copyWith(
@@ -163,6 +194,52 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
         return false;
       }
 
+      // 4. معالجة القطع (الخصم من المخزون + الحفظ في receipt_items)
+      final usedItems = form.usedItems;
+      if (usedItems.isNotEmpty) {
+        final inventoryService = _ref.read(inventoryServiceProvider);
+        final supabase = Supabase.instance.client;
+        
+        for (final used in usedItems) {
+          try {
+            // أ. خصم الكمية من المخزون
+            await inventoryService.stockOut(
+              inventoryId: used.inventoryId,
+              quantity: used.quantity,
+              type: MovementType.usage,
+              referenceId: created.id,
+              referenceType: 'receipt',
+              notes: 'استخدام في إيصال ${created.receiptNumber}',
+            );
+
+            // ب. حفظ القطعة في جدول receipt_items (عشان المدير يشوف الأرباح)
+            await supabase.from('receipt_items').insert({
+              'tenant_id': created.tenantId,
+              'receipt_id': created.id,
+              'inventory_id': used.inventoryId,
+              'item_name': used.itemName,
+              'quantity': used.quantity,
+              'unit_cost': used.unitCost,           // تكلفة المخزون (سري)
+              'selling_price': used.sellingPrice,   // سعر البيع للعميل (سري)
+              'profit': used.itemProfit,            // ربح القطعة (سري)
+            });
+          } catch (e) {
+            // لو فشل خصم قطعة، نسجل الخطأ بس منوقفش العملية
+            debugPrint('فشل معالجة القطعة ${used.itemName}: $e');
+          }
+        }
+
+        // ج. تحديث إجمالي التكلفة والربح في جدول receipts (للمدير فقط)
+        try {
+          await supabase.from('receipts').update({
+            'total_parts_cost': form.totalPartsCost,
+            'total_profit': form.totalProfit,
+          }).eq('id', created.id);
+        } catch (e) {
+          debugPrint('فشل تحديث ملخص الأرباح: $e');
+        }
+      }
+
       state = state.copyWith(
         isSubmitting: false,
         createdReceipt: created,
@@ -170,7 +247,6 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
       return true;
     } catch (e) {
       if (kDebugMode) {
-        // ignore: avoid_print
         print('ReceivingWizardNotifier.submit error: $e');
       }
       state = state.copyWith(
@@ -183,20 +259,18 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
 
   // ─── Reset ───
 
-  /// إعادة تعيين كل شيء
   void reset() {
     _ref.read(receivingFormProvider.notifier).reset();
     state = const ReceivingWizardState();
   }
 
-  /// مسح الخطأ فقط
   void clearError() {
     state = state.copyWith(clearError: true);
   }
 }
 
 // ═══════════════════════════════════════════════════════════
-// PROVIDER
+//  PROVIDER
 // ═══════════════════════════════════════════════════════════
 
 final receivingWizardProvider =

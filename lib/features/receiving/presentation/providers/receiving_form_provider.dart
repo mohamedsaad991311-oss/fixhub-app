@@ -1,20 +1,58 @@
 // lib/features/receiving/presentation/providers/receiving_form_provider.dart
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
+import '../../../inventory/data/models/inventory_item.dart';
 import '../../../receipts/data/models/receipt.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// ReceivingFormState — حالة النموذج
-/// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  UsedInventoryItem — قطعة غيار مستخدمة
+// ═══════════════════════════════════════════════════════════
+class UsedInventoryItem {
+  final String inventoryId;
+  final String itemName;
+  final int quantity;
+  final double unitCost;
+  final double sellingPrice; // ✅ جديد: سعر البيع للعميل
+
+  const UsedInventoryItem({
+    required this.inventoryId,
+    required this.itemName,
+    required this.quantity,
+    this.unitCost = 0,
+    this.sellingPrice = 0, // ✅ جديد
+  });
+
+  // حسابات جاهزة
+  double get itemProfit => (sellingPrice - unitCost) * quantity;
+  double get customerPartTotal => sellingPrice * quantity;
+  double get totalUnitCost => unitCost * quantity;
+
+  UsedInventoryItem copyWith({
+    String? inventoryId,
+    String? itemName,
+    int? quantity,
+    double? unitCost,
+    double? sellingPrice, // ✅ جديد
+  }) {
+    return UsedInventoryItem(
+      inventoryId: inventoryId ?? this.inventoryId,
+      itemName: itemName ?? this.itemName,
+      quantity: quantity ?? this.quantity,
+      unitCost: unitCost ?? this.unitCost,
+      sellingPrice: sellingPrice ?? this.sellingPrice, // ✅ جديد
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ReceivingFormState — حالة النموذج
+// ═══════════════════════════════════════════════════════════
 class ReceivingFormState {
-  // ─── Customer ───
   final String customerName;
   final String customerPhone;
   final String? customerEmail;
   final String? customerNotes;
 
-  // ─── Device ───
   final String? deviceType;
   final String? deviceBrand;
   final String? deviceModel;
@@ -22,13 +60,17 @@ class ReceivingFormState {
   final String? deviceSerial;
   final String? deviceColor;
   final String? devicePassword;
+  
+  // ✅ الحقول الجديدة
+  final String? lockType;              
+  final String? lockPatternImage;      
   final String? conditionNotes;
+  final List<String> conditionPhotos;  
 
-  // ─── Issues + Accessories ───
   final List<ReceiptIssue> issues;
   final List<ReceiptAccessory> accessories;
+  final List<UsedInventoryItem> usedItems;
 
-  // ─── Pricing + Priority ───
   final ReceiptPriority priority;
   final double estimatedCost;
   final double deposit;
@@ -49,9 +91,13 @@ class ReceivingFormState {
     this.deviceSerial,
     this.deviceColor,
     this.devicePassword,
+    this.lockType,
+    this.lockPatternImage,
     this.conditionNotes,
+    this.conditionPhotos = const [],
     this.issues = const [],
     this.accessories = const [],
+    this.usedItems = const [],
     this.priority = ReceiptPriority.normal,
     this.estimatedCost = 0,
     this.deposit = 0,
@@ -61,13 +107,20 @@ class ReceivingFormState {
     this.expectedDeliveryDate,
   });
 
-  /// صافي الإجمالي = (التقديري - خصم) + ضريبة (0 مؤقتاً)
-  double get total => estimatedCost - discount;
+  // ✅ الحسابات الجديدة
+  double get customerPartsTotal =>
+      usedItems.fold(0.0, (sum, item) => sum + item.customerPartTotal);
 
-  /// المتبقي = total - deposit
+  double get totalPartsCost =>
+      usedItems.fold(0.0, (sum, item) => sum + item.totalUnitCost);
+
+  double get total => estimatedCost + customerPartsTotal - discount;
+
+  double get totalProfit => estimatedCost - discount +
+      usedItems.fold(0.0, (sum, item) => sum + item.itemProfit);
+
   double get remainingAmount => total - deposit;
 
-  /// جهاز كامل الاسم
   String get deviceFullName {
     final parts = [deviceBrand, deviceModel]
         .where((e) => e != null && e.isNotEmpty)
@@ -75,17 +128,14 @@ class ReceivingFormState {
     return parts.isEmpty ? 'جهاز غير محدد' : parts.join(' ');
   }
 
-  /// هل الخطوة 1 صالحة؟ (بيانات العميل)
   bool get isStep1Valid {
     return customerName.trim().isNotEmpty && customerPhone.trim().isNotEmpty;
   }
 
-  /// هل الخطوة 2 صالحة؟ (الجهاز + عطل واحد على الأقل)
   bool get isStep2Valid {
     return (deviceType?.trim().isNotEmpty ?? false) && issues.isNotEmpty;
   }
 
-  /// هل كل شيء صالح؟
   bool get isComplete => isStep1Valid && isStep2Valid;
 
   ReceivingFormState copyWith({
@@ -109,10 +159,16 @@ class ReceivingFormState {
     bool clearDeviceColor = false,
     String? devicePassword,
     bool clearDevicePassword = false,
+    String? lockType,
+    bool clearLockType = false,
+    String? lockPatternImage,
+    bool clearLockPatternImage = false,
     String? conditionNotes,
     bool clearConditionNotes = false,
+    List<String>? conditionPhotos,
     List<ReceiptIssue>? issues,
     List<ReceiptAccessory>? accessories,
+    List<UsedInventoryItem>? usedItems,
     ReceiptPriority? priority,
     double? estimatedCost,
     double? deposit,
@@ -139,10 +195,14 @@ class ReceivingFormState {
       deviceColor: clearDeviceColor ? null : (deviceColor ?? this.deviceColor),
       devicePassword:
           clearDevicePassword ? null : (devicePassword ?? this.devicePassword),
+      lockType: clearLockType ? null : (lockType ?? this.lockType),
+      lockPatternImage: clearLockPatternImage ? null : (lockPatternImage ?? this.lockPatternImage),
       conditionNotes:
           clearConditionNotes ? null : (conditionNotes ?? this.conditionNotes),
+      conditionPhotos: conditionPhotos ?? this.conditionPhotos,
       issues: issues ?? this.issues,
       accessories: accessories ?? this.accessories,
+      usedItems: usedItems ?? this.usedItems,
       priority: priority ?? this.priority,
       estimatedCost: estimatedCost ?? this.estimatedCost,
       deposit: deposit ?? this.deposit,
@@ -156,16 +216,13 @@ class ReceivingFormState {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// ReceivingFormNotifier — إدارة النموذج
-/// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+//  ReceivingFormNotifier — إدارة النموذج
+// ═══════════════════════════════════════════════════════════
 class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
   ReceivingFormNotifier() : super(const ReceivingFormState());
 
-  // ─── Customer ───
-
   void setCustomerName(String v) => state = state.copyWith(customerName: v);
-
   void setCustomerPhone(String v) => state = state.copyWith(customerPhone: v);
 
   void setCustomerEmail(String? v) {
@@ -179,8 +236,6 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
         ? state.copyWith(clearCustomerNotes: true)
         : state.copyWith(customerNotes: v);
   }
-
-  // ─── Device ───
 
   void setDeviceType(String? v) {
     state = v == null
@@ -224,13 +279,34 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
         : state.copyWith(devicePassword: v);
   }
 
+  // ✅ دوال الحقول الجديدة
+  void setLockType(String? v) {
+    state = v == null
+        ? state.copyWith(clearLockType: true)
+        : state.copyWith(lockType: v);
+  }
+
+  void setLockPatternImage(String? v) {
+    state = v == null
+        ? state.copyWith(clearLockPatternImage: true)
+        : state.copyWith(lockPatternImage: v);
+  }
+
   void setConditionNotes(String? v) {
     state = v == null
         ? state.copyWith(clearConditionNotes: true)
         : state.copyWith(conditionNotes: v);
   }
 
-  // ─── Issues ───
+  void addConditionPhoto(String path) {
+    state = state.copyWith(conditionPhotos: [...state.conditionPhotos, path]);
+  }
+
+  void removeConditionPhoto(int index) {
+    if (index < 0 || index >= state.conditionPhotos.length) return;
+    final copy = [...state.conditionPhotos]..removeAt(index);
+    state = state.copyWith(conditionPhotos: copy);
+  }
 
   void addIssue(ReceiptIssue issue) {
     state = state.copyWith(issues: [...state.issues, issue]);
@@ -248,8 +324,6 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
     copy[index] = issue;
     state = state.copyWith(issues: copy);
   }
-
-  // ─── Accessories ───
 
   void addAccessory(ReceiptAccessory acc) {
     state = state.copyWith(accessories: [...state.accessories, acc]);
@@ -273,16 +347,28 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
     state = state.copyWith(accessories: copy);
   }
 
-  // ─── Pricing + Priority ───
+  // ✅ قطع الغيار المستخدمة
+  void addUsedItem(UsedInventoryItem item) {
+    state = state.copyWith(usedItems: [...state.usedItems, item]);
+  }
+
+  void removeUsedItem(int index) {
+    if (index < 0 || index >= state.usedItems.length) return;
+    final copy = [...state.usedItems]..removeAt(index);
+    state = state.copyWith(usedItems: copy);
+  }
+
+  void updateUsedItemQuantity(int index, int newQuantity) {
+    if (index < 0 || index >= state.usedItems.length) return;
+    final copy = [...state.usedItems];
+    copy[index] = copy[index].copyWith(quantity: newQuantity);
+    state = state.copyWith(usedItems: copy);
+  }
 
   void setPriority(ReceiptPriority p) => state = state.copyWith(priority: p);
-
   void setEstimatedCost(double v) => state = state.copyWith(estimatedCost: v);
-
   void setDeposit(double v) => state = state.copyWith(deposit: v);
-
   void setDiscount(double v) => state = state.copyWith(discount: v);
-
   void setWarrantyDays(int v) => state = state.copyWith(warrantyDays: v);
 
   void setNotes(String? v) {
@@ -296,20 +382,15 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
         : state.copyWith(expectedDeliveryDate: d);
   }
 
-  // ─── Reset ───
-
   void reset() {
     state = const ReceivingFormState();
   }
 
-  // ─── Build Receipt ───
-
-  /// تحويل النموذج لـ `Receipt` (draft) جاهز للإرسال لـ service
   Receipt toReceiptDraft() {
     return Receipt(
       id: '',
       tenantId: '',
-      receiptNumber: '', // هيتم توليده في ReceiptService
+      receiptNumber: '',
       customerName: state.customerName.trim(),
       customerPhone: state.customerPhone.trim().isEmpty
           ? null
@@ -358,11 +439,6 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// PROVIDERS
-// ═══════════════════════════════════════════════════════════
-
-/// الـ form state
 final receivingFormProvider =
     StateNotifierProvider<ReceivingFormNotifier, ReceivingFormState>((ref) {
   return ReceivingFormNotifier();

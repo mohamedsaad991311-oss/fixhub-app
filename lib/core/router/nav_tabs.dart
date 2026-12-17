@@ -43,16 +43,22 @@ class NavTabs {
   NavTabs._();
 
   static const List<NavTab> main = [
-    // ─── 1. الرئيسية ───
     NavTab(
       key: 'home',
-      labelAr: 'الرئيسية',
+      labelAr: 'اليومية',
       labelEn: 'Home',
       icon: Icons.home_outlined,
       activeIcon: Icons.home,
       route: RouteNames.home,
     ),
-    // ─── 2. الإيصالات ───
+    NavTab(
+      key: 'shop',
+      labelAr: 'المبيعات',
+      labelEn: 'Sales',
+      icon: Icons.storefront_outlined,
+      activeIcon: Icons.storefront,
+      route: '/shop',
+    ),
     NavTab(
       key: 'receipts',
       labelAr: 'الإيصالات',
@@ -61,25 +67,30 @@ class NavTabs {
       activeIcon: Icons.receipt_long,
       route: RouteNames.receipts,
     ),
-    // ─── 3. المخزون ───
     NavTab(
       key: 'inventory',
-      labelAr: 'المخزون',
-      labelEn: 'Inventory',
-      icon: Icons.inventory_2_outlined,
-      activeIcon: Icons.inventory_2,
+      labelAr: 'مخزن الصيانة',
+      labelEn: 'Repair Inventory',
+      icon: Icons.build_outlined,
+      activeIcon: Icons.build,
       route: RouteNames.inventory,
     ),
-    // ─── 4. المصاريف ───
+    NavTab(
+      key: 'sales_inventory',
+      labelAr: 'مخزن المبيعات',
+      labelEn: 'Sales Inventory',
+      icon: Icons.store_outlined,
+      activeIcon: Icons.store,
+      route: RouteNames.salesInventory,
+    ),
     NavTab(
       key: 'expenses',
-      labelAr: 'المصاريف',
+      labelAr: 'المصروفات',
       labelEn: 'Expenses',
       icon: Icons.account_balance_wallet_outlined,
       activeIcon: Icons.account_balance_wallet,
       route: RouteNames.expenses,
     ),
-    // ─── 5. التسليم (جديد) ───
     NavTab(
       key: 'delivery',
       labelAr: 'التسليم',
@@ -88,7 +99,6 @@ class NavTabs {
       activeIcon: Icons.local_shipping,
       route: RouteNames.delivery,
     ),
-    // ─── 6. التقارير ───
     NavTab(
       key: 'reports',
       labelAr: 'التقارير',
@@ -97,7 +107,6 @@ class NavTabs {
       activeIcon: Icons.bar_chart,
       route: RouteNames.reports,
     ),
-    // ─── 7. الإعدادات ───
     NavTab(
       key: 'settings',
       labelAr: 'الإعدادات',

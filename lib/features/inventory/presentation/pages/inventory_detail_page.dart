@@ -92,9 +92,9 @@ class InventoryDetailPage extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    // ✅ استخدام inventoryListProvider.notifier.delete
+    // ✅ استخدام inventoryListProvider(item.isShopItem ?? false).notifier.delete
     final ok = await ref
-        .read(inventoryListProvider.notifier)
+        .read(inventoryListProvider(item.isShopItem ?? false).notifier)
         .delete(item.id);
 
     if (!context.mounted) return;
@@ -264,7 +264,7 @@ class _QuantityHero extends StatelessWidget {
               color: fgColor.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppSizes.radiusMd),
             ),
-            child: Icon(item.category.icon, color: fgColor, size: 32),
+            child: Icon((item.isShopItem == true) ? item.category.icon : Icons.build_circle_outlined, color: fgColor, size: 32),
           ),
           const SizedBox(width: AppSizes.spaceSmMd),
           Expanded(

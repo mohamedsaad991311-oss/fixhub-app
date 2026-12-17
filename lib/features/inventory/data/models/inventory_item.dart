@@ -8,91 +8,40 @@ import 'inventory_variants.dart';
 /// ═══════════════════════════════════════════════════════════
 
 /// فئة القطعة
-enum InventoryCategory {
-  screen, battery, chargingPort, camera, speaker, microphone,
-  backCover, flex, motherboard, ic, accessory, tool, other,
-}
-
-extension InventoryCategoryX on InventoryCategory {
-  String get labelAr {
-    switch (this) {
-      case InventoryCategory.screen: return 'شاشة';
-      case InventoryCategory.battery: return 'بطارية';
-      case InventoryCategory.chargingPort: return 'منفذ شحن';
-      case InventoryCategory.camera: return 'كاميرا';
-      case InventoryCategory.speaker: return 'سماعة';
-      case InventoryCategory.microphone: return 'مايك';
-      case InventoryCategory.backCover: return 'ظهر';
-      case InventoryCategory.flex: return 'فلاتة';
-      case InventoryCategory.motherboard: return 'بوردة';
-      case InventoryCategory.ic: return 'IC';
-      case InventoryCategory.accessory: return 'ملحق';
-      case InventoryCategory.tool: return 'أداة';
-      case InventoryCategory.other: return 'أخرى';
-    }
-  }
-
-  String get labelEn {
-    switch (this) {
-      case InventoryCategory.screen: return 'Screen';
-      case InventoryCategory.battery: return 'Battery';
-      case InventoryCategory.chargingPort: return 'Charging Port';
-      case InventoryCategory.camera: return 'Camera';
-      case InventoryCategory.speaker: return 'Speaker';
-      case InventoryCategory.microphone: return 'Microphone';
-      case InventoryCategory.backCover: return 'Back Cover';
-      case InventoryCategory.flex: return 'Flex';
-      case InventoryCategory.motherboard: return 'Motherboard';
-      case InventoryCategory.ic: return 'IC';
-      case InventoryCategory.accessory: return 'Accessory';
-      case InventoryCategory.tool: return 'Tool';
-      case InventoryCategory.other: return 'Other';
-    }
-  }
-
-  IconData get icon {
-    switch (this) {
-      case InventoryCategory.screen: return Icons.smartphone;
-      case InventoryCategory.battery: return Icons.battery_full;
-      case InventoryCategory.chargingPort: return Icons.power;
-      case InventoryCategory.camera: return Icons.camera_alt;
-      case InventoryCategory.speaker: return Icons.volume_up;
-      case InventoryCategory.microphone: return Icons.mic;
-      case InventoryCategory.backCover: return Icons.phone_iphone;
-      case InventoryCategory.flex: return Icons.cable;
-      case InventoryCategory.motherboard: return Icons.memory;
-      case InventoryCategory.ic: return Icons.developer_board;
-      case InventoryCategory.accessory: return Icons.headphones;
-      case InventoryCategory.tool: return Icons.handyman;
-      case InventoryCategory.other: return Icons.category;
-    }
-  }
-
-  static InventoryCategory fromString(String? value) {
-    return InventoryCategory.values.firstWhere(
-      (e) => e.name.toLowerCase() == value?.toLowerCase(),
-      orElse: () => InventoryCategory.other,
-    );
-  }
-}
-
-/// MovementType — نوع حركة المخزون
+enum InventoryCategory { screen, battery, powerFlex, volumeFlex, mainFlex, chargingFlexMicro, chargingFlexTypeC, backCover, screenFrame, frontCamera, rearCamera, cameraLens, speaker, microphone, motherboard, ic, phoneCase, screenProtector, headset, cable, auxCable, pubgTriggers, nokiaBattery, memoryCard, flashDrive, beatsSpeaker, keyboard, mouse, charger, powerBank, phoneNew, phoneUsed, chargingPort, camera, flex, accessory, tool, other } extension InventoryCategoryX on InventoryCategory { static List<InventoryCategory> get repairCategories => const [InventoryCategory.screen, InventoryCategory.battery, InventoryCategory.powerFlex, InventoryCategory.volumeFlex, InventoryCategory.mainFlex, InventoryCategory.chargingFlexMicro, InventoryCategory.chargingFlexTypeC, InventoryCategory.backCover, InventoryCategory.screenFrame, InventoryCategory.frontCamera, InventoryCategory.rearCamera, InventoryCategory.cameraLens, InventoryCategory.speaker, InventoryCategory.microphone, InventoryCategory.motherboard, InventoryCategory.ic, InventoryCategory.other]; static List<InventoryCategory> get shopCategories => const [InventoryCategory.phoneCase, InventoryCategory.screenProtector, InventoryCategory.headset, InventoryCategory.cable, InventoryCategory.auxCable, InventoryCategory.pubgTriggers, InventoryCategory.nokiaBattery, InventoryCategory.memoryCard, InventoryCategory.flashDrive, InventoryCategory.beatsSpeaker, InventoryCategory.keyboard, InventoryCategory.mouse, InventoryCategory.charger, InventoryCategory.powerBank, InventoryCategory.phoneNew, InventoryCategory.phoneUsed, InventoryCategory.other]; String get labelAr { switch (this) { case InventoryCategory.screen: return 'شاشة'; case InventoryCategory.battery: return 'بطارية'; case InventoryCategory.powerFlex: return 'فلاتة باور'; case InventoryCategory.volumeFlex: return 'فلاتة صوت'; case InventoryCategory.mainFlex: return 'فلاتة ربط'; case InventoryCategory.chargingFlexMicro: return 'فلاتة شحن ميكرو'; case InventoryCategory.chargingFlexTypeC: return 'فلاتة شحن تايب سي'; case InventoryCategory.backCover: return 'ضهر'; case InventoryCategory.screenFrame: return 'عضم شاشة'; case InventoryCategory.frontCamera: return 'كاميرا أمامية'; case InventoryCategory.rearCamera: return 'كاميرا خلفية'; case InventoryCategory.cameraLens: return 'عدسة كاميرا'; case InventoryCategory.speaker: return 'سماعة داخلية'; case InventoryCategory.microphone: return 'مايك'; case InventoryCategory.motherboard: return 'بوردة'; case InventoryCategory.ic: return 'IC'; case InventoryCategory.phoneCase: return 'جراب'; case InventoryCategory.screenProtector: return 'اسكرينة'; case InventoryCategory.headset: return 'سماعة'; case InventoryCategory.cable: return 'كابل'; case InventoryCategory.auxCable: return 'وصلة 1×1 / AUX'; case InventoryCategory.pubgTriggers: return 'صوابع ببجي'; case InventoryCategory.nokiaBattery: return 'بطارية نوكيا'; case InventoryCategory.memoryCard: return 'كارت ميموري'; case InventoryCategory.flashDrive: return 'فلاشة'; case InventoryCategory.beatsSpeaker: return 'سماعة بيتس / صب'; case InventoryCategory.keyboard: return 'كيبورد'; case InventoryCategory.mouse: return 'ماوس'; case InventoryCategory.charger: return 'شاحن'; case InventoryCategory.powerBank: return 'باور بانك'; case InventoryCategory.phoneNew: return 'موبايل جديد'; case InventoryCategory.phoneUsed: return 'موبايل مستعمل'; case InventoryCategory.chargingPort: return 'منفذ شحن'; case InventoryCategory.camera: return 'كاميرا'; case InventoryCategory.flex: return 'فلاتة'; case InventoryCategory.accessory: return 'ملحق'; case InventoryCategory.tool: return 'أداة'; case InventoryCategory.other: return 'أخرى'; } } String get labelEn { return name; } IconData get icon { switch (this) { case InventoryCategory.screen: return Icons.smartphone; case InventoryCategory.battery: case InventoryCategory.nokiaBattery: return Icons.battery_full; case InventoryCategory.powerFlex: case InventoryCategory.volumeFlex: case InventoryCategory.mainFlex: case InventoryCategory.flex: return Icons.cable; case InventoryCategory.chargingFlexMicro: case InventoryCategory.chargingFlexTypeC: case InventoryCategory.chargingPort: case InventoryCategory.charger: return Icons.power; case InventoryCategory.backCover: case InventoryCategory.screenFrame: case InventoryCategory.phoneCase: return Icons.phone_iphone; case InventoryCategory.frontCamera: case InventoryCategory.rearCamera: case InventoryCategory.cameraLens: case InventoryCategory.camera: return Icons.camera_alt; case InventoryCategory.speaker: return Icons.volume_up; case InventoryCategory.beatsSpeaker: return Icons.speaker; case InventoryCategory.microphone: return Icons.mic; case InventoryCategory.motherboard: return Icons.memory; case InventoryCategory.ic: return Icons.developer_board; case InventoryCategory.screenProtector: return Icons.shield_outlined; case InventoryCategory.headset: case InventoryCategory.accessory: return Icons.headphones; case InventoryCategory.cable: case InventoryCategory.auxCable: return Icons.usb; case InventoryCategory.memoryCard: return Icons.sd_storage; case InventoryCategory.flashDrive: return Icons.storage; case InventoryCategory.pubgTriggers: return Icons.sports_esports; case InventoryCategory.keyboard: return Icons.keyboard; case InventoryCategory.mouse: return Icons.mouse; case InventoryCategory.powerBank: return Icons.battery_charging_full; case InventoryCategory.phoneNew: case InventoryCategory.phoneUsed: return Icons.phone_android; case InventoryCategory.tool: return Icons.handyman; case InventoryCategory.other: return Icons.category; } } static InventoryCategory fromString(String? value) { return InventoryCategory.values.firstWhere((e) => e.name.toLowerCase() == value?.toLowerCase(), orElse: () => InventoryCategory.other); } } /// MovementType — نوع حركة المخزون
 enum MovementType {
-  purchase, sale, usage, returnIn, returnOut, adjustment, damaged, lost, transfer,
+  purchase,
+  sale,
+  usage,
+  returnIn,
+  returnOut,
+  adjustment,
+  damaged,
+  lost,
+  transfer,
 }
 
 extension MovementTypeX on MovementType {
   String get labelAr {
     switch (this) {
-      case MovementType.purchase: return 'شراء';
-      case MovementType.sale: return 'بيع';
-      case MovementType.usage: return 'استخدام';
-      case MovementType.returnIn: return 'مرتجع داخل';
-      case MovementType.returnOut: return 'مرتجع خارج';
-      case MovementType.adjustment: return 'تسوية';
-      case MovementType.damaged: return 'تالف';
-      case MovementType.lost: return 'مفقود';
-      case MovementType.transfer: return 'نقل';
+      case MovementType.purchase:
+        return 'شراء';
+      case MovementType.sale:
+        return 'بيع';
+      case MovementType.usage:
+        return 'استخدام';
+      case MovementType.returnIn:
+        return 'مرتجع داخل';
+      case MovementType.returnOut:
+        return 'مرتجع خارج';
+      case MovementType.adjustment:
+        return 'تسوية';
+      case MovementType.damaged:
+        return 'تالف';
+      case MovementType.lost:
+        return 'مفقود';
+      case MovementType.transfer:
+        return 'نقل';
     }
   }
 
@@ -198,6 +147,7 @@ class InventoryItem {
   final String? supplierId;
   final String? location;
   final String? imageUrl;
+  final bool? isShopItem;
   final bool isActive;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -214,12 +164,13 @@ class InventoryItem {
     this.variant = InventoryVariant.aftermarket,
     this.description,
     this.quantity = 0,
-    this.minQuantity = 5,
+    this.minQuantity = 1,
     this.costPrice = 0,
     this.sellingPrice = 0,
     this.supplierId,
     this.location,
     this.imageUrl,
+    this.isShopItem,
     this.isActive = true,
     this.createdAt,
     this.updatedAt,
@@ -250,6 +201,7 @@ class InventoryItem {
     String? supplierId,
     String? location,
     String? imageUrl,
+    bool? isShopItem,
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -262,9 +214,8 @@ class InventoryItem {
       sku: sku ?? this.sku,
       barcode: barcode ?? this.barcode,
       category: category ?? this.category,
-      customCategory: clearCustomCategory
-          ? null
-          : (customCategory ?? this.customCategory),
+      customCategory:
+          clearCustomCategory ? null : (customCategory ?? this.customCategory),
       variant: variant ?? this.variant,
       description: description ?? this.description,
       quantity: quantity ?? this.quantity,
@@ -274,6 +225,7 @@ class InventoryItem {
       supplierId: supplierId ?? this.supplierId,
       location: location ?? this.location,
       imageUrl: imageUrl ?? this.imageUrl,
+      isShopItem: isShopItem ?? this.isShopItem,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -293,12 +245,13 @@ class InventoryItem {
       variant: InventoryVariantX.fromString(json['variant'] as String?),
       description: json['description'] as String?,
       quantity: (json['quantity'] as num?)?.toInt() ?? 0,
-      minQuantity: (json['min_quantity'] as num?)?.toInt() ?? 5,
+      minQuantity: (json['min_quantity'] as num?)?.toInt() ?? 1,
       costPrice: _parseDouble(json['cost_price']),
       sellingPrice: _parseDouble(json['selling_price']),
       supplierId: json['supplier_id'] as String?,
       location: json['location'] as String?,
       imageUrl: json['image_url'] as String?,
+      isShopItem: json['is_shop_item'] as bool?,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
@@ -324,6 +277,7 @@ class InventoryItem {
       'supplier_id': supplierId,
       'location': location,
       'image_url': imageUrl,
+      'is_shop_item': isShopItem,
       'is_active': isActive,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
@@ -361,6 +315,7 @@ class InventoryItem {
     if (costPrice <= 0) return 0;
     return ((sellingPrice - costPrice) / costPrice) * 100;
   }
+
   double get stockValue => costPrice * quantity;
 
   String get stockStatusAr {

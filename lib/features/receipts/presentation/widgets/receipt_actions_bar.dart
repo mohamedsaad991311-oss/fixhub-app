@@ -3,27 +3,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/services/receipt_service.dart';
+import '../../../../core/services/settings_service.dart';
+import '../../../../core/utils/thermal_receipt_printer.dart';
+import '../../../../core/utils/whatsapp_receipt_helper.dart';
 import '../../data/models/receipt.dart';
 import '../providers/receipt_detail_provider.dart';
+import '../providers/receipts_list_provider.dart';
+import 'receipt_edit_sheet.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// ReceiptActionsBar — شريط الأزرار السفلية في تفاصيل الإيصال
-/// ═══════════════════════════════════════════════════════════
 class ReceiptActionsBar extends ConsumerWidget {
   const ReceiptActionsBar({super.key, required this.receipt});
 
   final Receipt receipt;
 
-  // ⚠️ رابط مؤقت — نغيّره بعد النشر (Vercel / Firebase)
-  static const String _trackBaseUrl = 'https://fixhub-app.web.app/track.html';
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final isUpdating = ref.watch(receiptUpdatingProvider(receipt.id));
+    final settings = ref.watch(appSettingsNotifierProvider).valueOrNull;
 
     return Container(
       padding: EdgeInsets.fromLTRB(
@@ -40,12 +40,15 @@ class ReceiptActionsBar extends ConsumerWidget {
           ),
         ),
       ),
-      child: Row(
+      child: Wrap(
+        spacing: AppSizes.spaceSm,
+        runSpacing: AppSizes.spaceSm,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          // ─── التقدّم للحالة التالية ───
+          // التقدّم للحالة التالية
           if (!receipt.status.isFinal)
-            Expanded(
-              flex: 3,
+            SizedBox(
+              width: MediaQuery.of(context).size.width * 0.42,
               child: FilledButton.icon(
                 onPressed:
                     isUpdating ? null : () => _advanceStatus(context, ref),
@@ -76,11 +79,10 @@ class ReceiptActionsBar extends ConsumerWidget {
               ),
             ),
 
-          // ─── تغيير الحالة + رفض ───
+          // تغيير الحالة + رفض
           if (!receipt.status.isFinal) ...[
-            const SizedBox(width: AppSizes.spaceSm),
-            Expanded(
-              flex: 2,
+            SizedBox(
+              width: 100,
               child: OutlinedButton.icon(
                 onPressed:
                     isUpdating ? null : () => _showStatusSheet(context, ref),
@@ -97,15 +99,12 @@ class ReceiptActionsBar extends ConsumerWidget {
                 ),
               ),
             ),
-            const SizedBox(width: AppSizes.spaceSm),
-
-            // ─── زر الرفض ───
             IconButton.filledTonal(
               tooltip: 'رفض الإيصال',
               onPressed: isUpdating ? null : () => _confirmReject(context, ref),
               icon: const Icon(Icons.cancel_outlined, size: 20),
               style: IconButton.styleFrom(
-                minimumSize: const Size(52, 52),
+                minimumSize: const Size(50, 50),
                 backgroundColor:
                     const Color(0xFFEF4444).withValues(alpha: 0.15),
                 foregroundColor: const Color(0xFFEF4444),
@@ -113,54 +112,79 @@ class ReceiptActionsBar extends ConsumerWidget {
             ),
           ],
 
-          // ─── زر المشاركة (دائماً) ───
-          const SizedBox(width: AppSizes.spaceSm),
+          // طباعة إيصال 80mm
           IconButton.filledTonal(
-            tooltip: 'مشاركة رابط التتبع',
-            onPressed: () => _shareTracking(context),
-            icon: const Icon(Icons.share_outlined, size: 20),
+            tooltip: 'طباعة الإيصال 80mm',
+            onPressed: () => ThermalReceiptPrinter.printRepairReceipt(
+              receipt: receipt,
+              settings: settings,
+            ),
+            icon: const Icon(Icons.print_outlined, size: 20),
             style: IconButton.styleFrom(
-              minimumSize: const Size(52, 52),
-              backgroundColor: scheme.primary.withValues(alpha: 0.15),
-              foregroundColor: scheme.primary,
+              minimumSize: const Size(50, 50),
+              backgroundColor: scheme.secondary.withValues(alpha: 0.15),
+              foregroundColor: scheme.secondary,
             ),
           ),
 
-          // ─── نسخ الرابط (اختياري) ───
-          if (receipt.customerPhone != null &&
-              receipt.customerPhone!.isNotEmpty) ...[
-            const SizedBox(width: AppSizes.spaceXs),
-            IconButton.filledTonal(
-              tooltip: 'نسخ الرابط',
-              onPressed: () => _copyTracking(context),
-              icon: const Icon(Icons.link, size: 20),
-              style: IconButton.styleFrom(
-                minimumSize: const Size(52, 52),
-              ),
+          // إرسال واتساب بالقوالب الجاهزة
+          FilledButton.tonalIcon(
+            onPressed: () => WhatsappReceiptHelper.showTemplatePicker(
+              context: context,
+              receipt: receipt,
+              settings: settings,
             ),
-          ],
+            icon: const Icon(Icons.chat_outlined, size: 19),
+            label: const Text('واتساب'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 50),
+              backgroundColor: const Color(0xFF10B981).withValues(alpha: 0.15),
+              foregroundColor: const Color(0xFF059669),
+            ),
+          ),
+
+          // نسخ رابط التتبع
+          IconButton.filledTonal(
+            tooltip: 'نسخ رابط التتبع',
+            onPressed: () => _copyTracking(context),
+            icon: const Icon(Icons.link, size: 20),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(50, 50),
+            ),
+          ),
+
+          // تعديل الإيصال
+          IconButton.filledTonal(
+            tooltip: 'تعديل الإيصال',
+            onPressed: isUpdating ? null : () => _editReceipt(context),
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(50, 50),
+              backgroundColor: scheme.tertiary.withValues(alpha: 0.15),
+              foregroundColor: scheme.tertiary,
+            ),
+          ),
+
+          // حذف الإيصال
+          IconButton.filledTonal(
+            tooltip: 'حذف الإيصال',
+            onPressed: isUpdating ? null : () => _confirmDelete(context, ref),
+            icon: const Icon(Icons.delete_outline, size: 20),
+            style: IconButton.styleFrom(
+              minimumSize: const Size(50, 50),
+              backgroundColor: scheme.error.withValues(alpha: 0.15),
+              foregroundColor: scheme.error,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  // ─── Helpers ───
-
   String _nextStatusLabel() {
     final next = receipt.status.next;
     if (next == null) return 'التالي';
     return next.labelAr;
-  }
-
-  /// بناء رابط التتبع (برقم الإيصال، أو رقم التليفون)
-  String? _buildTrackUrl() {
-    if (receipt.receiptNumber.isNotEmpty) {
-      return '$_trackBaseUrl?receipt=${receipt.receiptNumber}';
-    }
-    if (receipt.customerPhone != null && receipt.customerPhone!.isNotEmpty) {
-      return '$_trackBaseUrl?phone=${receipt.customerPhone}';
-    }
-    return null;
   }
 
   Future<void> _advanceStatus(BuildContext context, WidgetRef ref) async {
@@ -256,91 +280,95 @@ class ReceiptActionsBar extends ConsumerWidget {
     );
   }
 
-  Future<void> _copyTracking(BuildContext context) async {
-    final url = _buildTrackUrl();
-    if (url == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('لا يوجد رقم إيصال أو رقم تليفون للمشاركة'),
-          backgroundColor: Color(0xFFEF4444),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
-
-    await Clipboard.setData(ClipboardData(text: url));
-
-    if (!context.mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text('تم نسخ رابط التتبع'),
-        backgroundColor: const Color(0xFF10B981),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 2),
-      ),
+  Future<void> _editReceipt(BuildContext context) async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: false,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => ReceiptEditSheet(receipt: receipt),
     );
   }
 
-  Future<void> _shareTracking(BuildContext context) async {
-    final url = _buildTrackUrl();
-    if (url == null) {
+  Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
+    final scheme = Theme.of(context).colorScheme;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.delete_outline, color: scheme.error, size: 22),
+            const SizedBox(width: 8),
+            const Text('حذف الإيصال؟'),
+          ],
+        ),
+        content: Text(
+          'سيتم حذف الإيصال رقم "${receipt.receiptNumber}" من القائمة.\n'
+          'السجل سيبقى محفوظاً في النظام ويمكن استرجاعه لاحقاً.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: scheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+    if (!context.mounted) return;
+
+    final service = ref.read(receiptServiceProvider);
+    final ok = await service.delete(
+      receipt.id,
+      reason: 'حذف من شاشة تفاصيل الإيصال',
+    );
+
+    if (!context.mounted) return;
+
+    if (ok) {
+      ref.read(receiptsListProvider.notifier).refresh();
+      Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('لا يوجد رقم إيصال أو رقم تليفون للمشاركة'),
-          backgroundColor: Color(0xFFEF4444),
+          content: Text('تم حذف الإيصال بنجاح'),
+          backgroundColor: Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
         ),
       );
-      return;
-    }
-
-    // ─── لو فيه رقم تليفون، افتح واتساب مباشرة ───
-    final customerPhone = receipt.customerPhone;
-    if (customerPhone != null && customerPhone.isNotEmpty) {
-      final cleanedPhone = customerPhone.replaceAll(RegExp(r'\D'), '');
-      final message = Uri.encodeComponent(
-        '📱 متابعة حالة جهازك في FixHub:\n'
-        'رقم الإيصال: ${receipt.receiptNumber}\n'
-        'الرابط: $url\n\n'
-        'شكراً لتعاملك معنا 🌹',
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('فشل حذف الإيصال'),
+          backgroundColor: scheme.error,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
-      final whatsappUrl = 'https://wa.me/$cleanedPhone?text=$message';
-
-      try {
-        final launched = await launchUrl(
-          Uri.parse(whatsappUrl),
-          mode: LaunchMode.externalApplication,
-        );
-        if (launched) return;
-      } catch (_) {
-        // fallback
-      }
     }
+  }
 
-    // ─── fallback: نسخ الرابط ───
+  Future<void> _copyTracking(BuildContext context) async {
+    final url = WhatsappReceiptHelper.buildTrackUrl(receipt);
     await Clipboard.setData(ClipboardData(text: url));
 
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          customerPhone != null && customerPhone.isNotEmpty
-              ? 'تم نسخ رابط التتبع (تعذّر فتح واتساب)'
-              : 'تم نسخ رابط التتبع',
-        ),
-        backgroundColor: const Color(0xFF10B981),
+      const SnackBar(
+        content: Text('تم نسخ رابط التتبع'),
+        backgroundColor: Color(0xFF10B981),
         behavior: SnackBarBehavior.floating,
+        duration: Duration(seconds: 2),
       ),
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  STATUS PICKER SHEET
-// ═══════════════════════════════════════════════════════════
 
 class _StatusPickerSheet extends StatelessWidget {
   const _StatusPickerSheet({required this.current});

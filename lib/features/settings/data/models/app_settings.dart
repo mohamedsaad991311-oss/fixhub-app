@@ -1,8 +1,5 @@
 // lib/features/settings/data/models/app_settings.dart
 
-// ═══════════════════════════════════════════════════════════
-// Helper Functions — دوال مساعدة عامة
-// ═══════════════════════════════════════════════════════════
 DateTime? _parseDate(dynamic value) {
   if (value == null) return null;
   if (value is DateTime) return value;
@@ -16,10 +13,6 @@ double _parseDouble(dynamic value) {
   if (value is String) return double.tryParse(value) ?? 0;
   return 0;
 }
-
-// ═══════════════════════════════════════════════════════════
-// WhatsApp Templates — قوالب رسائل الواتساب
-// ═══════════════════════════════════════════════════════════
 
 class WhatsappTemplates {
   final String welcome;
@@ -37,8 +30,6 @@ class WhatsappTemplates {
     this.reminder = defaultReminder,
     this.warranty = defaultWarranty,
   });
-
-  // ─── القوالب الافتراضية ───
 
   static const String defaultWelcome = 'مرحباً {customer_name} 👋\n'
       'شكراً لاختيارك {shop_name}.\n'
@@ -115,10 +106,6 @@ class WhatsappTemplates {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// Notification Settings — إعدادات الإشعارات
-// ═══════════════════════════════════════════════════════════
-
 class NotificationSettings {
   final bool newReceipt;
   final bool statusChange;
@@ -182,36 +169,59 @@ class NotificationSettings {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// AppSettings — النموذج الرئيسي
-// ═══════════════════════════════════════════════════════════
+class IssueTemplate {
+  final String title;
+  final String? description;
+  final double? estimatedCost;
+
+  const IssueTemplate(
+      {required this.title, this.description, this.estimatedCost});
+
+  factory IssueTemplate.fromJson(Map<String, dynamic> json) => IssueTemplate(
+      title: json['title'] as String? ?? '',
+      description: json['description'] as String?,
+      estimatedCost: _parseDouble(json['estimated_cost']));
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'description': description,
+        'estimated_cost': estimatedCost
+      };
+}
 
 class AppSettings {
   final String id;
   final String tenantId;
 
-  // ─── معلومات الورشة ───
+  // معلومات الورشة/المحل
   final String? shopName;
   final String? shopPhone;
   final String? shopWhatsapp;
   final String? shopAddress;
   final String? shopLogoUrl;
 
-  // ─── المالية ───
+  // المالية
   final double taxRate;
   final String currency;
 
-  // ─── الواتساب ───
-  final WhatsappTemplates whatsappTemplates;
+  // أوضاع التشغيل (أقسام المبيعات والصيانة والربط المالي)
+  final bool enableSales;
+  final bool enableMaintenance;
+  final bool linkMaintenanceToLedger;
+  final bool includeMaintenanceInProfit;
 
-  // ─── الإيصالات ───
+  // الواتساب
+  final WhatsappTemplates whatsappTemplates;
+  final List<IssueTemplate> issueTemplates;
+
+  // الإيصالات
   final String? receiptFooter;
   final String? termsConditions;
 
-  // ─── الإشعارات ───
+  // الإشعارات
   final NotificationSettings notificationSettings;
 
-  // ─── التواريخ ───
+  // التواريخ
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -225,7 +235,12 @@ class AppSettings {
     this.shopLogoUrl,
     this.taxRate = 0,
     this.currency = 'EGP',
+    this.enableSales = true,
+    this.enableMaintenance = true,
+    this.linkMaintenanceToLedger = true,
+    this.includeMaintenanceInProfit = true,
     this.whatsappTemplates = const WhatsappTemplates(),
+    this.issueTemplates = const [],
     this.receiptFooter,
     this.termsConditions,
     this.notificationSettings = const NotificationSettings(),
@@ -245,7 +260,12 @@ class AppSettings {
     String? shopLogoUrl,
     double? taxRate,
     String? currency,
+    bool? enableSales,
+    bool? enableMaintenance,
+    bool? linkMaintenanceToLedger,
+    bool? includeMaintenanceInProfit,
     WhatsappTemplates? whatsappTemplates,
+    List<IssueTemplate>? issueTemplates,
     String? receiptFooter,
     String? termsConditions,
     NotificationSettings? notificationSettings,
@@ -262,7 +282,14 @@ class AppSettings {
       shopLogoUrl: shopLogoUrl ?? this.shopLogoUrl,
       taxRate: taxRate ?? this.taxRate,
       currency: currency ?? this.currency,
+      enableSales: enableSales ?? this.enableSales,
+      enableMaintenance: enableMaintenance ?? this.enableMaintenance,
+      linkMaintenanceToLedger:
+          linkMaintenanceToLedger ?? this.linkMaintenanceToLedger,
+      includeMaintenanceInProfit:
+          includeMaintenanceInProfit ?? this.includeMaintenanceInProfit,
       whatsappTemplates: whatsappTemplates ?? this.whatsappTemplates,
+      issueTemplates: issueTemplates ?? this.issueTemplates,
       receiptFooter: receiptFooter ?? this.receiptFooter,
       termsConditions: termsConditions ?? this.termsConditions,
       notificationSettings: notificationSettings ?? this.notificationSettings,
@@ -282,6 +309,17 @@ class AppSettings {
       shopLogoUrl: json['shop_logo_url'] as String?,
       taxRate: _parseDouble(json['tax_rate']),
       currency: json['currency'] as String? ?? 'EGP',
+      enableSales: json['enable_sales'] as bool? ?? true,
+      enableMaintenance: json['enable_maintenance'] as bool? ?? true,
+      linkMaintenanceToLedger:
+          json['link_maintenance_to_ledger'] as bool? ?? true,
+      includeMaintenanceInProfit:
+          json['include_maintenance_in_profit'] as bool? ?? true,
+      issueTemplates: (json['issue_templates'] as List? ?? const [])
+          .whereType()
+          .map(
+              (item) => IssueTemplate.fromJson(Map<String, dynamic>.from(item)))
+          .toList(growable: false),
       whatsappTemplates: WhatsappTemplates.fromJson(
         json['whatsapp_templates'] as Map<String, dynamic>?,
       ),
@@ -306,7 +344,12 @@ class AppSettings {
       'shop_logo_url': shopLogoUrl,
       'tax_rate': taxRate,
       'currency': currency,
+      'enable_sales': enableSales,
+      'enable_maintenance': enableMaintenance,
+      'link_maintenance_to_ledger': linkMaintenanceToLedger,
+      'include_maintenance_in_profit': includeMaintenanceInProfit,
       'whatsapp_templates': whatsappTemplates.toJson(),
+      'issue_templates': issueTemplates.map((item) => item.toJson()).toList(),
       'receipt_footer': receiptFooter,
       'terms_conditions': termsConditions,
       'notification_settings': notificationSettings.toJson(),
@@ -329,9 +372,6 @@ class AppSettings {
     return AppSettings.fromJson(Map<String, dynamic>.from(map));
   }
 
-  // ─── Getters ───
-
-  /// هل الإعدادات مكتملة؟
   bool get isComplete {
     return shopName != null &&
         shopName!.isNotEmpty &&
@@ -339,20 +379,14 @@ class AppSettings {
         shopPhone!.isNotEmpty;
   }
 
-  /// هل الواتساب متظبط؟
   bool get hasWhatsapp {
     return shopWhatsapp != null && shopWhatsapp!.isNotEmpty;
   }
 
-  /// هل فيه ضريبة؟
   bool get hasTax => taxRate > 0;
 
-  /// نسبة الضريبة (0.14 بدل 14)
   double get taxRateDecimal => taxRate / 100;
 
-  // ─── Methods ───
-
-  /// تعبئة قالب برسالة
   String fillTemplate(
     String template,
     Map<String, String> values,
@@ -364,7 +398,6 @@ class AppSettings {
     return result;
   }
 
-  /// قالب الترحيب معبّى
   String buildWelcomeMessage({
     required String customerName,
     required String deviceName,
@@ -390,7 +423,11 @@ class AppSettings {
         other.shopPhone == shopPhone &&
         other.shopWhatsapp == shopWhatsapp &&
         other.taxRate == taxRate &&
-        other.currency == currency;
+        other.currency == currency &&
+        other.enableSales == enableSales &&
+        other.enableMaintenance == enableMaintenance &&
+        other.linkMaintenanceToLedger == linkMaintenanceToLedger &&
+        other.includeMaintenanceInProfit == includeMaintenanceInProfit;
   }
 
   @override
@@ -402,10 +439,14 @@ class AppSettings {
         shopWhatsapp,
         taxRate,
         currency,
+        enableSales,
+        enableMaintenance,
+        linkMaintenanceToLedger,
+        includeMaintenanceInProfit,
       );
 
   @override
   String toString() {
-    return 'AppSettings(shop: $shopName, currency: $currency, tax: $taxRate%)';
+    return 'AppSettings(shop: $shopName, sales: $enableSales, maint: $enableMaintenance)';
   }
 }

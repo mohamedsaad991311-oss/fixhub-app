@@ -12,10 +12,8 @@ import '../../data/models/staff_member.dart';
 import '../providers/staff_list_provider.dart';
 import '../widgets/staff_card.dart';
 import '../widgets/staff_filters_bar.dart';
+import 'daily_attendance_payroll_page.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// StaffListPage — صفحة قائمة الموظفين
-/// ═══════════════════════════════════════════════════════════
 class StaffListPage extends ConsumerStatefulWidget {
   const StaffListPage({super.key});
 
@@ -32,6 +30,15 @@ class _StaffListPageState extends ConsumerState<StaffListPage> {
     super.dispose();
   }
 
+  void _openDailyAttendance() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const DailyAttendancePayrollPage(),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -44,10 +51,15 @@ class _StaffListPageState extends ConsumerState<StaffListPage> {
         elevation: 0,
         scrolledUnderElevation: 1,
         title: const Text(
-          'الموظفين',
+          'الموظفين والفنيين',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         actions: [
+          TextButton.icon(
+            onPressed: _openDailyAttendance,
+            icon: const Icon(Icons.how_to_reg, size: 18),
+            label: const Text('الحضور واليومية'),
+          ),
           IconButton(
             tooltip: 'تحديث',
             icon: const Icon(Icons.refresh),
@@ -57,10 +69,45 @@ class _StaffListPageState extends ConsumerState<StaffListPage> {
       ),
       body: Column(
         children: [
-          // ─── Stats Bar ───
           _StatsBar(stats: state.stats),
 
-          // ─── Filters ───
+          // بانر سريع للحضور واليومية وتقفيل المستحقات
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSizes.spaceMd,
+              AppSizes.spaceSm,
+              AppSizes.spaceMd,
+              0,
+            ),
+            child: Card(
+              elevation: 0,
+              color: const Color(0xFF10B981).withValues(alpha: 0.1),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: BorderSide(
+                  color: const Color(0xFF10B981).withValues(alpha: 0.4),
+                ),
+              ),
+              child: ListTile(
+                dense: true,
+                leading: const Icon(
+                  Icons.event_available,
+                  color: Color(0xFF059669),
+                ),
+                title: const Text(
+                  'سجل الحضور اليومي وتقفيل يومية الفنيين',
+                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                ),
+                subtitle: const Text(
+                  'تسجيل حضور اليوم بضغطة + تسجيل السلف وتصفية صافي المستحق',
+                  style: TextStyle(fontSize: 11.5),
+                ),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                onTap: _openDailyAttendance,
+              ),
+            ),
+          ),
+
           StaffFiltersBar(
             filter: state.filter,
             searchController: _searchController,
@@ -87,14 +134,13 @@ class _StaffListPageState extends ConsumerState<StaffListPage> {
             },
           ),
 
-          // ─── Content ───
           Expanded(child: _buildContent(state)),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(RouteNames.staffEdit),
         icon: const Icon(Icons.person_add_alt_1),
-        label: const Text('موظف جديد'),
+        label: const Text('موظف / فني جديد'),
       ),
     );
   }
@@ -242,10 +288,6 @@ class _StaffListPageState extends ConsumerState<StaffListPage> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  STATS BAR
-// ═══════════════════════════════════════════════════════════
-
 class _StatsBar extends StatelessWidget {
   const _StatsBar({required this.stats});
 
@@ -270,7 +312,7 @@ class _StatsBar extends StatelessWidget {
           Expanded(
             child: _StatItem(
               icon: Icons.groups_outlined,
-              label: 'موظفين',
+              label: 'الموظفين',
               value: '${stats.totalStaff}',
               color: scheme.primary,
               scheme: scheme,
@@ -298,7 +340,7 @@ class _StatsBar extends StatelessWidget {
           Expanded(
             child: _StatItem(
               icon: Icons.attach_money,
-              label: 'رواتب',
+              label: 'رواتب أساسية',
               value: CurrencyFormatter.formatCompact(stats.totalSalaries),
               color: const Color(0xFFF59E0B),
               scheme: scheme,
@@ -352,10 +394,6 @@ class _StatItem extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  EMPTY STATE
-// ═══════════════════════════════════════════════════════════
-
 class _EmptyState extends StatelessWidget {
   const _EmptyState({
     required this.hasFilters,
@@ -394,7 +432,9 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSizes.spaceSm),
             Text(
-              hasFilters ? 'جرب تغير الفلتر أو امسحه' : 'ابدأ بإضافة أول موظف',
+              hasFilters
+                  ? 'جرب تغير الفلتر أو امسحه'
+                  : 'ابدأ بإضافة أول موظف أو فني',
               style: TextStyle(
                 fontSize: 13,
                 color: scheme.onSurfaceVariant,
@@ -421,10 +461,6 @@ class _EmptyState extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  ERROR STATE
-// ═══════════════════════════════════════════════════════════
 
 class _ErrorState extends StatelessWidget {
   const _ErrorState({required this.message, required this.onRetry});

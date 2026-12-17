@@ -14,10 +14,11 @@ class InventoryFilter {
   const InventoryFilter({
     this.category,
     this.supplierId,
+    this.brandName,
     this.search,
     this.onlyLowStock = false,
     this.onlyOutOfStock = false,
-    this.onlyActive = true,
+    this.onlyActive = true, this.isShopItem = false,
     this.sortBy = InventorySortBy.name,
     this.sortAscending = true,
     this.limit = 100,
@@ -26,10 +27,11 @@ class InventoryFilter {
 
   final InventoryCategory? category;
   final String? supplierId;
-  final String? search; // يبحث في name + nameAr + sku + barcode
+  final String? brandName;
+  final String? search;
   final bool onlyLowStock;
   final bool onlyOutOfStock;
-  final bool onlyActive;
+  final bool onlyActive; final bool isShopItem;
   final InventorySortBy sortBy;
   final bool sortAscending;
   final int limit;
@@ -40,10 +42,12 @@ class InventoryFilter {
     bool clearCategory = false,
     String? supplierId,
     bool clearSupplier = false,
+    String? brandName,
+    bool clearBrand = false,
     String? search,
     bool? onlyLowStock,
     bool? onlyOutOfStock,
-    bool? onlyActive,
+    bool? onlyActive, bool? isShopItem,
     InventorySortBy? sortBy,
     bool? sortAscending,
     int? limit,
@@ -52,10 +56,11 @@ class InventoryFilter {
     return InventoryFilter(
       category: clearCategory ? null : (category ?? this.category),
       supplierId: clearSupplier ? null : (supplierId ?? this.supplierId),
+      brandName: clearBrand ? null : (brandName ?? this.brandName),
       search: search ?? this.search,
       onlyLowStock: onlyLowStock ?? this.onlyLowStock,
       onlyOutOfStock: onlyOutOfStock ?? this.onlyOutOfStock,
-      onlyActive: onlyActive ?? this.onlyActive,
+      onlyActive: onlyActive ?? this.onlyActive, isShopItem: isShopItem ?? this.isShopItem,
       sortBy: sortBy ?? this.sortBy,
       sortAscending: sortAscending ?? this.sortAscending,
       limit: limit ?? this.limit,
@@ -120,29 +125,29 @@ class InventoryService {
   //  READ
   // ─────────────────────────────────────────────────────────────
 
-  /// قائمة الأصناف مع فلترة كاملة
   Future<List<InventoryItem>> list([
     InventoryFilter filter = const InventoryFilter(),
   ]) async {
     try {
-      var query = _client.from(_table).select();
-
-      // active
+      var query = _client.from(_table).select().isFilter('deleted_at', null);
+      query = query.eq('is_shop_item', filter.isShopItem);
       if (filter.onlyActive) {
         query = query.eq('is_active', true);
       }
 
-      // category
       if (filter.category != null) {
         query = query.eq('category', filter.category!.name);
       }
 
-      // supplier
       if (filter.supplierId != null) {
         query = query.eq('supplier_id', filter.supplierId!);
       }
 
-      // search
+      if (filter.brandName != null && filter.brandName!.isNotEmpty) {
+        final brand = filter.brandName!;
+        query = query.or('name.ilike.%$brand%,name_ar.ilike.%$brand%');
+      }
+
       if (filter.search != null && filter.search!.trim().isNotEmpty) {
         final s = filter.search!.trim();
         query = query.or(
@@ -153,15 +158,12 @@ class InventoryService {
         );
       }
 
-      // low stock / out of stock
       if (filter.onlyLowStock) {
-        // quantity <= min_quantity AND quantity > 0
-        // Supabase مايدعمش مقارنة عمودين مباشرة — نجيب الكل ونفلتر client-side
+        // client-side
       } else if (filter.onlyOutOfStock) {
         query = query.lte('quantity', 0);
       }
 
-      // sort + pagination
       final column = _sortColumn(filter.sortBy);
       final data = await query
           .order(column, ascending: filter.sortAscending)
@@ -171,7 +173,6 @@ class InventoryService {
           .map((e) => InventoryItem.fromJson(Map<String, dynamic>.from(e)))
           .toList();
 
-      // client-side filter لـ low stock (لأن بيحتاج مقارنة عمودين)
       if (filter.onlyLowStock) {
         items = items.where((i) => i.isLowStock).toList();
       }
@@ -179,14 +180,12 @@ class InventoryService {
       return items;
     } catch (e) {
       if (kDebugMode) {
-        // ignore: avoid_print
         print('InventoryService.list error: $e');
       }
       return const [];
     }
   }
 
-  /// جلب صنف واحد بالـ id
   Future<InventoryItem?> getById(String id) async {
     try {
       final data =
@@ -194,15 +193,11 @@ class InventoryService {
       if (data == null) return null;
       return InventoryItem.fromJson(Map<String, dynamic>.from(data));
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.getById error: $e');
-      }
+      if (kDebugMode) print('InventoryService.getById error: $e');
       return null;
     }
   }
 
-  /// البحث بالـ barcode (للـ Scanner)
   Future<InventoryItem?> getByBarcode(String barcode) async {
     try {
       final data = await _client
@@ -217,7 +212,6 @@ class InventoryService {
     }
   }
 
-  /// البحث بالـ SKU
   Future<InventoryItem?> getBySku(String sku) async {
     try {
       final data =
@@ -229,7 +223,6 @@ class InventoryService {
     }
   }
 
-  /// جلب الأصناف المنخفضة فقط
   Future<List<InventoryItem>> getLowStockItems({int limit = 50}) async {
     try {
       final data = await _client
@@ -250,7 +243,6 @@ class InventoryService {
     }
   }
 
-  /// الأصناف اللي خلصت
   Future<List<InventoryItem>> getOutOfStockItems({int limit = 50}) async {
     try {
       final data = await _client
@@ -272,8 +264,7 @@ class InventoryService {
   //  CREATE / UPDATE / DELETE
   // ─────────────────────────────────────────────────────────────
 
-  /// إنشاء صنف جديد
-  Future<InventoryItem?> create(InventoryItem item) async {
+  Future<InventoryItem?> create(InventoryItem item, {bool isShopItem = false}) async {
     try {
       final tenantId = await _authService.getUserTenantId();
       final userId = _authService.currentUser?.id;
@@ -281,30 +272,37 @@ class InventoryService {
 
       final payload = item.toInsertJson()
         ..['tenant_id'] = tenantId
-        ..['created_by'] = userId; // ✅ إضافة created_by
+        ..['created_by'] = userId ..['is_shop_item'] = isShopItem;
 
-      final inserted =
-          await _client.from(_table).insert(payload).select().single();
-
-      return InventoryItem.fromJson(Map<String, dynamic>.from(inserted));
-    } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.create error: $e');
+      try {
+        final inserted =
+            await _client.from(_table).insert(payload).select().single();
+        return InventoryItem.fromJson(Map<String, dynamic>.from(inserted));
+      } catch (e) {
+        if (e.toString().contains('variant') ||
+            e.toString().contains('custom_category')) {
+          payload.remove('variant');
+          payload.remove('custom_category');
+          final inserted =
+              await _client.from(_table).insert(payload).select().single();
+          return InventoryItem.fromJson(Map<String, dynamic>.from(inserted));
+        }
+        rethrow;
       }
+    } catch (e) {
+      if (kDebugMode) print('InventoryService.create error: $e');
       return null;
     }
   }
 
-  /// تحديث بيانات صنف (بدون تغيير الكمية)
-  Future<InventoryItem?> update(InventoryItem item) async {
+  Future<InventoryItem?> update(InventoryItem item, {bool isShopItem = false}) async {
     try {
       final payload = item.toJson()
         ..remove('id')
         ..remove('tenant_id')
         ..remove('created_at')
         ..remove('updated_at')
-        ..remove('quantity'); // الكمية تتغير فقط عبر stockIn/stockOut
+        ..remove('quantity') ..['is_shop_item'] = isShopItem;
 
       final updated = await _client
           .from(_table)
@@ -315,29 +313,48 @@ class InventoryService {
 
       return InventoryItem.fromJson(Map<String, dynamic>.from(updated));
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.update error: $e');
-      }
+      if (kDebugMode) print('InventoryService.update error: $e');
       return null;
     }
   }
 
-  /// حذف صنف
-  Future<bool> delete(String id) async {
+  Future<bool> delete(String id, {String? reason}) async {
     try {
-      await _client.from(_table).delete().eq('id', id);
+      final result = await _client.rpc(
+        'soft_delete_row',
+        params: {
+          'p_table': _table,
+          'p_id': id,
+          'p_reason': reason ?? 'تم حذف القطعة من التطبيق',
+        },
+      );
+      return result == true;
+    } catch (e) {
+      if (kDebugMode) print('InventoryService.delete error: $e');
+      return false;
+    }
+  Future<List<Map<String, dynamic>>> listDeletedRaw() async {
+    try {
+      final r = await _client.from(_table).select().not('deleted_at', 'is', null).order('deleted_at', ascending: false);
+      return List<Map<String, dynamic>>.from(r as List);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<String?> restoreWithError(String id) async { try { final res = await _client.rpc('restore_row', params: {'p_table': _table, 'p_id': id.trim()}); return res == true ? null : 'DB returned: $res'; } catch (e) { return e.toString(); } } Future<bool> restore(String id) async => (await restoreWithError(id)) == null;
+
+  Future<bool> permanentDelete(String id) async {
+    try {
+      final res = await _client.rpc('hard_delete_inventory_item', params: {'p_id': id}); return res == true;
       return true;
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.delete error: $e');
-      }
       return false;
     }
   }
 
-  /// تفعيل/إلغاء تفعيل
+  }
+
   Future<bool> setActive(String id, {required bool isActive}) async {
     try {
       await _client.from(_table).update({'is_active': isActive}).eq('id', id);
@@ -351,7 +368,6 @@ class InventoryService {
   //  STOCK MOVEMENTS
   // ─────────────────────────────────────────────────────────────
 
-  /// إدخال كمية (شراء / مرتجع داخل / تسوية)
   Future<InventoryItem?> stockIn({
     required String inventoryId,
     required int quantity,
@@ -361,8 +377,10 @@ class InventoryService {
     String? referenceType,
     String? notes,
   }) async {
-    if (quantity <= 0) return null;
-    if (!type.isIncrease) return null;
+    if (quantity <= 0) throw Exception('الكمية يجب أن تكون أكبر من صفر');
+    if (!type.isIncrease) {
+      throw Exception('نوع الحركة (${type.labelAr}) لا يصلح للإدخال');
+    }
     return await _applyMovement(
       inventoryId: inventoryId,
       type: type,
@@ -374,7 +392,6 @@ class InventoryService {
     );
   }
 
-  /// إخراج كمية (بيع / استخدام / مرتجع خارج / تالف / مفقود)
   Future<InventoryItem?> stockOut({
     required String inventoryId,
     required int quantity,
@@ -383,19 +400,20 @@ class InventoryService {
     String? referenceType,
     String? notes,
   }) async {
-    if (quantity <= 0) return null;
-    if (!type.isDecrease) return null;
+    if (quantity <= 0) throw Exception('الكمية يجب أن تكون أكبر من صفر');
+    if (!type.isDecrease) {
+      throw Exception('نوع الحركة (${type.labelAr}) لا يصلح للإخراج');
+    }
     return await _applyMovement(
       inventoryId: inventoryId,
       type: type,
-      quantity: -quantity, // سالب
+      quantity: quantity,
       referenceId: referenceId,
       referenceType: referenceType,
       notes: notes,
     );
   }
 
-  /// تسوية مباشرة للكمية (تعيين قيمة جديدة)
   Future<InventoryItem?> adjustStock({
     required String inventoryId,
     required int newQuantity,
@@ -415,76 +433,53 @@ class InventoryService {
         notes: notes ?? 'تسوية: ${current.quantity} → $newQuantity',
       );
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('adjustStock error: $e');
-      }
-      return null;
+      if (kDebugMode) print('adjustStock error: $e');
+      rethrow;
     }
   }
 
-  /// تطبيق حركة (المحرّك الداخلي)
+  /// ═══════════════════════════════════════════════════════════════
+  /// تطبيق حركة مخزون (Atomic Transaction)
+  /// ═══════════════════════════════════════════════════════════════
+  /// كل عملية (تسجيل الحركة + تحديث الكمية + تسجيل النشاط) بتتم
+  /// في RPC واحد على Supabase، فإما تنجح كلها أو تفشل كلها.
+  /// ═══════════════════════════════════════════════════════════════
   Future<InventoryItem?> _applyMovement({
     required String inventoryId,
     required MovementType type,
-    required int quantity, // موجب = زيادة، سالب = نقص
+    required int quantity,
     double? unitCost,
     String? referenceId,
     String? referenceType,
     String? notes,
   }) async {
     try {
-      final tenantId = await _authService.getUserTenantId();
-      final userId = _authService.currentUser?.id;
-      if (tenantId == null) return null;
+      final result = await _client.rpc(
+        'process_stock_movement',
+        params: {
+          'p_inventory_id': inventoryId,
+          'p_movement_type': type.name,
+          'p_quantity': type == MovementType.adjustment
+              ? quantity // adjustment: احترم الإشارة (موجب أو سالب)
+              : quantity.abs(), // باقي الأنواع: دايماً موجب
+          'p_unit_cost': unitCost,
+          'p_reference_id': referenceId,
+          'p_reference_type': referenceType,
+          'p_notes': notes,
+        },
+      );
 
-      // 1. اجلب العنصر الحالي
-      final current = await getById(inventoryId);
-      if (current == null) return null;
-
-      final newQuantity = current.quantity + quantity;
-      if (newQuantity < 0) {
-        if (kDebugMode) {
-          // ignore: avoid_print
-          print('_applyMovement: insufficient stock');
-        }
-        return null;
+      if (result == null || result['success'] != true) {
+        throw Exception('فشل تسجيل حركة المخزون');
       }
 
-      // 2. حدّث الكمية
-      final updated = await _client
-          .from(_table)
-          .update({'quantity': newQuantity})
-          .eq('id', inventoryId)
-          .select()
-          .single();
-
-      // 3. سجّل الحركة
-      await _client.from(_movementsTable).insert({
-        'tenant_id': tenantId,
-        'inventory_id': inventoryId,
-        'movement_type': type.name,
-        'quantity': quantity.abs(),
-        'previous_quantity': current.quantity,
-        'new_quantity': newQuantity,
-        'unit_cost': unitCost,
-        'reference_id': referenceId,
-        'reference_type': referenceType,
-        'notes': notes,
-        'created_by': userId,
-      });
-
-      return InventoryItem.fromJson(Map<String, dynamic>.from(updated));
+      return await getById(inventoryId);
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService._applyMovement error: $e');
-      }
-      return null;
+      if (kDebugMode) print('_applyMovement error: $e');
+      rethrow;
     }
   }
 
-  /// جلب حركات صنف معيّن
   Future<List<InventoryMovement>> getMovements({
     String? inventoryId,
     MovementType? type,
@@ -495,12 +490,8 @@ class InventoryService {
     try {
       var query = _client.from(_movementsTable).select();
 
-      if (inventoryId != null) {
-        query = query.eq('inventory_id', inventoryId);
-      }
-      if (type != null) {
-        query = query.eq('movement_type', type.name);
-      }
+      if (inventoryId != null) query = query.eq('inventory_id', inventoryId);
+      if (type != null) query = query.eq('movement_type', type.name);
       if (fromDate != null) {
         query = query.gte('created_at', fromDate.toIso8601String());
       }
@@ -515,10 +506,7 @@ class InventoryService {
           .map((e) => InventoryMovement.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.getMovements error: $e');
-      }
+      if (kDebugMode) print('InventoryService.getMovements error: $e');
       return const [];
     }
   }
@@ -527,12 +515,11 @@ class InventoryService {
   //  STATS
   // ─────────────────────────────────────────────────────────────
 
-  /// إحصائيات المخزون
-  Future<InventoryStats> getStats() async {
+  Future<InventoryStats> getStats({bool isShopItem = false}) async {
     try {
       final data = await _client
           .from(_table)
-          .select('category, quantity, min_quantity, cost_price')
+          .select('category, quantity, min_quantity, cost_price').eq('is_shop_item', isShopItem)
           .eq('is_active', true);
 
       final rows = (data as List).cast<Map<String, dynamic>>();
@@ -545,7 +532,7 @@ class InventoryService {
 
       for (final r in rows) {
         final qty = _toInt(r['quantity']);
-        final minQty = _toInt(r['min_quantity'], fallback: 5);
+        final minQty = _toInt(r['min_quantity'], fallback: 1);
         final cost = _toDouble(r['cost_price']);
         final cat = InventoryCategoryX.fromString(r['category'] as String?);
 
@@ -569,10 +556,7 @@ class InventoryService {
         byCategory: byCategory,
       );
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.getStats error: $e');
-      }
+      if (kDebugMode) print('InventoryService.getStats error: $e');
       return InventoryStats.empty;
     }
   }
@@ -581,8 +565,7 @@ class InventoryService {
   //  BULK OPERATIONS
   // ─────────────────────────────────────────────────────────────
 
-  /// استيراد مجموعة أصناف دفعة واحدة
-  Future<int> bulkImport(List<InventoryItem> items) async {
+  Future<int> bulkImport(List<InventoryItem> items, {bool isShopItem = false}) async {
     if (items.isEmpty) return 0;
     try {
       final tenantId = await _authService.getUserTenantId();
@@ -592,17 +575,14 @@ class InventoryService {
       final payloads = items
           .map((i) => i.toInsertJson()
             ..['tenant_id'] = tenantId
-            ..['created_by'] = userId) // ✅ إضافة created_by هنا كمان
+            ..['created_by'] = userId ..['is_shop_item'] = isShopItem)
           .toList();
 
       final inserted = await _client.from(_table).insert(payloads).select('id');
 
       return (inserted as List).length;
     } catch (e) {
-      if (kDebugMode) {
-        // ignore: avoid_print
-        print('InventoryService.bulkImport error: $e');
-      }
+      if (kDebugMode) print('InventoryService.bulkImport error: $e');
       return 0;
     }
   }
@@ -640,6 +620,26 @@ class InventoryService {
     if (v is String) return double.tryParse(v) ?? 0;
     return 0;
   }
+
+  Future<List<Map<String, dynamic>>> listDeletedRaw() async {
+    try {
+      final r = await _client.from(_table).select().not('deleted_at', 'is', null).order('deleted_at', ascending: false);
+      return List<Map<String, dynamic>>.from(r as List);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<String?> restoreWithError(String id) async { try { final res = await _client.rpc('restore_row', params: {'p_table': _table, 'p_id': id.trim()}); return res == true ? null : 'DB returned: $res'; } catch (e) { return e.toString(); } } Future<bool> restore(String id) async => (await restoreWithError(id)) == null;
+
+  Future<bool> permanentDelete(String id) async {
+    try {
+      final res = await _client.rpc('hard_delete_inventory_item', params: {'p_id': id}); return res == true;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -652,7 +652,6 @@ final inventoryServiceProvider = Provider<InventoryService>((ref) {
   return InventoryService(client: client, authService: authService);
 });
 
-/// Stream لمراقبة المخزون (auto-refresh كل 30 ثانية)
 final inventoryStreamProvider = StreamProvider.autoDispose
     .family<List<InventoryItem>, InventoryFilter>((ref, filter) async* {
   final service = ref.watch(inventoryServiceProvider);
@@ -662,4 +661,4 @@ final inventoryStreamProvider = StreamProvider.autoDispose
   await for (final _ in Stream.periodic(const Duration(seconds: 30))) {
     yield await service.list(filter);
   }
-});
+ });

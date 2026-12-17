@@ -25,7 +25,7 @@ class InventoryFormState {
   final String? supplierId;
   final String? location;
   final String? imageUrl;
-  final bool isSaving;
+  final bool isSaving; final bool isShopItem;
   final String? errorMessage;
 
   const InventoryFormState({
@@ -39,13 +39,13 @@ class InventoryFormState {
     this.variant = InventoryVariant.aftermarket,
     this.description,
     this.quantity = 0,
-    this.minQuantity = 5,
+    this.minQuantity = 1,
     this.costPrice = 0,
     this.sellingPrice = 0,
     this.supplierId,
     this.location,
     this.imageUrl,
-    this.isSaving = false,
+    this.isSaving = false, this.isShopItem = false,
     this.errorMessage,
   });
 
@@ -91,7 +91,7 @@ class InventoryFormState {
     bool clearLocation = false,
     String? imageUrl,
     bool clearImageUrl = false,
-    bool? isSaving,
+    bool? isSaving, bool? isShopItem,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -102,9 +102,8 @@ class InventoryFormState {
       sku: clearSku ? null : (sku ?? this.sku),
       barcode: clearBarcode ? null : (barcode ?? this.barcode),
       category: category ?? this.category,
-      customCategory: clearCustomCategory
-          ? null
-          : (customCategory ?? this.customCategory),
+      customCategory:
+          clearCustomCategory ? null : (customCategory ?? this.customCategory),
       variant: variant ?? this.variant,
       description: clearDescription ? null : (description ?? this.description),
       quantity: quantity ?? this.quantity,
@@ -114,7 +113,7 @@ class InventoryFormState {
       supplierId: clearSupplierId ? null : (supplierId ?? this.supplierId),
       location: clearLocation ? null : (location ?? this.location),
       imageUrl: clearImageUrl ? null : (imageUrl ?? this.imageUrl),
-      isSaving: isSaving ?? this.isSaving,
+      isSaving: isSaving ?? this.isSaving, isShopItem: isShopItem ?? this.isShopItem,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -164,17 +163,18 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
     }
   }
 
-  void reset() {
-    state = const InventoryFormState();
+  void reset({bool isShopItem = false}) {
+    state = InventoryFormState(isShopItem: isShopItem);
   }
 
   void setName(String v) => state = state.copyWith(name: v);
-  void setNameAr(String? v) =>
-      state = v == null ? state.copyWith(clearNameAr: true) : state.copyWith(nameAr: v);
-  void setSku(String? v) =>
-      state = v == null ? state.copyWith(clearSku: true) : state.copyWith(sku: v);
-  void setBarcode(String? v) => state =
-      v == null ? state.copyWith(clearBarcode: true) : state.copyWith(barcode: v);
+  void setNameAr(String? v) => state =
+      v == null ? state.copyWith(clearNameAr: true) : state.copyWith(nameAr: v);
+  void setSku(String? v) => state =
+      v == null ? state.copyWith(clearSku: true) : state.copyWith(sku: v);
+  void setBarcode(String? v) => state = v == null
+      ? state.copyWith(clearBarcode: true)
+      : state.copyWith(barcode: v);
   void setCategory(InventoryCategory c) => state = state.copyWith(category: c);
   void setCustomCategory(String? v) => state = v == null
       ? state.copyWith(clearCustomCategory: true)
@@ -190,10 +190,12 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
   void setSupplierId(String? v) => state = v == null
       ? state.copyWith(clearSupplierId: true)
       : state.copyWith(supplierId: v);
-  void setLocation(String? v) => state =
-      v == null ? state.copyWith(clearLocation: true) : state.copyWith(location: v);
-  void setImageUrl(String? v) => state =
-      v == null ? state.copyWith(clearImageUrl: true) : state.copyWith(imageUrl: v);
+  void setLocation(String? v) => state = v == null
+      ? state.copyWith(clearLocation: true)
+      : state.copyWith(location: v);
+  void setImageUrl(String? v) => state = v == null
+      ? state.copyWith(clearImageUrl: true)
+      : state.copyWith(imageUrl: v);
 
   Future<InventoryItem?> save() async {
     if (!state.isValid) {
@@ -235,12 +237,13 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
         supplierId: _nullIfEmpty(state.supplierId),
         location: _nullIfEmpty(state.location),
         imageUrl: _nullIfEmpty(state.imageUrl),
+        isShopItem: state.isShopItem,
         isActive: true,
       );
 
       final saved = state.isEditing
-          ? await _service.update(item)
-          : await _service.create(item);
+          ? await _service.update(item, isShopItem: state.isShopItem)
+          : await _service.create(item, isShopItem: state.isShopItem);
 
       if (saved == null) {
         state = state.copyWith(
@@ -299,12 +302,13 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
         supplierId: _nullIfEmpty(state.supplierId),
         location: _nullIfEmpty(state.location),
         imageUrl: _nullIfEmpty(state.imageUrl),
+        isShopItem: state.isShopItem,
         isActive: true,
       );
 
       final saved = state.isEditing
-          ? await _service.update(item)
-          : await _service.create(item);
+          ? await _service.update(item, isShopItem: state.isShopItem)
+          : await _service.create(item, isShopItem: state.isShopItem);
 
       if (saved == null) {
         state = state.copyWith(
@@ -340,11 +344,11 @@ final inventoryFormProvider =
   return InventoryFormNotifier(ref);
 });
 
-final inventoryFormIsEditingProvider = Provider<bool>((ref) =>
-    ref.watch(inventoryFormProvider).isEditing);
+final inventoryFormIsEditingProvider =
+    Provider<bool>((ref) => ref.watch(inventoryFormProvider).isEditing);
 
-final inventoryFormSavingProvider = Provider<bool>((ref) =>
-    ref.watch(inventoryFormProvider).isSaving);
+final inventoryFormSavingProvider =
+    Provider<bool>((ref) => ref.watch(inventoryFormProvider).isSaving);
 
-final inventoryFormValidProvider = Provider<bool>((ref) =>
-    ref.watch(inventoryFormProvider).isValid);
+final inventoryFormValidProvider =
+    Provider<bool>((ref) => ref.watch(inventoryFormProvider).isValid);
