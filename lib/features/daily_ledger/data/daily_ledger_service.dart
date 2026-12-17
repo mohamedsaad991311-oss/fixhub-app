@@ -147,7 +147,7 @@ class DailyLedgerService {
         .from('daily_shifts')
         .insert({
           'tenant_id': tid,
-          'shift_date': today,
+          'shift_date': today, 'shift_type': 'morning',
           'status': 'open',
           'opened_by': _db.auth.currentUser?.id,
           'opening_balances': opening,
@@ -420,7 +420,7 @@ class DailyLedgerService {
           .update({'current_balance': act}).eq('id', a.id);
     }
     final hasDiff = diffTotal.abs() > 0.01;
-    await _db.from('daily_shifts').update({
+    final nextType = shift.shiftType == 'morning' ? 'evening' : 'morning'; await _db.from('daily_shifts').update({
       'status': 'closed',
       'closed_at': DateTime.now().toIso8601String(),
       'closed_by': _db.auth.currentUser?.id,
@@ -434,7 +434,7 @@ class DailyLedgerService {
     final today = DateTime.now().toIso8601String().split('T').first;
     await _db.from('daily_shifts').insert({
       'tenant_id': tid,
-      'shift_date': today,
+      'shift_date': today, 'shift_type': nextType,
       'status': 'open',
       'opened_by': _db.auth.currentUser?.id,
       'opening_balances': actualBalances,

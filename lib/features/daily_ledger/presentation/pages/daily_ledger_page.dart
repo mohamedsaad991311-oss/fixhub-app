@@ -349,7 +349,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                       color: hasDiff ? Colors.red : Colors.green,
                     ),
                     title: Text(
-                      _formatDateWithDay(s.shiftDate),
+                      '${_formatDateWithDay(s.shiftDate)}  ${s.shiftType == "evening" ? _t("[مسائي]", "[Evening]") : _t("[صباحي]", "[Morning]")}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     subtitle: Column(
@@ -784,7 +784,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
           }
           return AlertDialog(
             title: Text(
-                '${_t("تقفيل يومية", "Close Shift")} (${_shift!.shiftDate})'),
+                '${_shift!.shiftType == "evening" ? _t("تقفيل اليوم (مسائي)", "Close Day (Evening)") : _t("تسليم الشفت الصباحي", "Handover Morning Shift")} (${_shift!.shiftDate})'),
             content: SizedBox(
               width: 420,
               child: SingleChildScrollView(
@@ -940,7 +940,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                   foregroundColor: Colors.white),
               onPressed: _showCloseShiftDialog,
               icon: const Icon(Icons.lock_clock, size: 18),
-              label: Text(_t('تقفيل اليومية', 'Close Shift')),
+              label: Text(_shift?.shiftType == 'evening' ? _t('تقفيل اليوم (مسائي)', 'Close Day (Evening)') : _t('تسليم الشفت الصباحي', 'Handover Morning Shift')),
             ),
           ),
         ],

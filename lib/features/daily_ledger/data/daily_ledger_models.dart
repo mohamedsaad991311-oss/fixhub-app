@@ -42,7 +42,7 @@ class PaymentAccount {
 class DailyShift {
   final String id;
   final String shiftDate;
-  final String status;
+  final String status; final String shiftType; final String? openedByName; final String? closedByName;
   final double discrepancyTotal;
   final bool hasDiscrepancy;
   final String? notes;
@@ -50,7 +50,7 @@ class DailyShift {
   DailyShift({
     required this.id,
     required this.shiftDate,
-    required this.status,
+    required this.status, this.shiftType = 'morning', this.openedByName, this.closedByName,
     required this.discrepancyTotal,
     required this.hasDiscrepancy,
     this.notes,
@@ -59,7 +59,7 @@ class DailyShift {
   factory DailyShift.fromJson(Map<String, dynamic> j) => DailyShift(
         id: j['id'].toString(),
         shiftDate: (j['shift_date'] ?? '').toString(),
-        status: (j['status'] ?? 'open').toString(),
+        status: (j['status'] ?? 'open').toString(), shiftType: (j['shift_type'] ?? 'morning').toString(), openedByName: j['opened_by_name']?.toString(), closedByName: j['closed_by_name']?.toString(),
         discrepancyTotal: (j['discrepancy_total'] as num?)?.toDouble() ?? 0,
         hasDiscrepancy: j['has_discrepancy'] == true,
         notes: j['notes']?.toString(),
