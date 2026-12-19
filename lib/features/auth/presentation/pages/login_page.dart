@@ -188,7 +188,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
     final settingsAsync = ref.watch(appSettingsProvider);
     final shopName = settingsAsync.valueOrNull?.shopName ?? l10n.appTitle;
-    final shopLogo = settingsAsync.valueOrNull?.shopLogoUrl;
 
     if (deviceBlocked != null) {
       return _DeviceBlockedPage(
@@ -213,12 +212,36 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const SizedBox(height: AppSizes.spaceSm),
 
             // ─── Header ───
-            AuthHeader(
-              title: shopName,
-              subtitle: l10n.loginSubtitle,
-              logoUrl: shopLogo,
-              icon: Icons.build_circle_outlined,
+            Column(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    'assets/icon/takka_logo.png',
+                    width: 88,
+                    height: 88,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                const SizedBox(height: AppSizes.spaceMd),
+                Text(
+                  shopName,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: AppSizes.spaceXs),
+                Text(
+                  l10n.loginSubtitle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
             ),
+            const SizedBox(height: AppSizes.spaceLg),
 
             // ─── Error Banner ───
             if (errorMessage != null && errorMessage.isNotEmpty) ...[

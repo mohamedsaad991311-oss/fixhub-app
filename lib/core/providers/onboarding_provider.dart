@@ -9,18 +9,17 @@ import 'prefs_provider.dart';
 /// OnboardingNotifier — إدارة حالة الـ onboarding
 /// ═══════════════════════════════════════════════════════════
 ///
-/// بيقرأ ويكتب `onboarding_done` في SharedPreferences.
+/// تم تعطيل شاشات الترحيب للدخول المباشر إلى تسجيل الدخول.
 ///
 class OnboardingNotifier extends StateNotifier<bool> {
-  OnboardingNotifier(this.ref) : super(false) {
+  OnboardingNotifier(this.ref) : super(true) {
     _load();
   }
 
   final Ref ref;
 
   void _load() {
-    final prefs = ref.read(sharedPrefsProvider);
-    state = prefs.getBool(AppConstants.prefsOnboardingDone) ?? false;
+    state = true;
   }
 
   /// تعيين إن الـ onboarding خلص
@@ -34,7 +33,7 @@ class OnboardingNotifier extends StateNotifier<bool> {
   Future<void> reset() async {
     final prefs = ref.read(sharedPrefsProvider);
     await prefs.setBool(AppConstants.prefsOnboardingDone, false);
-    state = false;
+    state = true;
   }
 }
 
@@ -42,7 +41,7 @@ class OnboardingNotifier extends StateNotifier<bool> {
 /// onboardingProvider — حالة الـ onboarding
 /// ═══════════════════════════════════════════════════════════
 ///
-/// - `true`  → المستخدم شاف الـ onboarding
+/// - `true`  → المستخدم شاف الـ onboarding (دائماً لتخطي شاشات الترحيب)
 /// - `false` → المستخدم لسه ما شافهوش
 ///
 final onboardingProvider =
