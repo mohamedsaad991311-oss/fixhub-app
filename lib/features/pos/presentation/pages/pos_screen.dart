@@ -1,4 +1,4 @@
-// lib/features/pos/presentation/pages/pos_screen.dart
+﻿// lib/features/pos/presentation/pages/pos_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -33,7 +33,7 @@ class _PosScreenState extends State<PosScreen> {
   String? _error;
   String? _tenantId;
 
-  String _shopName = 'FixHub';
+  String _shopName = 'TAKKA';
   String _shopPhone = '';
   String _shopAddress = '';
 
@@ -82,7 +82,7 @@ class _PosScreenState extends State<PosScreen> {
         final fetchedName = (tenant['name'] as String?)?.trim() ?? '';
         final fetchedPhone = (tenant['phone'] as String?)?.trim() ?? '';
         final fetchedAddr = (tenant['address'] as String?)?.trim() ?? '';
-        _shopName = fetchedName.isNotEmpty ? fetchedName : 'FixHub';
+        _shopName = fetchedName.isNotEmpty ? fetchedName : 'TAKKA';
         _shopPhone = fetchedPhone;
         _shopAddress = fetchedAddr;
       }

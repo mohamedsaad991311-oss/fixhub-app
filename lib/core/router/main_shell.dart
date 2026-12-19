@@ -1,4 +1,4 @@
-import 'route_names.dart';
+﻿import 'route_names.dart';
 // lib/core/router/main_shell.dart
 
 import 'package:flutter/material.dart';
@@ -121,7 +121,7 @@ class MainShellRailWrapper extends ConsumerWidget {
     ];
 
     final title =
-        currentIndex < titles.length ? titles[currentIndex] : 'FixHub';
+        currentIndex < titles.length ? titles[currentIndex] : 'TAKKA';
 
     return AppBar(
       title: Text(title),
@@ -180,6 +180,6 @@ class AppBarBuilder {
     if (location.contains('/delivery')) return 'التسليم';
     if (location.contains('/reports')) return 'التقارير';
     if (location.contains('/settings')) return 'الإعدادات';
-    return 'FixHub';
+    return 'TAKKA';
   }
 }

@@ -1,4 +1,4 @@
-// lib/core/config/app_config.dart
+﻿// lib/core/config/app_config.dart
 
 /// ═══════════════════════════════════════════════════════════
 /// AppConfig — الإعدادات المركزية للتطبيق
@@ -19,7 +19,7 @@ class AppConfig {
   // ═══════════════════════════════════════════════════════════
 
   /// اسم التطبيق (يظهر في AppBar + Splash + About)
-  static const String appName = 'FixHub';
+  static const String appName = 'TAKKA';
 
   /// اسم التطبيق بالعربي
   static const String appNameAr = 'فيكس هَب';
@@ -31,10 +31,10 @@ class AppConfig {
   static const int appBuildNumber = 1;
 
   /// Bundle ID
-  static const String bundleId = 'com.fixhub.app';
+  static const String bundleId = 'com.TAKKA.app';
 
   /// الموقع الرسمي / الدعم
-  static const String supportEmail = 'support@fixhub.app';
+  static const String supportEmail = 'support@TAKKA.app';
   static const String supportPhone = '+201000000000';
 
   // ═══════════════════════════════════════════════════════════
@@ -125,7 +125,7 @@ class AppConfig {
 
   /// رابط صفحة التتبع (يستخدم {token})
   static const String trackingUrlTemplate =
-      'https://fixhub.app/track/{token}';
+      'https://TAKKA.app/track/{token}';
 
   /// مدة صلاحية التوكن (بالأيام)
   static const int trackingTokenExpiryDays = 90;

@@ -1,4 +1,4 @@
-// lib/features/inventory/presentation/pages/inventory_form_v2_page.dart
+﻿// lib/features/inventory/presentation/pages/inventory_form_v2_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -228,7 +228,7 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
             .select('name, phone')
             .eq('id', tenantId)
             .maybeSingle();
-        final shopName = (tenant?['name'] as String?)?.trim() ?? 'FixHub';
+        final shopName = (tenant?['name'] as String?)?.trim() ?? 'TAKKA';
         final shopPhone = (tenant?['phone'] as String?)?.trim() ?? '';
 
         await ReceiptService.printUsedPhonePurchaseContract(

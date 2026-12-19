@@ -1,4 +1,4 @@
-// lib/features/onboarding/presentation/pages/splash_page.dart
+﻿// lib/features/onboarding/presentation/pages/splash_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -140,7 +140,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
 
                         // ─── اسم التطبيق ───
                         Text(
-                          'FixHub',
+                          'TAKKA',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall

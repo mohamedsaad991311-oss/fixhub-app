@@ -1,5 +1,5 @@
 name: fixhub_app
-description: FixHub - Repair Shop Management System by Mohamed Saad
+description: TAKKA - Mobile Shop Management System by Mohamed Saad
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -59,8 +59,12 @@ flutter:
     - assets/fonts/cairo.ttf
     - assets/images/
     - assets/icons/
+    - assets/icon/
     - assets/lottie/
-  flutter_launcher_icons:
+
+flutter_launcher_icons:
   android: true
-  ios: true
-  image_path: "assets/images/logo.jpg"
+  ios: false
+  image_path: "assets/icon/takka_logo.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/takka_logo.png"

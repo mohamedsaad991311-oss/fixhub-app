@@ -1,4 +1,4 @@
-// lib/core/config/app_env.dart
+﻿// lib/core/config/app_env.dart
 
 /// ═══════════════════════════════════════════════════════════
 /// AppEnv — مفاتيح البيئة (Supabase وغيرها)
@@ -46,7 +46,7 @@ class AppEnv {
   // ═══════════════════════════════════════════════════════════
 
   /// اسم مشروع Supabase (للعرض فقط)
-  static const String supabaseProjectName = 'FixHub';
+  static const String supabaseProjectName = 'TAKKA';
 
   /// المنطقة (Region)
   ///

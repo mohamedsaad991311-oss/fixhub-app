@@ -1,4 +1,4 @@
-// lib/features/auth/presentation/pages/pin_lock_page.dart
+﻿// lib/features/auth/presentation/pages/pin_lock_page.dart
 
 import 'dart:async';
 
@@ -210,7 +210,7 @@ class _PinLockPageState extends ConsumerState<PinLockPage> {
 
     try {
       final biometric = ref.read(biometricServiceProvider);
-      final result = await biometric.authenticate(reason: 'افتح FixHub');
+      final result = await biometric.authenticate(reason: 'افتح TAKKA');
 
       if (!mounted) return;
 

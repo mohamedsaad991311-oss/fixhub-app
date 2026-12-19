@@ -1,4 +1,4 @@
-// lib/features/onboarding/presentation/pages/onboarding_page.dart
+﻿// lib/features/onboarding/presentation/pages/onboarding_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,7 +33,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   static const List<_OnboardingItem> _items = [
     _OnboardingItem(
       icon: Icons.build_circle_outlined,
-      title: 'مرحباً بك في FixHub',
+      title: 'مرحباً بك في TAKKA',
       description: 'نظام متكامل لإدارة ورش صيانة الموبايل.\n'
           'نظّم شغلك، تابع عملاءك، وطوّر ورشتك.',
     ),

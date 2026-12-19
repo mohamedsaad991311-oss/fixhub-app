@@ -1,4 +1,4 @@
-// lib/features/settings/presentation/pages/language_settings_page.dart
+﻿// lib/features/settings/presentation/pages/language_settings_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -284,7 +284,7 @@ class LanguageSettingsPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isArabic ? 'مرحباً بك في FixHub' : 'Welcome to FixHub',
+                  isArabic ? 'مرحباً بك في TAKKA' : 'Welcome to TAKKA',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

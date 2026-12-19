@@ -1,4 +1,4 @@
-import 'package:go_router/go_router.dart';
+﻿import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
 // lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
 
@@ -188,7 +188,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
               children: [
                 pw.Center(
                   child: pw.Text(
-                    'FIXHUB STORE',
+                    'TAKKA STORE',
                     style: pw.TextStyle(
                       fontSize: 14,
                       fontWeight: pw.FontWeight.bold,

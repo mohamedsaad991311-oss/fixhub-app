@@ -1,4 +1,4 @@
-// lib/core/services/biometric_service.dart
+﻿// lib/core/services/biometric_service.dart
 
 import 'dart:io';
 
@@ -198,8 +198,8 @@ class BiometricService {
 
     final message = reason ??
         (Platform.isIOS
-            ? 'افتح FixHub باستخدام Face ID'
-            : 'افتح FixHub باستخدام البصمة');
+            ? 'افتح TAKKA باستخدام Face ID'
+            : 'افتح TAKKA باستخدام البصمة');
 
     try {
       final success = await _auth.authenticate(

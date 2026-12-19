@@ -1,4 +1,4 @@
-// lib/shared/widgets/adaptive_nav_bar.dart
+﻿// lib/shared/widgets/adaptive_nav_bar.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -131,7 +131,7 @@ class AdaptiveNavBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: AppSizes.spaceSm),
                   Text(
-                    'FixHub',
+                    'TAKKA',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.bold,
