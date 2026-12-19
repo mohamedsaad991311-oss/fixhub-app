@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,72 +15,87 @@ import 'l10n/app_localizations.dart';
 import 'features/auth/presentation/services/session_manager.dart';
 
 Future<void> main() async {
-  // ─── 1. تهيئة Flutter ───
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ─── 2. تهيئة Hive ───
-  await Hive.initFlutter();
+  try {
+    // 1. تهيئة Hive
+    await Hive.initFlutter();
 
-  // ─── 3. تهيئة SharedPreferences ───
-  final prefs = await SharedPreferences.getInstance();
+    // 2. تهيئة SharedPreferences
+    final prefs = await SharedPreferences.getInstance();
 
-  // ─── 4. تهيئة التواريخ ───
-  await initializeDateFormatting('ar');
-  await initializeDateFormatting('en');
+    // 3. تهيئة التواريخ
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
 
-  // ─── 5. تهيئة Supabase ───
-  if (AppEnv.isSupabaseConfigured) {
-    await Supabase.initialize(
-      url: AppEnv.supabaseUrl,
-      publishableKey: AppEnv.supabaseAnonKey, // ← JWT (الـ anon key)
-      authOptions: const FlutterAuthClientOptions(
-        authFlowType: AuthFlowType.pkce,
-        autoRefreshToken: true,
-        detectSessionInUri: false,
+    // 4. تهيئة Supabase
+    if (AppEnv.isSupabaseConfigured) {
+      await Supabase.initialize(
+        url: AppEnv.supabaseUrl,
+        anonKey: AppEnv.supabaseAnonKey,
+        authOptions: const FlutterAuthClientOptions(
+          authFlowType: AuthFlowType.pkce,
+          autoRefreshToken: true,
+          detectSessionInUri: false,
+        ),
+      );
+      debugPrint('✅ Supabase initialized');
+      debugPrint('🔑 Supabase URL: ${AppEnv.supabaseUrl}');
+      debugPrint(
+          '🔑 Supabase isLoggedIn: ${Supabase.instance.client.auth.currentSession != null}');
+      debugPrint(
+          '🔑 Supabase currentUser: ${Supabase.instance.client.auth.currentUser?.id}');
+    } else {
+      debugPrint('⚠️ Supabase NOT configured — running offline');
+    }
+
+    // 5. تشغيل التطبيق
+    runApp(
+      ProviderScope(
+        overrides: [
+          sharedPrefsProvider.overrideWithValue(prefs),
+        ],
+        child: const SessionManagerWidget(
+          child: TakkaApp(),
+        ),
       ),
     );
-    debugPrint('✅ Supabase initialized');
-    debugPrint('🔑 Supabase URL: ${AppEnv.supabaseUrl}');
-    debugPrint(
-        '🔑 Supabase isLoggedIn: ${Supabase.instance.client.auth.currentSession != null}');
-    debugPrint(
-        '🔑 Supabase currentUser: ${Supabase.instance.client.auth.currentUser?.id}');
-  } else {
-    debugPrint('⚠️ Supabase NOT configured — running offline');
-  }
-
-  // ─── 6. تشغيل التطبيق ───
-  runApp(
-    ProviderScope(
-      overrides: [
-        sharedPrefsProvider.overrideWithValue(prefs),
-      ],
-      child: const SessionManagerWidget(
-        child: FixHubApp(),
+  } catch (e, stack) {
+    // في حالة حدوث أي خطأ عند التشغيل، يظهر على الشاشة بدلاً من إغلاق التطبيق
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: Colors.white,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: SelectableText(
+                'CRASH ERROR:\n\n$e\n\n$stack',
+                style: const TextStyle(color: Colors.red, fontSize: 13),
+              ),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
-class FixHubApp extends ConsumerWidget {
-  const FixHubApp({super.key});
+class TakkaApp extends ConsumerWidget {
+  const TakkaApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // ─── الـ Providers ───
     final locale = ref.watch(localeProvider);
     final lightTheme = ref.watch(lightThemeProvider);
     final darkTheme = ref.watch(darkThemeProvider);
     final themeMode = ref.watch(themeModeProvider);
-
-    // ─── GoRouter (يتبني مرة واحدة) ───
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'FixHub',
+      title: 'TAKKA',
       debugShowCheckedModeBanner: false,
-
-      // ─── اللغة ───
       locale: locale,
       supportedLocales: const [
         Locale('ar'),
@@ -94,13 +107,9 @@ class FixHubApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-
-      // ─── الثيم ───
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: themeMode,
-
-      // ─── Router ───
       routerConfig: router,
     );
   }
