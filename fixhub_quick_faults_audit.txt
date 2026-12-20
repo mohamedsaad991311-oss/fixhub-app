@@ -1,0 +1,422 @@
+===== ALL DART FILES ===== 
+C:\Users\ElForQan\FixHub\fixhub_app\lib\main.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\config\app_config.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\config\app_env.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\app_assets.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\app_breakpoints.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\app_constants.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\app_sizes.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\country_codes.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\device_brands.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\constants\device_models.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\l10n\l10n_ext.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\localization\locale_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\providers\onboarding_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\providers\prefs_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\router\app_placeholder_pages.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\router\app_router.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\router\main_shell.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\router\nav_tabs.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\router\route_names.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\activity_log_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\admin_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\auth_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\biometric_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\cloud_sync_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\device_info_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\expense_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\inventory_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\invitations_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\pin_lock_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\receipt_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\settings_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\staff_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\storage_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\supabase_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\services\supplier_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\theme\app_theme.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\theme\color_schemes.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\theme\theme_model.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\theme\theme_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\theme\theme_tokens.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\utils\currency_formatter.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\utils\date_utils.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\utils\extensions.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\core\utils\validators.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\activity_log\presentation\pages\activity_log_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\activity_log\presentation\providers\activity_log_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\activity_log\presentation\widgets\activity_log_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\admin\presentation\pages\admin_dashboard_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\admin\presentation\pages\device_reset_request_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\admin\presentation\providers\admin_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\admin\presentation\widgets\admin_tenant_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\admin\presentation\widgets\device_reset_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\data\models\app_user.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\data\models\tenant.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\pages\forgot_password_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\pages\login_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\pages\pin_lock_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\pages\reset_password_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\pages\signup_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\providers\auth_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\services\session_manager.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\widgets\auth_widgets.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\widgets\identifier_field.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\auth\presentation\widgets\phone_field.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\cloud_sync\presentation\pages\cloud_sync_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\cloud_sync\presentation\providers\cloud_sync_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\cloud_sync\presentation\widgets\backup_list_tile.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\cloud_sync\presentation\widgets\backup_status_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\delivery\presentation\pages\delivery_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\delivery\presentation\pages\delivery_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\delivery\presentation\providers\delivery_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\delivery\presentation\widgets\delivery_receipt_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\devices\data\models\active_device.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\devices\presentation\pages\devices_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\devices\presentation\providers\devices_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\devices\presentation\widgets\device_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\data\models\expense.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\pages\expense_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\pages\expense_form_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\providers\expenses_list_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\providers\expenses_stats_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\providers\expense_detail_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\providers\expense_form_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\screens\expenses_list_screen.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\screens\expense_form_screen.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\widgets\expenses_filters_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\widgets\expenses_filter_sheet.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\expenses\presentation\widgets\expense_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\data\models\dashboard_stats.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\data\services\dashboard_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\pages\home_dashboard_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\providers\dashboard_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\widgets\low_stock_alert_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\widgets\quick_actions_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\widgets\recent_receipts_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\widgets\revenue_chart_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\home\presentation\widgets\stats_grid.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\data\models\inventory_item.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\data\models\inventory_variants.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\data\models\supplier_simple.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\pages\inventory_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\pages\inventory_form_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\pages\inventory_form_v2_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\pages\inventory_list_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\pages\inventory_list_v2_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\providers\inventory_detail_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\providers\inventory_form_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\providers\inventory_list_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\widgets\inventory_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\widgets\inventory_filters_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\inventory\presentation\widgets\stock_adjust_sheet.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\invitations\data\models\invitation.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\invitations\presentation\pages\invitations_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\invitations\presentation\providers\invitations_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\onboarding\presentation\pages\onboarding_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\onboarding\presentation\pages\splash_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\pos\data\models\cart_item.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\pos\data\services\receipt_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\pos\data\services\sales_service.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\pos\presentation\pages\pos_screen.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\pos\presentation\pages\shop_dashboard_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\data\models\receipt.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\pages\receipts_list_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\pages\receipt_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\providers\receipts_list_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\providers\receipt_detail_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\widgets\receipt_actions_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\widgets\receipt_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\widgets\receipt_edit_sheet.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\widgets\receipt_filters_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receipts\presentation\widgets\receipt_status_chip.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\receiving_form_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\pages\receiving_wizard_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\providers\receiving_form_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\providers\receiving_wizard_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\widgets\step_1_customer.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\widgets\step_2_device.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\widgets\step_3_review.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\widgets\wizard_nav_buttons.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\receiving\presentation\widgets\wizard_stepper.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\pages\reports_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\providers\reports_filter_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\providers\reports_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\expenses_pie_chart.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\period_selector.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\receipts_bar_chart.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\receipts_status_pie_chart.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\revenue_chart.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\summary_cards.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\reports\presentation\widgets\top_receipts_list.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\scanner\presentation\pages\scanner_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\scanner\presentation\providers\scanner_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\scanner\presentation\widgets\scanner_overlay.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\data\models\app_settings.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\about_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\backup_settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\language_settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\security_settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\shop_info_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\subscription_settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\theme_settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\pages\whatsapp_settings_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\widgets\settings_section.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\settings\presentation\widgets\settings_tile.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\data\models\staff_member.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\pages\staff_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\pages\staff_form_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\pages\staff_list_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\providers\staff_detail_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\providers\staff_form_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\providers\staff_list_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\widgets\role_badge.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\widgets\staff_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\staff\presentation\widgets\staff_filters_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\data\models\supplier.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\pages\suppliers_list_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\pages\supplier_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\pages\supplier_form_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\providers\suppliers_list_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\providers\supplier_detail_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\providers\supplier_form_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\providers\supplier_invoices_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\providers\supplier_payments_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\providers\supplier_returns_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\widgets\supplier_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\widgets\supplier_filters_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\widgets\supplier_invoice_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\widgets\supplier_payment_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\suppliers\presentation\widgets\supplier_stats_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\tracking\presentation\pages\tracking_detail_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\tracking\presentation\pages\tracking_page.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\tracking\presentation\providers\tracking_provider.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\features\tracking\presentation\widgets\tracking_receipt_card.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\l10n\app_localizations.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\l10n\app_localizations_ar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\l10n\app_localizations_en.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\shared\widgets\adaptive_nav_bar.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\shared\widgets\responsive_grid.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\shared\widgets\responsive_layout.dart
+C:\Users\ElForQan\FixHub\fixhub_app\lib\shared\widgets\searchable_dropdown.dart
+ 
+===== QUICK FAULTS AND DIAGNOSIS REFERENCES ===== 
+lib\core\config\app_config.dart:45:  static const String defaultCountryCode = '+20';
+lib\core\config\app_config.dart:117:  static const double defaultTaxRate = 0.0;
+lib\core\config\app_config.dart:138:  static const String defaultLocale = 'ar';
+lib\core\config\app_config.dart:141:  static const bool defaultRtl = true;
+lib\core\config\app_config.dart:144:  static const int defaultPageSize = 20;
+lib\core\config\app_config.dart:160:  static const String rejectionReasonDefault =
+lib\core\config\app_config.dart:164:  static const String waitingPartsDefault =
+lib\core\constants\app_constants.dart:120:  static const Duration animQuick = Duration(milliseconds: 150);
+lib\core\constants\country_codes.dart:267:final CountryCode defaultCountry = countryCodes.first;
+lib\core\localization\locale_provider.dart:10:  static const _defaultLocale = Locale('ar');
+lib\core\localization\locale_provider.dart:12:  LocaleNotifier() : super(_defaultLocale) {
+lib\core\router\app_router.dart:73:      debugLogDiagnostics: true,
+lib\core\services\activity_log_service.dart:74:      default:
+lib\core\services\activity_log_service.dart:134:      default:
+lib\core\services\admin_service.dart:58:      default:
+lib\core\services\invitations_service.dart:101:      default:
+lib\core\services\invitations_service.dart:133:  static const Duration _defaultExpiry = Duration(days: 7);
+lib\core\services\invitations_service.dart:214:      final expiresAt = DateTime.now().add(expiresIn ?? _defaultExpiry);
+lib\core\services\pin_lock_service.dart:204:      // 7. Init defaults
+lib\core\services\receipt_service.dart:321:        'issues': draft.issues.map((e) => e.toJson()).toList(),
+lib\core\services\settings_service.dart:52:        return await _createDefault(tenantId);
+lib\core\services\settings_service.dart:192:  Future<AppSettings> _createDefault(String tenantId) async {
+lib\core\services\settings_service.dart:208:        print('SettingsService._createDefault error: $e');
+lib\core\services\staff_service.dart:278:      final permissions = _defaultPermissionsForRole(newRole);
+lib\core\services\staff_service.dart:363:  StaffPermissions _defaultPermissionsForRole(UserRole role) {
+lib\core\services\storage_service.dart:485:      default:
+lib\core\theme\theme_model.dart:270:  static const ThemeSettings defaults = ThemeSettings();
+lib\core\theme\theme_provider.dart:30:  ThemeNotifier() : super(ThemeSettings.defaults) {
+lib\core\theme\theme_provider.dart:100:  void resetToDefaults() {
+lib\core\theme\theme_provider.dart:101:    state = ThemeSettings.defaults;
+lib\core\utils\currency_formatter.dart:168:    final rate = taxRate ?? AppConfig.defaultTaxRate;
+lib\features\activity_log\presentation\widgets\activity_log_card.dart:247:      default:
+lib\features\admin\presentation\widgets\admin_tenant_card.dart:315:      default:
+lib\features\admin\presentation\widgets\device_reset_card.dart:299:      default:
+lib\features\auth\data\models\app_user.dart:71:      default:
+lib\features\auth\data\models\tenant.dart:99:      default:
+lib\features\auth\presentation\widgets\auth_widgets.dart:175:          errorBuilder: (_, __, ___) => _defaultLogo(scheme),
+lib\features\auth\presentation\widgets\auth_widgets.dart:180:    return _defaultLogo(scheme);
+lib\features\auth\presentation\widgets\auth_widgets.dart:183:  Widget _defaultLogo(ColorScheme scheme) {
+lib\features\devices\data\models\active_device.dart:81:      default:
+lib\features\devices\data\models\active_device.dart:101:      default:
+lib\features\home\presentation\pages\home_dashboard_page.dart:13:import '../widgets/quick_actions_bar.dart';
+lib\features\home\presentation\pages\home_dashboard_page.dart:59:                // Quick Actions
+lib\features\home\presentation\pages\home_dashboard_page.dart:62:                QuickActionsBar(
+lib\features\home\presentation\widgets\quick_actions_bar.dart:1:// lib/features/home/presentation/widgets/quick_actions_bar.dart
+lib\features\home\presentation\widgets\quick_actions_bar.dart:7:class QuickActionsBar extends StatelessWidget {
+lib\features\home\presentation\widgets\quick_actions_bar.dart:8:  const QuickActionsBar({
+lib\features\inventory\data\models\inventory_variants.dart:114:      default:
+lib\features\invitations\data\models\invitation.dart:73:      default:
+lib\features\invitations\data\models\invitation.dart:91:      default:
+lib\features\receipts\data\models\receipt.dart:164:      default:
+lib\features\receipts\data\models\receipt.dart:244:      default:
+lib\features\receipts\data\models\receipt.dart:251:// ReceiptIssue — مشكلة واحدة
+lib\features\receipts\data\models\receipt.dart:253:class ReceiptIssue {
+lib\features\receipts\data\models\receipt.dart:260:  const ReceiptIssue({
+lib\features\receipts\data\models\receipt.dart:268:  ReceiptIssue copyWith({
+lib\features\receipts\data\models\receipt.dart:275:    return ReceiptIssue(
+lib\features\receipts\data\models\receipt.dart:292:  factory ReceiptIssue.fromJson(Map<String, dynamic> json) {
+lib\features\receipts\data\models\receipt.dart:293:    return ReceiptIssue(
+lib\features\receipts\data\models\receipt.dart:389:  final List<ReceiptIssue> issues;
+lib\features\receipts\data\models\receipt.dart:435:    this.issues = const [],
+lib\features\receipts\data\models\receipt.dart:484:    List<ReceiptIssue>? issues,
+lib\features\receipts\data\models\receipt.dart:525:      issues: issues ?? this.issues,
+lib\features\receipts\data\models\receipt.dart:569:      issues: _parseList(json['issues'], ReceiptIssue.fromJson),
+lib\features\receipts\data\models\receipt.dart:613:'issues': issues.map((e) => e.toJson()).toList(),
+lib\features\receipts\data\models\receipt.dart:664:  double get issuesTotalCost {
+lib\features\receipts\data\models\receipt.dart:665:    return issues.fold(0.0, (sum, issue) => sum + (issue.cost ?? 0));
+lib\features\receipts\data\models\receipt.dart:668:  int get issuesCount => issues.length;
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:168:            if (receipt.issues.isNotEmpty) ...[
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:169:              _IssuesSection(issues: receipt.issues),
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:423://  ISSUES
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:426:class _IssuesSection extends StatelessWidget {
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:427:  const _IssuesSection({required this.issues});
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:429:  final List<ReceiptIssue> issues;
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:454:                'الأعطال (${issues.length})',
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:464:          ...List.generate(issues.length, (i) {
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:465:            final issue = issues[i];
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:495:                          issue.title,
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:502:                        if (issue.description != null &&
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:503:                            issue.description!.isNotEmpty) ...[
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:506:                            issue.description!,
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:516:                  if (issue.cost != null && issue.cost! > 0)
+lib\features\receipts\presentation\pages\receipt_detail_page.dart:518:                      CurrencyFormatter.format(issue.cost),
+lib\features\receipts\presentation\widgets\receipt_card.dart:135:                    if (receipt.issuesCount > 0) ...[
+lib\features\receipts\presentation\widgets\receipt_card.dart:146:                            '${receipt.issuesCount} عطل',
+lib\features\receipts\presentation\widgets\receipt_status_chip.dart:12:/// - Variants: filled (default), outlined, soft
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:70:  final List<ReceiptIssue> issues;
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:98:    this.issues = const [],
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:136:    return (deviceType?.trim().isNotEmpty ?? false) && issues.isNotEmpty;
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:169:    List<ReceiptIssue>? issues,
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:203:      issues: issues ?? this.issues,
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:311:  void addIssue(ReceiptIssue issue) {
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:312:    state = state.copyWith(issues: [...state.issues, issue]);
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:315:  void removeIssue(int index) {
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:316:    if (index < 0 || index >= state.issues.length) return;
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:317:    final copy = [...state.issues]..removeAt(index);
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:318:    state = state.copyWith(issues: copy);
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:321:  void updateIssue(int index, ReceiptIssue issue) {
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:322:    if (index < 0 || index >= state.issues.length) return;
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:323:    final copy = [...state.issues];
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:324:    copy[index] = issue;
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:325:    state = state.copyWith(issues: copy);
+lib\features\receiving\presentation\providers\receiving_form_provider.dart:428:      issues: state.issues,
+lib\features\receiving\presentation\providers\receiving_wizard_provider.dart:174:        issues: draft.issues,
+lib\features\receiving\presentation\widgets\step_2_device.dart:263:              onTap: () => _openIssueDialog(context),
+lib\features\receiving\presentation\widgets\step_2_device.dart:269:          if (form.issues.isEmpty)
+lib\features\receiving\presentation\widgets\step_2_device.dart:270:            _EmptyIssues(scheme: scheme)
+lib\features\receiving\presentation\widgets\step_2_device.dart:273:              form.issues.length,
+lib\features\receiving\presentation\widgets\step_2_device.dart:274:              (i) => _IssueTile(
+lib\features\receiving\presentation\widgets\step_2_device.dart:275:                issue: form.issues[i],
+lib\features\receiving\presentation\widgets\step_2_device.dart:278:                    ref.read(receivingFormProvider.notifier).removeIssue(i),
+lib\features\receiving\presentation\widgets\step_2_device.dart:279:                onEdit: () => _openIssueDialog(context, editIndex: i),
+lib\features\receiving\presentation\widgets\step_2_device.dart:434:  // ─── Issue Dialog ───
+lib\features\receiving\presentation\widgets\step_2_device.dart:436:  Future<void> _openIssueDialog(BuildContext context, {int? editIndex}) async {
+lib\features\receiving\presentation\widgets\step_2_device.dart:438:        ? ref.read(receivingFormProvider).issues[editIndex]
+lib\features\receiving\presentation\widgets\step_2_device.dart:445:    final result = await showDialog<ReceiptIssue>(
+lib\features\receiving\presentation\widgets\step_2_device.dart:481:              final issue = ReceiptIssue(
+lib\features\receiving\presentation\widgets\step_2_device.dart:487:              Navigator.pop(ctx, issue);
+lib\features\receiving\presentation\widgets\step_2_device.dart:498:      notifier.addIssue(result);
+lib\features\receiving\presentation\widgets\step_2_device.dart:500:      notifier.updateIssue(editIndex, result);
+lib\features\receiving\presentation\widgets\step_2_device.dart:765://  ISSUE TILE
+lib\features\receiving\presentation\widgets\step_2_device.dart:768:class _IssueTile extends StatelessWidget {
+lib\features\receiving\presentation\widgets\step_2_device.dart:769:  const _IssueTile(
+lib\features\receiving\presentation\widgets\step_2_device.dart:770:      {required this.issue,
+lib\features\receiving\presentation\widgets\step_2_device.dart:777:  final ReceiptIssue issue;
+lib\features\receiving\presentation\widgets\step_2_device.dart:816:                Text(issue.title,
+lib\features\receiving\presentation\widgets\step_2_device.dart:821:                if (issue.description != null &&
+lib\features\receiving\presentation\widgets\step_2_device.dart:822:                    issue.description!.isNotEmpty) ...[
+lib\features\receiving\presentation\widgets\step_2_device.dart:824:                  Text(issue.description!,
+lib\features\receiving\presentation\widgets\step_2_device.dart:830:                if (issue.cost != null && issue.cost! > 0) ...[
+lib\features\receiving\presentation\widgets\step_2_device.dart:832:                  Text(CurrencyFormatter.format(issue.cost),
+lib\features\receiving\presentation\widgets\step_2_device.dart:861:class _EmptyIssues extends StatelessWidget {
+lib\features\receiving\presentation\widgets\step_2_device.dart:862:  const _EmptyIssues({required this.scheme});
+lib\features\receiving\presentation\widgets\step_3_review.dart:144:            title: 'الأعطال (${form.issues.length})',
+lib\features\receiving\presentation\widgets\step_3_review.dart:147:            customBody: form.issues.isEmpty
+lib\features\receiving\presentation\widgets\step_3_review.dart:157:                      form.issues.length,
+lib\features\receiving\presentation\widgets\step_3_review.dart:158:                      (i) => _IssueReviewRow(
+lib\features\receiving\presentation\widgets\step_3_review.dart:160:                        issue: form.issues[i],
+lib\features\receiving\presentation\widgets\step_3_review.dart:400:      default:
+lib\features\receiving\presentation\widgets\step_3_review.dart:529://  ISSUE REVIEW ROW
+lib\features\receiving\presentation\widgets\step_3_review.dart:532:class _IssueReviewRow extends StatelessWidget {
+lib\features\receiving\presentation\widgets\step_3_review.dart:533:  const _IssueReviewRow({
+lib\features\receiving\presentation\widgets\step_3_review.dart:535:    required this.issue,
+lib\features\receiving\presentation\widgets\step_3_review.dart:540:  final ReceiptIssue issue;
+lib\features\receiving\presentation\widgets\step_3_review.dart:574:                  issue.title,
+lib\features\receiving\presentation\widgets\step_3_review.dart:581:                if (issue.description != null &&
+lib\features\receiving\presentation\widgets\step_3_review.dart:582:                    issue.description!.isNotEmpty) ...[
+lib\features\receiving\presentation\widgets\step_3_review.dart:585:                    issue.description!,
+lib\features\receiving\presentation\widgets\step_3_review.dart:595:          if (issue.cost != null && issue.cost! > 0) ...[
+lib\features\receiving\presentation\widgets\step_3_review.dart:598:              CurrencyFormatter.format(issue.cost),
+lib\features\reports\presentation\widgets\top_receipts_list.dart:262:      default:
+lib\features\settings\data\models\app_settings.dart:33:    this.welcome = defaultWelcome,
+lib\features\settings\data\models\app_settings.dart:34:    this.statusUpdate = defaultStatusUpdate,
+lib\features\settings\data\models\app_settings.dart:35:    this.ready = defaultReady,
+lib\features\settings\data\models\app_settings.dart:36:    this.delivered = defaultDelivered,
+lib\features\settings\data\models\app_settings.dart:37:    this.reminder = defaultReminder,
+lib\features\settings\data\models\app_settings.dart:38:    this.warranty = defaultWarranty,
+lib\features\settings\data\models\app_settings.dart:43:  static const String defaultWelcome = 'مرحباً {customer_name} 👋\n'
+lib\features\settings\data\models\app_settings.dart:50:  static const String defaultStatusUpdate = 'مرحباً {customer_name} 👋\n'
+lib\features\settings\data\models\app_settings.dart:56:  static const String defaultReady = 'مرحباً {customer_name} 👋\n'
+lib\features\settings\data\models\app_settings.dart:63:  static const String defaultDelivered =
+lib\features\settings\data\models\app_settings.dart:68:  static const String defaultReminder = 'مرحباً {customer_name} 👋\n'
+lib\features\settings\data\models\app_settings.dart:73:  static const String defaultWarranty = 'مرحباً {customer_name} 👋\n'
+lib\features\settings\data\models\app_settings.dart:90:      welcome: json['welcome'] as String? ?? defaultWelcome,
+lib\features\settings\data\models\app_settings.dart:91:      statusUpdate: json['status_update'] as String? ?? defaultStatusUpdate,
+lib\features\settings\data\models\app_settings.dart:92:      ready: json['ready'] as String? ?? defaultReady,
+lib\features\settings\data\models\app_settings.dart:93:      delivered: json['delivered'] as String? ?? defaultDelivered,
+lib\features\settings\data\models\app_settings.dart:94:      reminder: json['reminder'] as String? ?? defaultReminder,
+lib\features\settings\data\models\app_settings.dart:95:      warranty: json['warranty'] as String? ?? defaultWarranty,
+lib\features\settings\presentation\pages\backup_settings_page.dart:148:                  // ═══ Quick Links ═══
+lib\features\settings\presentation\pages\backup_settings_page.dart:155:                  _buildQuickLinksCard(context, scheme),
+lib\features\settings\presentation\pages\backup_settings_page.dart:306:  //  QUICK LINKS CARD
+lib\features\settings\presentation\pages\backup_settings_page.dart:309:  Widget _buildQuickLinksCard(BuildContext context, ColorScheme scheme) {
+lib\features\settings\presentation\pages\subscription_settings_page.dart:577:      default:
+lib\features\settings\presentation\pages\theme_settings_page.dart:124:      notifier.resetToDefaults();
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:162:        _templateCtrls['welcome']!.text = WhatsappTemplates.defaultWelcome;
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:166:            WhatsappTemplates.defaultStatusUpdate;
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:169:        _templateCtrls['ready']!.text = WhatsappTemplates.defaultReady;
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:172:        _templateCtrls['delivered']!.text = WhatsappTemplates.defaultDelivered;
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:175:        _templateCtrls['reminder']!.text = WhatsappTemplates.defaultReminder;
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:178:        _templateCtrls['warranty']!.text = WhatsappTemplates.defaultWarranty;
+lib\features\settings\presentation\pages\whatsapp_settings_page.dart:534:      default:
+lib\features\staff\presentation\providers\staff_form_provider.dart:186:    final permissions = _defaultPermissionsForRole(role);
+lib\features\staff\presentation\providers\staff_form_provider.dart:268:  StaffPermissions _defaultPermissionsForRole(UserRole role) {
+lib\features\suppliers\data\models\supplier.dart:78:      default:
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:142:                  if (receipt.issues.isNotEmpty) ...[
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:143:                    _buildIssuesCard(context, receipt),
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:584:  Widget _buildIssuesCard(BuildContext context, Receipt receipt) {
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:605:                Icons.report_problem_outlined,
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:622:          ...receipt.issues.map(
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:623:            (issue) => Padding(
+lib\features\tracking\presentation\pages\tracking_detail_page.dart:642:                      issue.description ?? '—',
+lib\l10n\app_localizations.dart:77:  /// A list of this localizations delegate along with the default localizations
+lib\l10n\app_localizations.dart:1156:      'an issue with the localizations generation tool. Please file an issue '
+lib\shared\widgets\responsive_layout.dart:228:    final effectiveMaxWidth = maxWidth ?? _defaultMaxWidth(device);
+lib\shared\widgets\responsive_layout.dart:242:  double _defaultMaxWidth(DeviceType device) {
+ 
+===== REPAIR AND RECEIPT NAVIGATION REFERENCES ===== 
+lib\core\router\app_router.dart:17:import '../../features/receipts/presentation/pages/receipt_detail_page.dart';
+lib\core\router\app_router.dart:18:import '../../features/receipts/presentation/pages/receipts_list_page.dart';
+lib\core\router\app_router.dart:196:        // 2: Receipts
+lib\core\router\app_router.dart:200:              path: RouteNames.receipts,
+lib\core\router\app_router.dart:201:              name: 'receipts',
+lib\core\router\app_router.dart:202:              builder: (context, state) => const ReceiptsListPage(),
+lib\core\router\app_router.dart:206:                  name: 'receiptCreate',
+lib\core\router\app_router.dart:208:                      const ReceiptCreatePlaceholderPage(),
+lib\core\router\app_router.dart:217:                  name: 'receiptDetail',
+lib\core\router\app_router.dart:220:                    return ReceiptDetailPage(receiptId: id);
+lib\core\router\app_router.dart:225:                      name: 'receiptEdit',
+lib\core\router\app_router.dart:228:                        return ReceiptEditPlaceholderPage(id: id);
+lib\core\router\app_router.dart:313:                    return DeliveryDetailPage(receiptId: id);
+lib\core\router\route_names.dart:60:  static const String receipts = '/receipts';
+lib\core\router\route_names.dart:63:  static const String receiptDetail = '/receipts/:id';
+lib\core\router\route_names.dart:66:  static const String receiptCreate = '/receipts/create';
+lib\core\router\route_names.dart:69:  static const String receivingWizard = '/receipts/receiving';
+lib\core\router\route_names.dart:72:  static const String receiptEdit = '/receipts/:id/edit';
+lib\core\router\route_names.dart:210:  static String receiptDetailOf(String id) => '/receipts/$id';
+lib\core\router\route_names.dart:213:  static String receiptEditOf(String id) => '/receipts/$id/edit';

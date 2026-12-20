@@ -2,7 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'inventory_form_v2_page.dart';
+import '../../../pos/presentation/pages/pos_screen.dart';
+import '../../../suppliers/presentation/pages/suppliers_list_page.dart';
 
 class InventoryListV2Page extends StatefulWidget {
   const InventoryListV2Page({super.key});
@@ -15,10 +18,11 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
   final _client = Supabase.instance.client;
   final _searchController = TextEditingController();
 
-  List<Map<String, dynamic>> _items = [];
-  List<Map<String, dynamic>> _filteredItems = [];
+  List _items = [];
+  List _filteredItems = [];
   bool _isLoading = true;
-  String _filterType = 'all'; // all, accessory, phone_new, phone_used
+  String _filterType =
+      'all'; // all, low_stock, accessory, phone_new, phone_used
 
   @override
   void initState() {
@@ -29,9 +33,21 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
 
   @override
   void dispose() {
+    _searchController.removeListener(_applyFilter);
     _searchController.dispose();
     super.dispose();
   }
+
+  bool _isItemLowStock(Map item) {
+    final type = (item['item_type'] ?? 'accessory').toString();
+    if (type == 'phone_new' || type == 'phone_used') return false;
+    final qty = (item['quantity'] as num?)?.toInt() ?? 0;
+    final minQty = (item['min_quantity'] as num?)?.toInt() ?? 3;
+    return qty <= minQty;
+  }
+
+  List get _lowStockItems =>
+      _items.where((raw) => _isItemLowStock(raw as Map)).toList();
 
   Future<void> _fetchItems() async {
     try {
@@ -53,41 +69,74 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
           .isFilter('deleted_at', null)
           .order('created_at', ascending: false);
 
+      if (!mounted) return;
       setState(() {
-        _items = List<Map<String, dynamic>>.from(res);
+        _items = List.from(res as List);
         _applyFilter();
         _isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('خطأ: $e')));
-      }
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('خطأ: $e')));
     }
   }
 
   void _applyFilter() {
-    final query = _searchController.text.toLowerCase();
+    final query = _searchController.text.trim().toLowerCase();
     setState(() {
-      _filteredItems = _items.where((item) {
+      _filteredItems = _items.where((raw) {
+        final item = raw as Map;
         final name = (item['name'] ?? '').toString().toLowerCase();
         final nameAr = (item['name_ar'] ?? '').toString().toLowerCase();
         final barcode = (item['barcode'] ?? '').toString().toLowerCase();
-        final matchesSearch = name.contains(query) ||
+        final imei = (item['imei'] ?? item['serial_number'] ?? '')
+            .toString()
+            .toLowerCase();
+        final matchesSearch = query.isEmpty ||
+            name.contains(query) ||
             nameAr.contains(query) ||
-            barcode.contains(query);
+            barcode.contains(query) ||
+            imei.contains(query);
 
-        final itemType = item['item_type'] ?? 'accessory';
-        final matchesType = _filterType == 'all' || itemType == _filterType;
+        final itemType = (item['item_type'] ?? 'accessory').toString();
+        final matchesType = _filterType == 'all'
+            ? true
+            : _filterType == 'low_stock'
+                ? _isItemLowStock(item)
+                : itemType == _filterType;
 
         return matchesSearch && matchesType;
       }).toList();
     });
   }
 
-  // ✅ دالة تحديد الأيقونة (تعتمد على الفئة أو الاسم)
-  IconData _getIconForItem(Map<String, dynamic> item) {
+  Future<void> _sendLowStockWhatsApp() async {
+    final lows = _lowStockItems;
+    if (lows.isEmpty) return;
+
+    final lines = <String>[
+      'السلام عليكم، مطلوب طلبية نواقص للمركز:',
+      '',
+    ];
+    for (var i = 0; i < lows.length; i++) {
+      final item = lows[i] as Map;
+      final name = (item['name_ar'] ?? item['name'] ?? 'صنف').toString();
+      final qty = (item['quantity'] as num?)?.toInt() ?? 0;
+      lines.add('${i + 1}. $name (المتبقي: $qty)');
+    }
+    lines.add('');
+    lines.add('برجاء تأكيد التوافر والأسعار.');
+
+    final text = Uri.encodeComponent(lines.join('\n'));
+    final uri = Uri.parse('https://wa.me/?text=$text');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  IconData _getIconForItem(Map item) {
     if (item['item_type'] == 'phone_new') return Icons.phone_iphone;
     if (item['item_type'] == 'phone_used') return Icons.phone_android;
 
@@ -144,11 +193,13 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
         content: const Text('هل أنت متأكد من حذف هذا الصنف؟'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('إلغاء')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('إلغاء'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('حذف', style: TextStyle(color: Colors.red))),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('حذف', style: TextStyle(color: Colors.red)),
+          ),
         ],
       ),
     );
@@ -161,11 +212,12 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-              content: Text('تم حذف الصنف بنجاح'),
-              backgroundColor: Colors.green),
+            content: Text('تم حذف الصنف بنجاح'),
+            backgroundColor: Colors.green,
+          ),
         );
       }
-      _fetchItems(); // ✅ تحديث القائمة فوراً بعد الحذف
+      _fetchItems();
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -174,7 +226,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
     }
   }
 
-  void _openForm([Map<String, dynamic>? item]) async {
+  void _openForm([Map? item]) async {
     final result = await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => InventoryFormV2Page(itemToEdit: item)),
@@ -184,30 +236,91 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
 
   @override
   Widget build(BuildContext context) {
+    final lowCount = _lowStockItems.length;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('إدارة المخزون'),
+        title: const Text('المخزن والموبايلات والنواقص'),
         actions: [
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _fetchItems),
+          IconButton(
+            tooltip: 'الموردين وفواتير المشتريات',
+            icon: const Icon(Icons.local_shipping_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const SuppliersListPage()),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'كاشير المبيعات',
+            icon: const Icon(Icons.point_of_sale),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const PosScreen(isShopMode: true)),
+              );
+            },
+          ),
+          IconButton(
+            tooltip: 'تحديث',
+            icon: const Icon(Icons.refresh),
+            onPressed: _fetchItems,
+          ),
         ],
       ),
       body: Column(
         children: [
+          // بانر تنبيه النواقص وإرسال طلبية للمورد واتساب
+          if (!_isLoading && lowCount > 0)
+            Container(
+              margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.amber.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.amber.shade700),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded,
+                      color: Colors.amber.shade800),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'تنبيه: يوجد $lowCount صنف وصل للحد الأدنى أو نفد',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _sendLowStockWhatsApp,
+                    icon: const Icon(Icons.send, size: 16),
+                    label: const Text('طلبية واتساب'),
+                  ),
+                ],
+              ),
+            ),
+
           // شريط البحث
           Padding(
             padding: const EdgeInsets.all(12.0),
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: 'ابحث بالاسم أو الباركود...',
+                hintText: 'ابحث بالاسم أو الباركود أو IMEI...',
                 prefixIcon: const Icon(Icons.search),
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                isDense: true,
               ),
             ),
           ),
 
-          // فلاتر النوع
+          // فلاتر النوع والنواقص
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -215,11 +328,13 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
               children: [
                 _buildFilterChip('الكل', 'all'),
                 const SizedBox(width: 8),
-                _buildFilterChip('إكسسوارات', 'accessory'),
+                _buildFilterChip('نواقص ($lowCount)', 'low_stock'),
                 const SizedBox(width: 8),
-                _buildFilterChip('هواتف جديدة', 'phone_new'),
+                _buildFilterChip('إكسسوارات وقطع', 'accessory'),
                 const SizedBox(width: 8),
-                _buildFilterChip('هواتف مستعملة', 'phone_used'),
+                _buildFilterChip('موبايلات جديدة', 'phone_new'),
+                const SizedBox(width: 8),
+                _buildFilterChip('موبايلات مستعملة', 'phone_used'),
               ],
             ),
           ),
@@ -235,49 +350,84 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                         padding: const EdgeInsets.all(12),
                         itemCount: _filteredItems.length,
                         itemBuilder: (context, i) {
-                          final item = _filteredItems[i];
+                          final item = _filteredItems[i] as Map;
                           final isPhone = item['item_type'] == 'phone_new' ||
                               item['item_type'] == 'phone_used';
-                          final qty = item['quantity'] ?? 0;
-                          final isLowStock = qty < 5;
+                          final qty = (item['quantity'] as num?)?.toInt() ?? 0;
+                          final isLowStock = _isItemLowStock(item);
+                          final imei =
+                              (item['imei'] ?? item['serial_number'] ?? '')
+                                  .toString();
 
                           return Card(
                             margin: const EdgeInsets.only(bottom: 8),
                             child: ListTile(
                               leading: CircleAvatar(
-                                backgroundColor: isPhone
-                                    ? Colors.blue.withValues(alpha: 0.2)
-                                    : Colors.green.withValues(alpha: 0.2),
+                                backgroundColor: isLowStock
+                                    ? Colors.red.withValues(alpha: 0.15)
+                                    : isPhone
+                                        ? Colors.blue.withValues(alpha: 0.2)
+                                        : Colors.green.withValues(alpha: 0.2),
                                 child: Icon(
-                                  _getIconForItem(
-                                      item), // ✅ استخدام الأيقونة الديناميكية
-                                  color: isPhone ? Colors.blue : Colors.green,
+                                  _getIconForItem(item),
+                                  color: isLowStock
+                                      ? Colors.red
+                                      : isPhone
+                                          ? Colors.blue
+                                          : Colors.green,
                                 ),
                               ),
-                              title: Text(item['name_ar'] ??
-                                  item['name'] ??
-                                  'بدون اسم'),
+                              title: Text(
+                                (item['name_ar'] ?? item['name'] ?? 'بدون اسم')
+                                    .toString(),
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700),
+                              ),
                               subtitle: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                      '${item['selling_price']} ج.م | الموديل: ${item['model'] ?? '-'}'),
+                                    'بيع: ${item['selling_price']} ج.م | شراء: ${item['cost_price'] ?? 0} ج.م',
+                                  ),
                                   Row(
                                     children: [
-                                      Text('الكمية: $qty',
-                                          style: TextStyle(
-                                              color: isLowStock
-                                                  ? Colors.red
-                                                  : Colors.grey,
-                                              fontWeight: isLowStock
-                                                  ? FontWeight.bold
-                                                  : FontWeight.normal)),
-                                      if (item['barcode'] != null) ...[
+                                      Text(
+                                        isLowStock
+                                            ? 'الكمية: $qty (نواقص!)'
+                                            : 'الكمية: $qty',
+                                        style: TextStyle(
+                                          color: isLowStock
+                                              ? Colors.red
+                                              : Colors.grey,
+                                          fontWeight: isLowStock
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
+                                        ),
+                                      ),
+                                      if (imei.isNotEmpty) ...[
                                         const SizedBox(width: 8),
-                                        Text('باركود: ${item['barcode']}',
+                                        Expanded(
+                                          child: Text(
+                                            'IMEI: $imei',
+                                            overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                                fontSize: 11,
-                                                color: Colors.grey)),
+                                              fontSize: 11,
+                                              color: Colors.blueGrey,
+                                            ),
+                                          ),
+                                        ),
+                                      ] else if (item['barcode'] != null &&
+                                          item['barcode']
+                                              .toString()
+                                              .isNotEmpty) ...[
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'باركود: ${item['barcode']}',
+                                          style: const TextStyle(
+                                            fontSize: 11,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
                                       ],
                                     ],
                                   ),
@@ -287,13 +437,18 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                      icon: const Icon(Icons.edit,
-                                          color: Colors.blue),
-                                      onPressed: () => _openForm(item)),
+                                    tooltip: 'تعديل',
+                                    icon: const Icon(Icons.edit,
+                                        color: Colors.blue),
+                                    onPressed: () => _openForm(item),
+                                  ),
                                   IconButton(
-                                      icon: const Icon(Icons.delete,
-                                          color: Colors.red),
-                                      onPressed: () => _deleteItem(item['id'])),
+                                    tooltip: 'حذف',
+                                    icon: const Icon(Icons.delete,
+                                        color: Colors.red),
+                                    onPressed: () =>
+                                        _deleteItem(item['id'].toString()),
+                                  ),
                                 ],
                               ),
                             ),
@@ -306,7 +461,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         icon: const Icon(Icons.add),
-        label: const Text('إضافة صنف'),
+        label: const Text('إضافة صنف / شراء موبايل'),
       ),
     );
   }

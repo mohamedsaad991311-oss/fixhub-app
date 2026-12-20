@@ -119,7 +119,7 @@ class InventoryFiltersBar extends ConsumerWidget {
                 onTap: () => onCategoryChanged(null),
                 scheme: scheme,
               ),
-              for (final category in InventoryCategory.values)
+              for (final category in (filter.isShopItem ? InventoryCategoryX.shopCategories : InventoryCategoryX.repairCategories))
                 _CategoryChip(
                   category: category,
                   count: stats.countOf(category),

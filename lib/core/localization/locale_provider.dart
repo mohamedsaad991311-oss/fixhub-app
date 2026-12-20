@@ -55,3 +55,12 @@ final textDirectionProvider = Provider<TextDirection>((ref) {
       ? TextDirection.rtl
       : TextDirection.ltr;
 });
+extension FixHubLocaleExt on BuildContext {
+  bool get isAr => Localizations.localeOf(this).languageCode == 'ar';
+  String tr(String ar, String en) => isAr ? ar : en;
+  TextDirection get appTextDirection => isAr ? TextDirection.rtl : TextDirection.ltr;
+}
+extension FixHubRefLocaleExt on WidgetRef {
+  bool get isAr => watch(localeProvider).languageCode == 'ar';
+  String tr(String ar, String en) => isAr ? ar : en;
+}

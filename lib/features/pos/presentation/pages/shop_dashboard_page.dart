@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
-import '../../../inventory/presentation/pages/inventory_list_v2_page.dart';
+import '../../../inventory/presentation/pages/inventory_list_page.dart';
 
 class ShopDashboardPage extends StatelessWidget {
   const ShopDashboardPage({super.key});
@@ -59,7 +59,7 @@ class ShopDashboardPage extends StatelessWidget {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const InventoryListV2Page()),
+                          builder: (_) => const InventoryListPage(isShopMode: false)),
                     ),
                   ),
                   _buildMenuCard(

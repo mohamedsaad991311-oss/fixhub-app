@@ -7,33 +7,28 @@ import '../../../../core/services/staff_service.dart';
 import '../../../auth/data/models/app_user.dart' show UserRole;
 import '../../data/models/staff_member.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// StaffFormState — حالة نموذج الموظف (إضافة/تعديل)
-/// ═══════════════════════════════════════════════════════════
 class StaffFormState {
-  /// لو null → وضع الإضافة، لو موجود → وضع التعديل
   final String? editingId;
 
-  // الحقول الأساسية
   final String fullName;
   final String? fullNameAr;
   final String? email;
   final String? phone;
   final String? avatarUrl;
 
-  // الدور والصلاحيات
   final UserRole role;
   final StaffPermissions permissions;
 
-  // معلومات الوظيفة
   final DateTime? hireDate;
+  final SalaryType salaryType;
   final double? salary;
+  final double? weeklyRate;
+  final double? dailyRate;
+  final double? pieceRate;
 
-  // الحالة
   final bool isActive;
   final String? notes;
 
-  // حالة الحفظ
   final bool isSaving;
   final String? errorMessage;
 
@@ -45,9 +40,13 @@ class StaffFormState {
     this.phone,
     this.avatarUrl,
     this.role = UserRole.technician,
-    this.permissions = StaffPermissions.none,
+    this.permissions = StaffPermissions.technician,
     this.hireDate,
+    this.salaryType = SalaryType.monthly,
     this.salary,
+    this.weeklyRate,
+    this.dailyRate,
+    this.pieceRate,
     this.isActive = true,
     this.notes,
     this.isSaving = false,
@@ -81,8 +80,12 @@ class StaffFormState {
     StaffPermissions? permissions,
     DateTime? hireDate,
     bool clearHireDate = false,
+    SalaryType? salaryType,
     double? salary,
     bool clearSalary = false,
+    double? weeklyRate,
+    double? dailyRate,
+    double? pieceRate,
     bool? isActive,
     String? notes,
     bool clearNotes = false,
@@ -100,7 +103,11 @@ class StaffFormState {
       role: role ?? this.role,
       permissions: permissions ?? this.permissions,
       hireDate: clearHireDate ? null : (hireDate ?? this.hireDate),
+      salaryType: salaryType ?? this.salaryType,
       salary: clearSalary ? null : (salary ?? this.salary),
+      weeklyRate: weeklyRate ?? this.weeklyRate,
+      dailyRate: dailyRate ?? this.dailyRate,
+      pieceRate: pieceRate ?? this.pieceRate,
       isActive: isActive ?? this.isActive,
       notes: clearNotes ? null : (notes ?? this.notes),
       isSaving: isSaving ?? this.isSaving,
@@ -109,19 +116,12 @@ class StaffFormState {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// StaffFormNotifier
-/// ═══════════════════════════════════════════════════════════
 class StaffFormNotifier extends StateNotifier<StaffFormState> {
   StaffFormNotifier(this._ref) : super(const StaffFormState());
 
   final Ref _ref;
 
   StaffService get _service => _ref.read(staffServiceProvider);
-
-  // ─────────────────────────────────────────────────────────
-  //  INIT
-  // ─────────────────────────────────────────────────────────
 
   Future<void> loadForEdit(String id) async {
     state = state.copyWith(isSaving: true, clearError: true);
@@ -144,7 +144,11 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
         role: member.role,
         permissions: member.permissions,
         hireDate: member.hireDate,
+        salaryType: member.salaryType,
         salary: member.salary,
+        weeklyRate: member.weeklyRate,
+        dailyRate: member.dailyRate,
+        pieceRate: member.pieceRate,
         isActive: member.isActive,
         notes: member.notes,
       );
@@ -152,7 +156,7 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
       debugPrint('StaffFormNotifier.loadForEdit error: $e');
       state = state.copyWith(
         isSaving: false,
-        errorMessage: 'فشل تحميل الموظف',
+        errorMessage: 'فشل تحميل بيانات الموظف',
       );
     }
   }
@@ -160,10 +164,6 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
   void reset() {
     state = const StaffFormState();
   }
-
-  // ─────────────────────────────────────────────────────────
-  //  SETTERS
-  // ─────────────────────────────────────────────────────────
 
   void setFullName(String v) => state = state.copyWith(fullName: v);
 
@@ -181,7 +181,6 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
       ? state.copyWith(clearAvatarUrl: true)
       : state.copyWith(avatarUrl: v);
 
-  /// تغيير الدور — بيحدّث الصلاحيات تلقائياً
   void setRole(UserRole role) {
     final permissions = _defaultPermissionsForRole(role);
     state = state.copyWith(role: role, permissions: permissions);
@@ -194,22 +193,27 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
       ? state.copyWith(clearHireDate: true)
       : state.copyWith(hireDate: d);
 
+  void setSalaryType(SalaryType type) =>
+      state = state.copyWith(salaryType: type);
+
   void setSalary(double? v) => state =
       v == null ? state.copyWith(clearSalary: true) : state.copyWith(salary: v);
+
+  void setWeeklyRate(double? v) => state = state.copyWith(weeklyRate: v);
+
+  void setDailyRate(double? v) => state = state.copyWith(dailyRate: v);
+
+  void setPieceRate(double? v) => state = state.copyWith(pieceRate: v);
 
   void setActive(bool v) => state = state.copyWith(isActive: v);
 
   void setNotes(String? v) => state =
       v == null ? state.copyWith(clearNotes: true) : state.copyWith(notes: v);
 
-  // ─────────────────────────────────────────────────────────
-  //  SAVE
-  // ─────────────────────────────────────────────────────────
-
-  Future<StaffMember?> save() async {
+  Future<StaffMember?> save({required bool canEditPermissions}) async {
     if (!state.isValid) {
       state = state.copyWith(
-        errorMessage: 'الرجاء إدخال الاسم + (رقم أو إيميل)',
+        errorMessage: 'الرجاء إدخال الاسم + (رقم التليفون أو الإيميل)',
       );
       return null;
     }
@@ -228,7 +232,11 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
         role: state.role,
         permissions: state.permissions,
         hireDate: state.hireDate,
+        salaryType: state.salaryType,
         salary: state.salary,
+        weeklyRate: state.weeklyRate,
+        dailyRate: state.dailyRate,
+        pieceRate: state.pieceRate,
         isActive: state.isActive,
         notes: _nullIfEmpty(state.notes),
       );
@@ -240,9 +248,13 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
       if (saved == null) {
         state = state.copyWith(
           isSaving: false,
-          errorMessage: 'فشل الحفظ — حاول تاني',
+          errorMessage: 'فشل الحفظ — حاول مرة أخرى',
         );
         return null;
+      }
+
+      if (canEditPermissions) {
+        await _service.updatePermissions(saved.id, state.permissions);
       }
 
       state = state.copyWith(isSaving: false);
@@ -261,10 +273,6 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
     state = state.copyWith(clearError: true);
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  HELPERS
-  // ─────────────────────────────────────────────────────────
-
   StaffPermissions _defaultPermissionsForRole(UserRole role) {
     switch (role) {
       case UserRole.owner:
@@ -279,6 +287,7 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
         return const StaffPermissions(
           canViewReports: true,
           canManageExpenses: true,
+          canManageLedger: true,
         );
     }
   }
@@ -290,26 +299,19 @@ class StaffFormNotifier extends StateNotifier<StaffFormState> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  RIVERPOD PROVIDERS
-// ═══════════════════════════════════════════════════════════
-
 final staffFormProvider =
     StateNotifierProvider<StaffFormNotifier, StaffFormState>((ref) {
   return StaffFormNotifier(ref);
 });
 
-/// هل في وضع التعديل؟
 final staffFormIsEditingProvider = Provider<bool>((ref) {
   return ref.watch(staffFormProvider).isEditing;
 });
 
-/// هل الحفظ جاري؟
 final staffFormSavingProvider = Provider<bool>((ref) {
   return ref.watch(staffFormProvider).isSaving;
 });
 
-/// هل النموذج صالح؟
 final staffFormValidProvider = Provider<bool>((ref) {
   return ref.watch(staffFormProvider).isValid;
 });

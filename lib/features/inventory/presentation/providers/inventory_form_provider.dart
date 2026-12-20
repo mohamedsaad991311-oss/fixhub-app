@@ -25,7 +25,7 @@ class InventoryFormState {
   final String? supplierId;
   final String? location;
   final String? imageUrl;
-  final bool isSaving;
+  final bool isSaving; final bool isShopItem;
   final String? errorMessage;
 
   const InventoryFormState({
@@ -45,7 +45,7 @@ class InventoryFormState {
     this.supplierId,
     this.location,
     this.imageUrl,
-    this.isSaving = false,
+    this.isSaving = false, this.isShopItem = false,
     this.errorMessage,
   });
 
@@ -91,7 +91,7 @@ class InventoryFormState {
     bool clearLocation = false,
     String? imageUrl,
     bool clearImageUrl = false,
-    bool? isSaving,
+    bool? isSaving, bool? isShopItem,
     String? errorMessage,
     bool clearError = false,
   }) {
@@ -113,7 +113,7 @@ class InventoryFormState {
       supplierId: clearSupplierId ? null : (supplierId ?? this.supplierId),
       location: clearLocation ? null : (location ?? this.location),
       imageUrl: clearImageUrl ? null : (imageUrl ?? this.imageUrl),
-      isSaving: isSaving ?? this.isSaving,
+      isSaving: isSaving ?? this.isSaving, isShopItem: isShopItem ?? this.isShopItem,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
@@ -163,8 +163,8 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
     }
   }
 
-  void reset() {
-    state = const InventoryFormState();
+  void reset({bool isShopItem = false}) {
+    state = InventoryFormState(isShopItem: isShopItem);
   }
 
   void setName(String v) => state = state.copyWith(name: v);
@@ -237,12 +237,13 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
         supplierId: _nullIfEmpty(state.supplierId),
         location: _nullIfEmpty(state.location),
         imageUrl: _nullIfEmpty(state.imageUrl),
+        isShopItem: false,
         isActive: true,
       );
 
       final saved = state.isEditing
-          ? await _service.update(item)
-          : await _service.create(item);
+          ? await _service.update(item, isShopItem: state.isShopItem)
+          : await _service.create(item, isShopItem: state.isShopItem);
 
       if (saved == null) {
         state = state.copyWith(
@@ -301,12 +302,13 @@ class InventoryFormNotifier extends StateNotifier<InventoryFormState> {
         supplierId: _nullIfEmpty(state.supplierId),
         location: _nullIfEmpty(state.location),
         imageUrl: _nullIfEmpty(state.imageUrl),
+        isShopItem: false,
         isActive: true,
       );
 
       final saved = state.isEditing
-          ? await _service.update(item)
-          : await _service.create(item);
+          ? await _service.update(item, isShopItem: state.isShopItem)
+          : await _service.create(item, isShopItem: state.isShopItem);
 
       if (saved == null) {
         state = state.copyWith(

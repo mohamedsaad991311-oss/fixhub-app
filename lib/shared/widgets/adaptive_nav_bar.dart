@@ -3,35 +3,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/localization/locale_provider.dart';
-import '../../core/router/nav_tabs.dart';
 import '../../core/constants/app_breakpoints.dart';
 import '../../core/constants/app_sizes.dart';
+import '../../core/localization/locale_provider.dart';
+import '../../core/router/nav_tabs.dart';
+import '../../core/services/settings_service.dart';
+import '../../features/settings/data/models/app_settings.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// AdaptiveNavBar — شريط تنقل ذكي حسب حجم الشاشة
-/// ═══════════════════════════════════════════════════════════
-///
-/// - Mobile (< 600)   : BottomNavigationBar
-/// - Tablet (600-900) : NavigationRail (compact)
-/// - Desktop (> 900)  : NavigationRail (extended)
-///
-/// الاستخدام:
-/// ```dart
-/// AdaptiveNavBar(
-///   currentIndex: 0,
-///   onTabSelected: (index) { ... },
-/// )
-/// ```
-///
 class AdaptiveNavBar extends ConsumerWidget {
-  /// الـ index الحالي
   final int currentIndex;
-
-  /// callback عند اختيار تاب
   final ValueChanged<int> onTabSelected;
-
-  /// Badges (اختياري — عدد الإشعارات لكل تاب)
   final Map<String, int>? badges;
 
   const AdaptiveNavBar({
@@ -41,74 +22,102 @@ class AdaptiveNavBar extends ConsumerWidget {
     this.badges,
   });
 
+  static const Set<String> _salesKeys = {'shop', 'sales_inventory'};
+  static const Set<String> _maintenanceKeys = {
+    'receipts',
+    'inventory',
+    'delivery',
+  };
+
+  List<MapEntry<int, NavTab>> _visibleEntries(AppSettings settings) {
+    final entries = <MapEntry<int, NavTab>>[];
+    for (var i = 0; i < NavTabs.main.length; i++) {
+      final tab = NavTabs.main[i];
+      if (!settings.enableSales && _salesKeys.contains(tab.key)) continue;
+      if (!settings.enableMaintenance && _maintenanceKeys.contains(tab.key)) {
+        continue;
+      }
+      entries.add(MapEntry(i, tab));
+    }
+    return entries;
+  }
+
+  int _visibleIndexForOriginal(
+      List<MapEntry<int, NavTab>> entries, int originalIndex) {
+    final found = entries.indexWhere((e) => e.key == originalIndex);
+    return found >= 0 ? found : 0;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings =
+        ref.watch(appSettingsNotifierProvider).valueOrNull ?? AppSettings.empty;
+    final visibleEntries = _visibleEntries(settings);
     final device = AppBreakpoints.getDeviceType(context);
 
     switch (device) {
       case DeviceType.mobile:
-        return _buildBottomBar(context, ref);
+        return _buildBottomBar(context, ref, visibleEntries);
       case DeviceType.tablet:
-        return _buildRail(context, ref, extended: false);
+        return _buildRail(context, ref, visibleEntries, extended: false);
       case DeviceType.desktop:
       case DeviceType.wide:
       case DeviceType.ultraWide:
-        return _buildRail(context, ref, extended: true);
+        return _buildRail(context, ref, visibleEntries, extended: true);
     }
   }
 
-  // ═══════════════════════════════════════════════════════════
-  // 1) Bottom Navigation Bar (Mobile)
-  // ═══════════════════════════════════════════════════════════
-
-  Widget _buildBottomBar(BuildContext context, WidgetRef ref) {
+  Widget _buildBottomBar(
+    BuildContext context,
+    WidgetRef ref,
+    List<MapEntry<int, NavTab>> visibleEntries,
+  ) {
     final locale = ref.watch(localeProvider);
     final langCode = locale.languageCode;
+    final safeSelected = _visibleIndexForOriginal(visibleEntries, currentIndex);
 
     return NavigationBar(
-      selectedIndex: currentIndex,
-      onDestinationSelected: onTabSelected,
-      destinations: NavTabs.main.map((tab) {
+      selectedIndex: safeSelected,
+      onDestinationSelected: (visibleIdx) {
+        if (visibleIdx >= 0 && visibleIdx < visibleEntries.length) {
+          onTabSelected(visibleEntries[visibleIdx].key);
+        }
+      },
+      destinations: visibleEntries.map((entry) {
+        final tab = entry.value;
         final badge = badges?[tab.key];
         return NavigationDestination(
-          icon: _withBadge(
-            Icon(tab.icon),
-            badge,
-            context,
-          ),
-          selectedIcon: _withBadge(
-            Icon(tab.activeIcon),
-            badge,
-            context,
-          ),
+          icon: _withBadge(Icon(tab.icon), badge, context),
+          selectedIcon: _withBadge(Icon(tab.activeIcon), badge, context),
           label: tab.label(langCode),
         );
       }).toList(),
     );
   }
 
-  // ═══════════════════════════════════════════════════════════
-  // 2) Navigation Rail (Tablet + Desktop)
-  // ═══════════════════════════════════════════════════════════
-
   Widget _buildRail(
     BuildContext context,
-    WidgetRef ref, {
+    WidgetRef ref,
+    List<MapEntry<int, NavTab>> visibleEntries, {
     required bool extended,
   }) {
     final locale = ref.watch(localeProvider);
     final langCode = locale.languageCode;
     final scheme = Theme.of(context).colorScheme;
-   
+    final safeSelected = _visibleIndexForOriginal(visibleEntries, currentIndex);
+
     return NavigationRail(
-      selectedIndex: currentIndex,
-      onDestinationSelected: onTabSelected,
+      selectedIndex: safeSelected,
+      onDestinationSelected: (visibleIdx) {
+        if (visibleIdx >= 0 && visibleIdx < visibleEntries.length) {
+          onTabSelected(visibleEntries[visibleIdx].key);
+        }
+      },
       extended: extended,
       minWidth: extended ? null : AppSizes.navRailWidth,
       minExtendedWidth: extended ? AppSizes.sidebarWidth : null,
-      labelType: extended
-          ? NavigationRailLabelType.none
-          : NavigationRailLabelType.all,
+      labelType:
+          extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
       leading: extended
           ? Padding(
               padding: const EdgeInsets.all(AppSizes.spaceLg),
@@ -153,14 +162,11 @@ class AdaptiveNavBar extends ConsumerWidget {
                 },
               ),
             ),
-      destinations: NavTabs.main.map((tab) {
+      destinations: visibleEntries.map((entry) {
+        final tab = entry.value;
         final badge = badges?[tab.key];
         return NavigationRailDestination(
-          icon: _withBadge(
-            Icon(tab.icon),
-            badge,
-            context,
-          ),
+          icon: _withBadge(Icon(tab.icon), badge, context),
           selectedIcon: _withBadge(
             Icon(tab.activeIcon),
             badge,
@@ -178,10 +184,6 @@ class AdaptiveNavBar extends ConsumerWidget {
       }).toList(),
     );
   }
-
-  // ═══════════════════════════════════════════════════════════
-  // 3) Badge Helper
-  // ═══════════════════════════════════════════════════════════
 
   Widget _withBadge(
     Widget icon,
@@ -203,23 +205,6 @@ class AdaptiveNavBar extends ConsumerWidget {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// AdaptiveNavBarWrapper — نسخة wrapper للاستخدام المباشر
-/// ═══════════════════════════════════════════════════════════
-///
-/// بتغلّف الـ Scaffold تلقائياً:
-/// - Mobile: BottomNavigationBar
-/// - Tablet/Desktop: Row (Rail + Body)
-///
-/// الاستخدام:
-/// ```dart
-/// AdaptiveNavBarWrapper(
-///   currentIndex: 0,
-///   onTabSelected: (i) {},
-///   body: MyPage(),
-/// )
-/// ```
-///
 class AdaptiveNavBarWrapper extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTabSelected;

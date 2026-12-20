@@ -1,16 +1,18 @@
 // lib/features/staff/presentation/widgets/staff_card.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/services/staff_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../auth/data/models/app_user.dart' show UserRole;
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/staff_member.dart';
+import '../providers/staff_list_provider.dart';
 import 'role_badge.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// StaffCard — كارت موظف في قائمة الموظفين
-/// ═══════════════════════════════════════════════════════════
-class StaffCard extends StatelessWidget {
+class StaffCard extends ConsumerWidget {
   const StaffCard({
     super.key,
     required this.member,
@@ -23,9 +25,12 @@ class StaffCard extends StatelessWidget {
   final VoidCallback? onLongPress;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final currentUser = ref.watch(authProvider).valueOrNull?.user;
+    final isOwner = currentUser?.role == UserRole.owner;
+    final rate = member.effectiveRate;
 
     return Material(
       color: isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLow,
@@ -47,7 +52,7 @@ class StaffCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ─── Header: avatar + name + role ───
+              // ─── Header: avatar + name + role + quick permissions button ───
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSizes.spaceSmMd,
@@ -57,11 +62,8 @@ class StaffCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    // Avatar
                     _Avatar(member: member, scheme: scheme),
                     const SizedBox(width: AppSizes.spaceSm),
-
-                    // Name + role
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,30 +108,63 @@ class StaffCard extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 4),
-                          Row(
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               RoleBadge(
                                 role: member.role,
                                 size: RoleBadgeSize.small,
                               ),
-                              if (member.hasAccount) ...[
-                                const SizedBox(width: 6),
-                                Icon(
-                                  Icons.verified_user,
-                                  size: 12,
-                                  color: const Color(0xFF10B981),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 6,
+                                  vertical: 2,
                                 ),
-                              ],
+                                decoration: BoxDecoration(
+                                  color: scheme.secondaryContainer
+                                      .withValues(alpha: 0.6),
+                                  borderRadius: BorderRadius.circular(
+                                    AppSizes.radiusSm,
+                                  ),
+                                ),
+                                child: Text(
+                                  member.salaryType.shortLabelAr,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onSecondaryContainer,
+                                  ),
+                                ),
+                              ),
+                              if (member.hasAccount)
+                                const Icon(
+                                  Icons.verified_user,
+                                  size: 13,
+                                  color: Color(0xFF10B981),
+                                ),
                             ],
                           ),
                         ],
                       ),
                     ),
+                    // زر الصلاحيات السريع (للأونر فقط وله غير الأونر)
+                    if (isOwner && !member.isOwner)
+                      IconButton(
+                        tooltip: 'تعديل صلاحيات الموظف (للأونر فقط)',
+                        icon: Icon(
+                          Icons.admin_panel_settings_outlined,
+                          color: scheme.primary,
+                          size: 20,
+                        ),
+                        onPressed: () =>
+                            _openQuickPermissionsDialog(context, ref),
+                      ),
                   ],
                 ),
               ),
 
-              // ─── Divider ───
               Divider(
                 height: 1,
                 color: scheme.outlineVariant.withValues(alpha: 0.4),
@@ -161,70 +196,144 @@ class StaffCard extends StatelessWidget {
                 ),
               ),
 
-              // ─── Footer: hire info ───
-              if (member.hireDate != null || member.salary != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSizes.spaceSmMd,
-                    vertical: AppSizes.spaceSm,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        scheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                    border: Border(
-                      top: BorderSide(
-                        color: scheme.outlineVariant.withValues(alpha: 0.4),
-                      ),
+              // ─── Footer: salary type + rate ───
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSizes.spaceSmMd,
+                  vertical: AppSizes.spaceSm,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                  border: Border(
+                    top: BorderSide(
+                      color: scheme.outlineVariant.withValues(alpha: 0.4),
                     ),
                   ),
-                  child: Row(
-                    children: [
-                      if (member.hireDate != null) ...[
-                        Icon(
-                          Icons.calendar_today_outlined,
-                          size: 12,
-                          color: scheme.onSurfaceVariant,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'منذ ${member.yearsOfService} سنة',
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                      const Spacer(),
-                      if (member.salary != null && member.salary! > 0) ...[
-                        Icon(
-                          Icons.attach_money,
-                          size: 12,
-                          color: const Color(0xFF10B981),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          CurrencyFormatter.format(member.salary),
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF10B981),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
                 ),
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.payments_outlined,
+                      size: 13,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      member.salaryType.labelAr,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const Spacer(),
+                    if (rate > 0)
+                      Text(
+                        CurrencyFormatter.format(rate),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF10B981),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
   }
-}
 
-// ═══════════════════════════════════════════════════════════
-//  AVATAR
-// ═══════════════════════════════════════════════════════════
+  Future<void> _openQuickPermissionsDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    var perms = member.permissions;
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) {
+          Widget tile(
+            String title,
+            bool val,
+            StaffPermissions Function(bool) updater,
+          ) {
+            return SwitchListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              title: Text(title, style: const TextStyle(fontSize: 13)),
+              value: val,
+              onChanged: (v) => setSt(() => perms = updater(v)),
+            );
+          }
+
+          return AlertDialog(
+            title: Text('صلاحيات: ${member.displayName()}'),
+            content: SizedBox(
+              width: 380,
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    tile('الصيانة والاستلام والتسليم', perms.canManageReceipts,
+                        (v) => perms.copyWith(canManageReceipts: v)),
+                    tile('المبيعات والكاشير (POS)', perms.canManageSales,
+                        (v) => perms.copyWith(canManageSales: v)),
+                    tile('المخزن وقطع الغيار', perms.canManageInventory,
+                        (v) => perms.copyWith(canManageInventory: v)),
+                    tile('اليومية والخزن والتحصيل', perms.canManageLedger,
+                        (v) => perms.copyWith(canManageLedger: v)),
+                    tile('المصروفات', perms.canManageExpenses,
+                        (v) => perms.copyWith(canManageExpenses: v)),
+                    tile('منح خصومات للعملاء', perms.canGiveDiscounts,
+                        (v) => perms.copyWith(canGiveDiscounts: v)),
+                    tile('الموردين والمشتريات', perms.canManageSuppliers,
+                        (v) => perms.copyWith(canManageSuppliers: v)),
+                    tile('التقارير والأرباح', perms.canViewReports,
+                        (v) => perms.copyWith(canViewReports: v)),
+                    tile('إدارة الموظفين والرواتب', perms.canManageStaff,
+                        (v) => perms.copyWith(canManageStaff: v)),
+                    tile('تعديل الإعدادات', perms.canManageSettings,
+                        (v) => perms.copyWith(canManageSettings: v)),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('حفظ الصلاحيات'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (saved != true || !context.mounted) return;
+
+    final ok = await ref
+        .read(staffServiceProvider)
+        .updatePermissions(member.id, perms);
+
+    if (!context.mounted) return;
+    if (ok) {
+      ref.read(staffListProvider.notifier).refresh();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('تم تحديث صلاحيات ${member.displayName()} ✅'),
+          backgroundColor: const Color(0xFF10B981),
+        ),
+      );
+    }
+  }
+}
 
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.member, required this.scheme});
@@ -269,10 +378,6 @@ class _Avatar extends StatelessWidget {
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  CONTACT ROW
-// ═══════════════════════════════════════════════════════════
 
 class _ContactRow extends StatelessWidget {
   const _ContactRow({

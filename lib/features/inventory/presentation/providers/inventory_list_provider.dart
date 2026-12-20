@@ -49,18 +49,18 @@ class InventoryListState {
 //  INVENTORY LIST NOTIFIER
 // ═══════════════════════════════════════════════════════════
 class InventoryListNotifier extends StateNotifier<InventoryListState> {
-  InventoryListNotifier(this._ref) : super(const InventoryListState()) {
+  InventoryListNotifier(this._ref, this.isShopItem) : super(InventoryListState(filter: InventoryFilter(isShopItem: isShopItem))) {
     load();
   }
 
-  final Ref _ref;
+  final Ref _ref; final bool isShopItem;
   InventoryService get _service => _ref.read(inventoryServiceProvider);
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
     try {
       final items = await _service.list(state.filter);
-      final stats = await _service.getStats();
+      final stats = await _service.getStats(isShopItem: isShopItem);
       state = state.copyWith(items: items, stats: stats, isLoading: false);
     } catch (e) {
       debugPrint('InventoryListNotifier.load error: $e');
@@ -130,7 +130,7 @@ class InventoryListNotifier extends StateNotifier<InventoryListState> {
   }
 
   void clearFilters() {
-    state = state.copyWith(filter: const InventoryFilter());
+    state = state.copyWith(filter: InventoryFilter(isShopItem: isShopItem));
     load();
   }
 
@@ -144,7 +144,4 @@ class InventoryListNotifier extends StateNotifier<InventoryListState> {
 // ═══════════════════════════════════════════════════════════
 //  PROVIDER
 // ═══════════════════════════════════════════════════════════
-final inventoryListProvider =
-    StateNotifierProvider<InventoryListNotifier, InventoryListState>((ref) {
-  return InventoryListNotifier(ref);
-});
+final inventoryListProvider = StateNotifierProvider.family<InventoryListNotifier, InventoryListState, bool>((ref, isShopItem) { return InventoryListNotifier(ref, isShopItem); });

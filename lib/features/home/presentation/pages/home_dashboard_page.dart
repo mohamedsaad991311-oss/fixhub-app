@@ -1,9 +1,9 @@
-﻿// lib/features/home/presentation/pages/home_dashboard_page.dart
+// lib/features/home/presentation/pages/home_dashboard_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../inventory/presentation/pages/inventory_list_v2_page.dart';
+import '../../../inventory/presentation/pages/inventory_list_page.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -65,7 +65,7 @@ class HomeDashboardPage extends ConsumerWidget {
                   onAddInventory: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const InventoryListV2Page())),
+                          builder: (_) => const InventoryListPage(isShopMode: false))),
                   onAddExpense: () => context.push(RouteNames.expenses),
                   onSupplierInvoice: () => context.push(RouteNames.suppliers),
                 ),
