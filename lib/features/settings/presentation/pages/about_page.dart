@@ -152,7 +152,7 @@ class _AboutPageState extends State<AboutPage> {
 
         // ──── App Name ────
         Text(
-          'FixHub',
+          'TAKKA',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w900,
@@ -228,7 +228,7 @@ class _AboutPageState extends State<AboutPage> {
             context,
             icon: Icons.apps,
             label: 'اسم التطبيق',
-            value: _info?.appName ?? 'FixHub',
+            value: _info?.appName ?? 'TAKKA',
           ),
           _divider(scheme),
           _buildInfoRow(
@@ -445,7 +445,7 @@ class _AboutPageState extends State<AboutPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          '© 2026 FixHub — جميع الحقوق محفوظة',
+          '© 2026 TAKKA — جميع الحقوق محفوظة',
           style: TextStyle(
             fontSize: 11,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.7),

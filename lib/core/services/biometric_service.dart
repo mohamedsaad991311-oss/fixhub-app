@@ -198,8 +198,8 @@ class BiometricService {
 
     final message = reason ??
         (Platform.isIOS
-            ? 'افتح FixHub باستخدام Face ID'
-            : 'افتح FixHub باستخدام البصمة');
+            ? 'افتح تكة باستخدام Face ID'
+            : 'افتح تكة باستخدام البصمة');
 
     try {
       final success = await _auth.authenticate(

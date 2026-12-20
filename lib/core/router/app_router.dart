@@ -52,6 +52,7 @@ import '../../features/invitations/presentation/pages/invitations_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
 import '../../features/tracking/presentation/pages/tracking_detail_page.dart';
 import '../../features/cloud_sync/presentation/pages/cloud_sync_page.dart';
+import '../../features/wallets/presentation/pages/wallets_home_page.dart';
 import '../providers/onboarding_provider.dart';
 import 'app_placeholder_pages.dart';
 import 'main_shell.dart';
@@ -193,7 +194,18 @@ class AppRouter {
           ],
         ),
 
-        // 2: Receipts
+        // 2: Wallets (المحافظ الإلكترونية)
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/wallets',
+              name: 'wallets',
+              builder: (context, state) => const WalletsHomePage(),
+            ),
+          ],
+        ),
+
+        // 3: Receipts
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -235,7 +247,7 @@ class AppRouter {
           ],
         ),
 
-        // 3: Inventory (مخزن الصيانة القديم)
+        // 4: Inventory (مخزن الصيانة القديم)
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -271,7 +283,7 @@ class AppRouter {
           ],
         ),
 
-        // 4: Expenses
+        // 5: Expenses
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -297,7 +309,7 @@ class AppRouter {
           ],
         ),
 
-        // 5: Delivery
+        // 6: Delivery
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -318,7 +330,7 @@ class AppRouter {
           ],
         ),
 
-        // 6: Reports
+        // 7: Reports
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -329,7 +341,7 @@ class AppRouter {
           ],
         ),
 
-        // 7: Settings
+        // 8: Settings
         StatefulShellBranch(
           routes: [
             GoRoute(

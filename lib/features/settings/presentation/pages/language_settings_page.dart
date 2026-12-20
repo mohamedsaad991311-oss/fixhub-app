@@ -284,7 +284,7 @@ class LanguageSettingsPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isArabic ? 'مرحباً بك في FixHub' : 'Welcome to FixHub',
+                 isArabic ? 'مرحباً بك في تكة' : 'Welcome to TAKKA',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,

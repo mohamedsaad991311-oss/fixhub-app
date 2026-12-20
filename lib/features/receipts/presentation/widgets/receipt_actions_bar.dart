@@ -408,7 +408,7 @@ class ReceiptActionsBar extends ConsumerWidget {
     if (customerPhone != null && customerPhone.isNotEmpty) {
       final cleanedPhone = customerPhone.replaceAll(RegExp(r'\D'), '');
       final message = Uri.encodeComponent(
-        '📱 متابعة حالة جهازك في FixHub:\n'
+        '📱 متابعة حالة جهازك في تكة:\n'
         'رقم الإيصال: ${receipt.receiptNumber}\n'
         'الرابط: $url\n\n'
         'شكراً لتعاملك معنا 🌹',

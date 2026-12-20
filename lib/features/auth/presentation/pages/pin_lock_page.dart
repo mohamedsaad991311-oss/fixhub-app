@@ -210,7 +210,7 @@ class _PinLockPageState extends ConsumerState<PinLockPage> {
 
     try {
       final biometric = ref.read(biometricServiceProvider);
-      final result = await biometric.authenticate(reason: 'افتح FixHub');
+      final result = await biometric.authenticate(reason: 'افتح تكة');
 
       if (!mounted) return;
 

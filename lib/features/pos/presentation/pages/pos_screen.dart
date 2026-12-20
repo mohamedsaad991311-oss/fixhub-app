@@ -20,8 +20,8 @@ class _PosScreenState extends State<PosScreen> {
 
   final List<CartItem> _cart = [];
   final Map<String, int> _availableQtyById = {};
-  final List> _products = [];
-  List> _filteredProducts = [];
+  final List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _filteredProducts = [];
 
   bool _loading = true;
   bool _processing = false;
@@ -29,7 +29,7 @@ class _PosScreenState extends State<PosScreen> {
   String? _tenantId;
 
   // متغيرات المحل
-  String _shopName = 'FixHub';
+  String _shopName = 'TAKKA';
   String _shopPhone = 'غير مسجل';
 
   @override
@@ -75,7 +75,7 @@ class _PosScreenState extends State<PosScreen> {
       if (tenant != null) {
         final fetchedName = (tenant['name'] as String?)?.trim() ?? '';
         final fetchedPhone = (tenant['phone'] as String?)?.trim() ?? '';
-        _shopName = fetchedName.isNotEmpty ? fetchedName : 'FixHub';
+        _shopName = fetchedName.isNotEmpty ? fetchedName : 'TAKKA';
         _shopPhone = fetchedPhone.isNotEmpty ? fetchedPhone : 'غير مسجل';
       }
 
@@ -126,7 +126,7 @@ class _PosScreenState extends State<PosScreen> {
     final query = _searchController.text.trim().toLowerCase();
     setState(() {
       if (query.isEmpty) {
-        _filteredProducts = List>.from(_products);
+        _filteredProducts = List<Map<String, dynamic>>.from(_products);
         return;
       }
       _filteredProducts = _products.where((p) {
@@ -369,9 +369,8 @@ class _PosScreenState extends State<PosScreen> {
 
       try {
         await ReceiptService.printReceipt(
-          context: context,
-          shopName: _shopName, // استخدام اسم المحل من الداتابيز
-          shopPhone: _shopPhone, // استخدام رقم التليفون من الداتابيز
+          shopName: _shopName,
+          shopPhone: _shopPhone,
           items: receiptItems,
           totalAmount: _total,
           paymentMethod: paymentMethod,
@@ -616,4 +615,80 @@ class _PosScreenState extends State<PosScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              icon: const Icon(
+                              icon: const Icon(Icons.remove_circle_outline),
+                              onPressed: () => _removeFromCart(i),
+                            ),
+                            Text(
+                              '${c.qty}',
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.add_circle_outline),
+                              onPressed: () {
+                                final match = _products.firstWhere(
+                                  (p) => p['id'].toString() == c.productId,
+                                  orElse: () => <String, dynamic>{},
+                                );
+                                if (match.isNotEmpty) {
+                                  _addToCart(match);
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          const Divider(height: 1),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'الإجمالي:',
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      '${_total.toStringAsFixed(2)} ج.م',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: theme.colorScheme.primary,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed:
+                      _cart.isEmpty || _processing ? null : _showCheckoutDialog,
+                  icon: _processing
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.check_circle_outline),
+                  label: Text(_processing ? 'جاري التنفيذ...' : 'إتمام البيع'),
+                  style: FilledButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

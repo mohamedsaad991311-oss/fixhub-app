@@ -65,8 +65,6 @@ class AuthScaffold extends StatelessWidget {
                       ),
                     ),
                   ),
-                // ✅ التعديل الجذري: توسيط المحتوى باستخدام Center خارج الـ SingleChildScrollView
-                // لتجنب انقسام الشاشة، مع تحديد عرض أقصى للفورم
                 Center(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.symmetric(
@@ -75,7 +73,7 @@ class AuthScaffold extends StatelessWidget {
                     ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
-                        maxWidth: 450, // عرض مثالي للفورم
+                        maxWidth: 450,
                       ),
                       child: child,
                     ),
@@ -202,10 +200,14 @@ class AuthHeader extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(
-        icon,
-        size: AppSizes.iconXl,
-        color: scheme.onPrimary,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: Image.asset(
+          'assets/images/takka_logo.png',
+          width: 84,
+          height: 84,
+          fit: BoxFit.contain,
+        ),
       ),
     );
   }

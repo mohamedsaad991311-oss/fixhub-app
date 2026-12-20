@@ -81,7 +81,7 @@ class FixHubApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
-      title: 'FixHub',
+      title: 'TAKKA',
       debugShowCheckedModeBanner: false,
 
       // ─── اللغة ───

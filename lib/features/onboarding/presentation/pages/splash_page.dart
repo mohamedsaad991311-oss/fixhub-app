@@ -12,7 +12,7 @@ import '../../../../core/router/route_names.dart';
 /// SplashPage — شاشة البداية
 /// ═══════════════════════════════════════════════════════════
 ///
-/// - تعرض شعار + اسم التطبيق مع أنيميشن
+/// - تعرض شعار تكة الجديد + اسم التطبيق مع أنيميشن
 /// - تنتظر ~2.5 ثانية
 /// - ثم تنتقل:
 ///   - /onboarding لو المستخدم جديد
@@ -61,7 +61,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
     _navigateAfterDelay();
   }
 
-    Future<void> _navigateAfterDelay() async {
+  Future<void> _navigateAfterDelay() async {
     debugPrint('🚀 Splash: بدء الانتظار 2.5 ثانية...');
     await Future.delayed(const Duration(milliseconds: 2500));
 
@@ -87,7 +87,8 @@ class _SplashPageState extends ConsumerState<SplashPage>
       }
     }
   }
-    @override
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -96,6 +97,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
       body: Container(
@@ -121,33 +123,42 @@ class _SplashPageState extends ConsumerState<SplashPage>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // ─── الشعار ───
+                        // ─── شعار تكة الجديد ───
                         Container(
-                          width: 120,
-                          height: 120,
+                          width: 128,
+                          height: 128,
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: scheme.onPrimary.withValues(alpha: 0.15),
+                            color: Colors.white,
                             shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.12),
+                                blurRadius: 16,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
                           ),
-                          child: Icon(
-                            Icons.build_circle,
-                            size: 72,
-                            color: scheme.onPrimary,
+                          child: ClipOval(
+                            child: Image.asset(
+                              'assets/images/takka_logo.png',
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
 
                         const SizedBox(height: AppSizes.spaceLg),
 
-                        // ─── اسم التطبيق ───
+                        // ─── اسم التطبيق حسب اللغة ───
                         Text(
-                          'FixHub',
+                          isArabic ? 'تكة' : 'TAKKA',
                           style: Theme.of(context)
                               .textTheme
                               .displaySmall
                               ?.copyWith(
                                 color: scheme.onPrimary,
                                 fontWeight: FontWeight.bold,
-                                letterSpacing: 2,
+                                letterSpacing: isArabic ? 0 : 2,
                               ),
                         ),
 
@@ -155,7 +166,9 @@ class _SplashPageState extends ConsumerState<SplashPage>
 
                         // ─── الوصف ───
                         Text(
-                          'نظام إدارة ورش الصيانة',
+                          isArabic
+                              ? 'نظام إدارة ورش الصيانة'
+                              : 'Repair Shop Management System',
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium

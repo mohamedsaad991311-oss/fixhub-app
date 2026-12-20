@@ -122,7 +122,7 @@ class AdaptiveNavBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: AppSizes.spaceSm),
                   Text(
-                    'FixHub',
+                    'TAKKA',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.bold,

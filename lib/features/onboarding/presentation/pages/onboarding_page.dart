@@ -33,7 +33,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   static const List<_OnboardingItem> _items = [
     _OnboardingItem(
       icon: Icons.build_circle_outlined,
-      title: 'مرحباً بك في FixHub',
+      title: 'مرحباً بك في تكة',
       description: 'نظام متكامل لإدارة ورش صيانة الموبايل.\n'
           'نظّم شغلك، تابع عملاءك، وطوّر ورشتك.',
     ),

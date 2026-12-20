@@ -19,7 +19,7 @@ class AppConfig {
   // ═══════════════════════════════════════════════════════════
 
   /// اسم التطبيق (يظهر في AppBar + Splash + About)
-  static const String appName = 'FixHub';
+  static const String appName = 'TAKKA';
 
   /// اسم التطبيق بالعربي
   static const String appNameAr = 'فيكس هَب';

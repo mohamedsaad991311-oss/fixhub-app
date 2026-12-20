@@ -61,6 +61,15 @@ class NavTabs {
       activeIcon: Icons.storefront,
       route: '/shop',
     ),
+// ─── المحافظ الإلكترونية ───
+    NavTab(
+      key: 'wallets',
+      labelAr: 'المحافظ',
+      labelEn: 'Wallets',
+      icon: Icons.account_balance_wallet_outlined,
+      activeIcon: Icons.account_balance_wallet,
+      route: '/wallets',
+    ),
     // ─── 2. الإيصالات ───
     NavTab(
       key: 'receipts',
