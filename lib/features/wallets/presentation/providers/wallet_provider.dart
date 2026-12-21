@@ -8,6 +8,6 @@ final walletRepositoryProvider = Provider<WalletRepository>((ref) {
   return WalletRepository(Supabase.instance.client);
 });
 
-final walletLinesProvider = FutureProvider<List<WalletLine>>((ref) async {
-  return ref.watch(walletRepositoryProvider).getLines();
+final walletLinesProvider = StreamProvider<List<WalletLine>>((ref) {
+  return ref.watch(walletRepositoryProvider).watchLines();
 });

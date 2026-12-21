@@ -19,7 +19,17 @@ class WalletRepository {
         .toList();
   }
 
-  /// Ø¥Ø¶Ø§ÙØ© Ø®Ø· Ø¬Ø¯ÙŠØ¯ Ù…Ø¹ Ø¥Ø¯Ø®Ø§Ù„ Ø§Ù„Ø±ØµÙŠØ¯ Ø§Ù„Ø§ÙØªØªØ§Ø­ÙŠ ÙˆØ§Ù„Ù…ØªØ¨Ù‚ÙŠ Ù…Ù† Ø§Ù„Ù„ÙŠÙ…Øª Ù„Ø£ÙˆÙ„ Ù…Ø±Ø© ÙÙ‚Ø·
+  /// مراقبة المحافظ لحظياً (Supabase Realtime)
+  Stream<List<WalletLine>> watchLines() {
+    return _client
+        .from('wallet_lines')
+        .stream(primaryKey: ['id'])
+        .eq('is_active', true)
+        .order('provider_name')
+        .map((rows) => rows.map((e) => WalletLine.fromMap(e)).toList());
+  }
+
+  /// إضافة خط جديد مع إدخال الرصيد الافتتاحي والمتبقي من الليمت لأول مرة فقط
   Future<WalletLine> addLine({
     required String phoneNumber,
     required String providerName,
@@ -47,7 +57,7 @@ class WalletRepository {
           'daily_limit_remaining': initialDailyRemaining ?? dailyLimitMax,
           'monthly_limit_max': monthlyLimitMax,
           'monthly_limit_remaining': initialMonthlyRemaining ?? monthlyLimitMax,
-          'initial_setup_done': true, // ÙŠÙÙ‚ÙÙ„ ÙÙˆØ± Ø£ÙˆÙ„ Ø­ÙØ¸
+          'initial_setup_done': true, // يُقفل فور أول حفظ
           'is_active': true,
         })
         .select()
@@ -56,7 +66,7 @@ class WalletRepository {
     return WalletLine.fromMap(inserted);
   }
 
-  /// ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ø¹Ø§Ù…Ø© ÙÙ‚Ø· (Ø§Ù„Ø±ØµÙŠØ¯ ÙˆØ§Ù„Ù„ÙŠÙ…Øª Ø§Ù„Ù…ØªØ¨Ù‚ÙŠ Ù„Ø§ ÙŠÙØ¹Ø¯Ù‘Ù„Ø§Ù† Ù‡Ù†Ø§ Ø¥Ø·Ù„Ø§Ù‚Ø§Ù‹)
+  /// تعديل الإعدادات العامة فقط (الرصيد والليمت المتبقي لا يُعدّلان هنا إطلاقاً)
   Future<void> updateLineSettings({
     required String lineId,
     String? displayName,
@@ -77,7 +87,7 @@ class WalletRepository {
     }).eq('id', lineId);
   }
 
-  /// Ø­Ø°Ù Ù…Ø­ÙØ¸Ø© Ù†Ù‡Ø§Ø¦ÙŠØ§Ù‹ (ÙŠØ­Ø°Ù Ø¹Ù…Ù„ÙŠØ§ØªÙ‡Ø§ Ø£ÙˆÙ„Ø§Ù‹ Ø«Ù… Ø§Ù„Ø®Ø· Ù†ÙØ³Ù‡)
+  /// حذف محفظة نهائياً (يحذف عملياتها أولاً ثم الخط نفسه)
   Future<void> deleteLine(String lineId) async {
     await _client
         .from('wallet_transactions')
@@ -90,7 +100,7 @@ class WalletRepository {
         .eq('id', lineId);
   }
 
-  /// ØªØ³Ø¬ÙŠÙ„ Ø¹Ù…Ù„ÙŠØ© Ø³Ø­Ø¨ Ø£Ùˆ Ø¥ÙŠØ¯Ø§Ø¹ Ø¹Ø¨Ø± Ø¯Ø§Ù„Ø© record_wallet_tx Ø§Ù„ØµØ§Ø±Ù…Ø©
+  /// تسجيل عملية سحب أو إيداع عبر دالة record_wallet_tx الصارمة
   Future<Map<String, dynamic>> recordTransaction({
     required String lineId,
     required String txType,
