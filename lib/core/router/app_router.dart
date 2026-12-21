@@ -1,4 +1,4 @@
-import '../../features/wallets/presentation/pages/wallets_page.dart';
+import '../../features/wallets/presentation/pages/wallets_home_page.dart';
 import '../../features/daily_ledger/presentation/pages/daily_ledger_page.dart';
 import '../../features/inventory/presentation/pages/recycle_bin_page.dart';
 // lib/core/router/app_router.dart
@@ -248,7 +248,8 @@ class AppRouter {
             GoRoute(
               path: RouteNames.inventory,
               name: 'inventory',
-              builder: (context, state) => const InventoryListPage(isShopMode: false),
+              builder: (context, state) =>
+                  const InventoryListPage(isShopMode: false),
               routes: [
                 GoRoute(
                   path: 'edit',
@@ -290,7 +291,8 @@ class AppRouter {
             GoRoute(
               path: RouteNames.salesInventory,
               name: 'salesInventory',
-              builder: (context, state) => const InventoryListPage(isShopMode: true),
+              builder: (context, state) =>
+                  const InventoryListPage(isShopMode: true),
             ),
           ],
         ),
@@ -523,7 +525,15 @@ class AppRouter {
     ),
 
     GoRoute(
-      path: RouteNames.wallets, name: 'wallets', builder: (context, state) => const WalletsPage()), GoRoute(path: RouteNames.recycleBin, name: 'recycleBin', builder: (context, state) => const RecycleBinPage()), GoRoute(path: RouteNames.backup,
+        path: RouteNames.wallets,
+        name: 'wallets',
+        builder: (context, state) => const WalletsHomePage()),
+    GoRoute(
+        path: RouteNames.recycleBin,
+        name: 'recycleBin',
+        builder: (context, state) => const RecycleBinPage()),
+    GoRoute(
+      path: RouteNames.backup,
       name: 'backup',
       builder: (context, state) => const BackupSettingsPage(),
     ),
