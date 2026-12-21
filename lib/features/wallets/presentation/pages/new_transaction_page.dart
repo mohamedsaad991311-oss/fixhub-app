@@ -20,12 +20,14 @@ class NewTransactionPage extends ConsumerStatefulWidget {
 class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
   final _formKey = GlobalKey<FormState>();
   final _amountCtrl = TextEditingController();
+  final _providerFeeCtrl = TextEditingController(text: '0');
   final _shopCommissionCtrl = TextEditingController(text: '0');
   final _noteCtrl = TextEditingController();
 
   String _txType = 'deposit';
   String? _selectedLineId;
   bool _saving = false;
+  bool _providerFeeEditedManually = false;
   bool _commissionEditedManually = false;
 
   @override
@@ -40,6 +42,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
   void dispose() {
     _amountCtrl.removeListener(_onAmountChanged);
     _amountCtrl.dispose();
+    _providerFeeCtrl.dispose();
     _shopCommissionCtrl.dispose();
     _noteCtrl.dispose();
     super.dispose();
@@ -47,11 +50,30 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
 
   double get _amount => double.tryParse(_amountCtrl.text.trim()) ?? 0.0;
 
+  double get _providerFee {
+    if (_txType != 'deposit') return 0.0;
+    return double.tryParse(_providerFeeCtrl.text.trim()) ?? 0.0;
+  }
+
+  double _calcAutoProviderFee(WalletLine line) {
+    if (_txType != 'deposit' || _amount <= 0) return 0.0;
+    return (_amount * line.providerFeePercent / 100.0) + line.providerFeeFixed;
+  }
+
   void _onAmountChanged() {
     setState(() {
+      final lines = ref.read(walletLinesProvider).value ?? [];
+      final line = _findLine(lines);
+
+      if (!_providerFeeEditedManually) {
+        if (line != null && _txType == 'deposit' && _amount > 0) {
+          _providerFeeCtrl.text = _calcAutoProviderFee(line).toStringAsFixed(2);
+        } else {
+          _providerFeeCtrl.text = '0';
+        }
+      }
+
       if (!_commissionEditedManually) {
-        final lines = ref.read(walletLinesProvider).value ?? [];
-        final line = _findLine(lines);
         if (line != null && _amount > 0) {
           final autoCommission = (_amount * line.commissionRate / 100.0);
           _shopCommissionCtrl.text = autoCommission.toStringAsFixed(2);
@@ -107,15 +129,10 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
     }
   }
 
-  double _calcProviderFee(WalletLine line) {
-    if (_txType != 'deposit' || _amount <= 0) return 0.0;
-    return (_amount * line.providerFeePercent / 100.0) + line.providerFeeFixed;
-  }
-
   Future<void> _submit(WalletLine line) async {
     if (!_formKey.currentState!.validate()) return;
 
-    final providerFee = _calcProviderFee(line);
+    final providerFee = _providerFee;
     final totalWalletDeduction = _amount + providerFee;
     final shopCommission =
         double.tryParse(_shopCommissionCtrl.text.trim()) ?? 0.0;
@@ -132,6 +149,16 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
       return;
     }
 
+    // حفظ رسوم الشركة داخل الملاحظة عند الإيداع
+    final rawNote = _noteCtrl.text.trim();
+    String? finalNote;
+    if (_txType == 'deposit' && providerFee > 0) {
+      final feeTag = 'رسوم الشركة: ${providerFee.toStringAsFixed(2)} ج.م';
+      finalNote = rawNote.isEmpty ? feeTag : '$rawNote | $feeTag';
+    } else {
+      finalNote = rawNote.isEmpty ? null : rawNote;
+    }
+
     setState(() => _saving = true);
     try {
       final repo = ref.read(walletRepositoryProvider);
@@ -140,14 +167,15 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
         txType: _txType,
         amount: _amount,
         shopCommission: shopCommission,
-        note: _noteCtrl.text.trim().isEmpty ? null : _noteCtrl.text.trim(),
+        note: finalNote,
       );
 
       ref.invalidate(walletLinesProvider);
 
       if (!mounted) return;
       final newBal = (res['new_balance'] as num?)?.toDouble() ?? 0.0;
-      final deductedFee = (res['provider_fee'] as num?)?.toDouble() ?? 0.0;
+      final deductedFee =
+          (res['provider_fee'] as num?)?.toDouble() ?? providerFee;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -191,7 +219,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
           _selectedLineId = selectedLine.id;
 
           final style = _providerStyle(selectedLine.providerName);
-          final providerFee = _calcProviderFee(selectedLine);
+          final providerFee = _providerFee;
           final totalDeduction = _amount + providerFee;
           final shopCommission =
               double.tryParse(_shopCommissionCtrl.text.trim()) ?? 0.0;
@@ -219,6 +247,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                   onSelectionChanged: (val) {
                     setState(() {
                       _txType = val.first;
+                      _providerFeeEditedManually = false;
                       _commissionEditedManually = false;
                       _onAmountChanged();
                     });
@@ -257,6 +286,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                     if (val != null) {
                       setState(() {
                         _selectedLineId = val;
+                        _providerFeeEditedManually = false;
                         _commissionEditedManually = false;
                         _onAmountChanged();
                       });
@@ -271,7 +301,8 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                   decoration: BoxDecoration(
                     color: style.color.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: style.color.withValues(alpha: 0.3)),
+                    border:
+                        Border.all(color: style.color.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -322,11 +353,39 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                   ),
                   validator: (v) {
                     final num = double.tryParse(v?.trim() ?? '');
-                    if (num == null || num <= 0) return 'أدخل مبلغ صحيح أكبر من 0';
+                    if (num == null || num <= 0) {
+                      return 'أدخل مبلغ صحيح أكبر من 0';
+                    }
                     return null;
                   },
                 ),
                 const SizedBox(height: 12),
+
+                // رسوم الشركة (يدوية أو تلقائية) - تظهر في الإيداع فقط
+                if (_txType == 'deposit') ...[
+                  TextFormField(
+                    controller: _providerFeeCtrl,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    onChanged: (_) => setState(() {
+                      _providerFeeEditedManually = true;
+                    }),
+                    decoration: InputDecoration(
+                      labelText:
+                          'رسوم الشركة (يدوي / تلقائي ${selectedLine.providerFeePercent}% + ${selectedLine.providerFeeFixed})',
+                      prefixIcon: const Icon(Icons.account_balance_outlined),
+                      border: const OutlineInputBorder(),
+                    ),
+                    validator: (v) {
+                      final num = double.tryParse(v?.trim() ?? '0');
+                      if (num == null || num < 0) {
+                        return 'أدخل رقم صحيح 0 أو أكبر';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
 
                 // عمولة المحل (ربحك)
                 TextFormField(
@@ -374,7 +433,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'عمولة الشركة (${selectedLine.providerFeePercent}% + ${selectedLine.providerFeeFixed}):',
+                                'عمولة الشركة (المخصومة):',
                                 style: TextStyle(color: style.color),
                               ),
                               Text(
@@ -438,7 +497,9 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                       : const Icon(Icons.check_circle_outline),
                   label: Text(_saving
                       ? 'جاري التنفيذ...'
-                      : (_txType == 'deposit' ? 'تأكيد الإيداع' : 'تأكيد السحب')),
+                      : (_txType == 'deposit'
+                          ? 'تأكيد الإيداع'
+                          : 'تأكيد السحب')),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
