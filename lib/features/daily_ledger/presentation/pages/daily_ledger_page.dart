@@ -1,6 +1,4 @@
-﻿import 'package:go_router/go_router.dart';
-import '../../../../core/router/route_names.dart';
-// lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
+﻿// lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,7 +19,10 @@ class DailyLedgerPage extends ConsumerStatefulWidget {
 class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   final _svc = DailyLedgerService();
   bool _loading = true;
-  List<PaymentAccount> _accounts = []; List<PaymentAccount> get _homeAccounts => _accounts.where((a) => a.accountType == 'cash' || a.accountType == 'pos_machine').toList();
+  List<PaymentAccount> _accounts = [];
+  List<PaymentAccount> get _homeAccounts => _accounts
+      .where((a) => a.accountType == 'cash' || a.accountType == 'pos_machine')
+      .toList();
   DailyShift? _shift;
   List<LedgerEntry> _entries = [];
   String _entryType = 'sale';
@@ -940,7 +941,9 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                   foregroundColor: Colors.white),
               onPressed: _showCloseShiftDialog,
               icon: const Icon(Icons.lock_clock, size: 18),
-              label: Text(_shift?.shiftType == 'evening' ? _t('تقفيل اليوم (مسائي)', 'Close Day (Evening)') : _t('تسليم الشفت الصباحي', 'Handover Morning Shift')),
+              label: Text(_shift?.shiftType == 'evening'
+                  ? _t('تقفيل اليوم (مسائي)', 'Close Day (Evening)')
+                  : _t('تسليم الشفت الصباحي', 'Handover Morning Shift')),
             ),
           ),
         ],
@@ -953,9 +956,10 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
             Row(
               children: [
                 Text(
-                    _t('الخزن والماكينات', 'Cash & Machines'),
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.bold)), const SizedBox(width: 8), ElevatedButton.icon(onPressed: () => context.push(RouteNames.wallets), icon: const Icon(Icons.account_balance_wallet, size: 18), label: Text(_t('المحافظ والإنستا باي', 'Wallets & Instapay'))),
+                  _t('الخزن والماكينات', 'Cash & Machines'),
+                  style: const TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.bold),
+                ),
                 const Spacer(),
                 TextButton.icon(
                     onPressed: _showAddAccountDialog,
