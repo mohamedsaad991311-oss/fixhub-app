@@ -112,7 +112,7 @@ class WalletsHomePage extends ConsumerWidget {
                         await Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (_) => AddEditLinePage(existingLine: line),
+                            builder: (_) => AddEditLinePage(line: line),
                           ),
                         );
                         ref.invalidate(walletLinesProvider);
@@ -122,8 +122,8 @@ class WalletsHomePage extends ConsumerWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) => NewTransactionPage(
-                              line: line,
-                              initialType: txType,
+                              initialLine: line,
+                              initialTxType: txType,
                             ),
                           ),
                         );

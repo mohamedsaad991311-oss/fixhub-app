@@ -19,13 +19,19 @@ class WalletRepository {
         .toList();
   }
 
+  /// إضافة خط جديد مع إدخال الرصيد الافتتاحي والمتبقي من الليمت لأول مرة فقط
   Future<WalletLine> addLine({
     required String phoneNumber,
     required String providerName,
     String? displayName,
     required double commissionRate,
+    double providerFeePercent = 0.5,
+    double providerFeeFixed = 0,
+    double initialBalance = 0,
     required double dailyLimitMax,
+    double? initialDailyRemaining,
     required double monthlyLimitMax,
+    double? initialMonthlyRemaining,
   }) async {
     final inserted = await _client
         .from('wallet_lines')
@@ -34,10 +40,14 @@ class WalletRepository {
           'provider_name': providerName,
           'display_name': displayName,
           'commission_rate': commissionRate,
+          'provider_fee_percent': providerFeePercent,
+          'provider_fee_fixed': providerFeeFixed,
+          'current_balance': initialBalance,
           'daily_limit_max': dailyLimitMax,
-          'daily_limit_remaining': dailyLimitMax,
+          'daily_limit_remaining': initialDailyRemaining ?? dailyLimitMax,
           'monthly_limit_max': monthlyLimitMax,
-          'monthly_limit_remaining': monthlyLimitMax,
+          'monthly_limit_remaining': initialMonthlyRemaining ?? monthlyLimitMax,
+          'initial_setup_done': true, // يُقفل فور أول حفظ
           'is_active': true,
         })
         .select()
@@ -46,26 +56,34 @@ class WalletRepository {
     return WalletLine.fromMap(inserted);
   }
 
+  /// تعديل الإعدادات العامة فقط (الرصيد والليمت المتبقي لا يُعدّلان هنا إطلاقاً)
   Future<void> updateLineSettings({
     required String lineId,
     String? displayName,
     required double commissionRate,
+    required double providerFeePercent,
+    required double providerFeeFixed,
     required double dailyLimitMax,
     required double monthlyLimitMax,
   }) async {
     await _client.from('wallet_lines').update({
       'display_name': displayName,
       'commission_rate': commissionRate,
+      'provider_fee_percent': providerFeePercent,
+      'provider_fee_fixed': providerFeeFixed,
       'daily_limit_max': dailyLimitMax,
       'monthly_limit_max': monthlyLimitMax,
       'updated_at': DateTime.now().toIso8601String(),
     }).eq('id', lineId);
   }
-Future recordTransaction({
-required String lineId,
+
+  /// تسجيل عملية سحب أو إيداع عبر دالة record_wallet_tx الصارمة
+  Future<Map<String, dynamic>> recordTransaction({
+    required String lineId,
     required String txType,
     required double amount,
-    String? notes,
+    double shopCommission = 0,
+    String? note,
   }) async {
     final result = await _client.rpc(
       'record_wallet_tx',
@@ -73,7 +91,8 @@ required String lineId,
         'p_line_id': lineId,
         'p_tx_type': txType,
         'p_amount': amount,
-        'p_notes': notes,
+        'p_shop_commission': shopCommission,
+        'p_note': note,
       },
     );
 
