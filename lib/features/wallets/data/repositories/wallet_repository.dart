@@ -91,7 +91,7 @@ class WalletRepository {
   }
 
   /// ØªØ³Ø¬ÙŠÙ„ Ø¹Ù…Ù„ÙŠØ© Ø³Ø­Ø¨ Ø£Ùˆ Ø¥ÙŠØ¯Ø§Ø¹ Ø¹Ø¨Ø± Ø¯Ø§Ù„Ø© record_wallet_tx Ø§Ù„ØµØ§Ø±Ù…Ø©
-  Future> recordTransaction({
+  Future<Map<String, dynamic>> recordTransaction({
     required String lineId,
     required String txType,
     required double amount,
