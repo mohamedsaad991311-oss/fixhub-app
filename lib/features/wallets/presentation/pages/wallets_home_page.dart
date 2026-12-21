@@ -7,15 +7,144 @@ import '../providers/wallet_provider.dart';
 import 'add_edit_line_page.dart';
 import 'new_transaction_page.dart';
 
-class WalletsHomePage extends ConsumerWidget {
+enum WalletViewMode { largeCards, compactGrid, fastList }
+
+class WalletsHomePage extends ConsumerStatefulWidget {
   const WalletsHomePage({super.key});
+
+  @override
+  ConsumerState<WalletsHomePage> createState() => _WalletsHomePageState();
+}
+
+class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
+  final _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+  final Set<String> _pinnedIds = {};
+  final Set<String> _manuallyArchivedIds = {};
+  WalletViewMode _viewMode = WalletViewMode.largeCards;
+  bool _showArchivedTab = false;
 
   String _fmt(double value) => NumberFormat('#,##0', 'en_US').format(value);
   String _fmtBal(double value) =>
       NumberFormat('#,##0.00', 'en_US').format(value);
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  bool _isArchived(WalletLine line) {
+    // يُؤرشف تلقائياً إذا انتهى الليمت الشهري، أو يدوياً عبر زر الأرشفة المؤقتة
+    return line.monthlyLimitRemaining <= 0 ||
+        _manuallyArchivedIds.contains(line.id);
+  }
+
+  void _togglePin(String lineId) {
+    setState(() {
+      if (_pinnedIds.contains(lineId)) {
+        _pinnedIds.remove(lineId);
+      } else {
+        _pinnedIds.add(lineId);
+      }
+    });
+  }
+
+  void _toggleArchive(WalletLine line) {
+    setState(() {
+      if (_manuallyArchivedIds.contains(line.id)) {
+        _manuallyArchivedIds.remove(line.id);
+      } else {
+        _manuallyArchivedIds.add(line.id);
+        _pinnedIds.remove(line.id);
+      }
+    });
+  }
+
+  void _cycleViewMode() {
+    setState(() {
+      switch (_viewMode) {
+        case WalletViewMode.largeCards:
+          _viewMode = WalletViewMode.compactGrid;
+          break;
+        case WalletViewMode.compactGrid:
+          _viewMode = WalletViewMode.fastList;
+          break;
+        case WalletViewMode.fastList:
+          _viewMode = WalletViewMode.largeCards;
+          break;
+      }
+    });
+  }
+
+  IconData _viewModeIcon() {
+    switch (_viewMode) {
+      case WalletViewMode.largeCards:
+        return Icons.view_agenda_outlined;
+      case WalletViewMode.compactGrid:
+        return Icons.grid_view_rounded;
+      case WalletViewMode.fastList:
+        return Icons.view_list_rounded;
+    }
+  }
+
+  String _viewModeTooltip() {
+    switch (_viewMode) {
+      case WalletViewMode.largeCards:
+        return 'تبديل العرض (حالي: كروت كبيرة)';
+      case WalletViewMode.compactGrid:
+        return 'تبديل العرض (حالي: كروت مصغرة)';
+      case WalletViewMode.fastList:
+        return 'تبديل العرض (حالي: قائمة سريعة)';
+    }
+  }
+
+  List<WalletLine> _filterAndSort(List<WalletLine> allLines) {
+    final q = _searchQuery.trim().toLowerCase();
+    final filtered = allLines.where((line) {
+      final archived = _isArchived(line);
+      if (archived != _showArchivedTab) return false;
+      if (q.isEmpty) return true;
+      final name = (line.displayName ?? '').toLowerCase();
+      final phone = line.phoneNumber.toLowerCase();
+      final provider = line.providerName.toLowerCase();
+      return name.contains(q) || phone.contains(q) || provider.contains(q);
+    }).toList();
+
+    filtered.sort((a, b) {
+      final aPinned = _pinnedIds.contains(a.id);
+      final bPinned = _pinnedIds.contains(b.id);
+      if (aPinned && !bPinned) return -1;
+      if (!aPinned && bPinned) return 1;
+      return a.providerName.compareTo(b.providerName);
+    });
+
+    return filtered;
+  }
+
+  Future<void> _openEdit(WalletLine line) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => AddEditLinePage(line: line)),
+    );
+    ref.invalidate(walletLinesProvider);
+  }
+
+  Future<void> _openTx(WalletLine line, String txType) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => NewTransactionPage(
+          initialLine: line,
+          initialTxType: txType,
+        ),
+      ),
+    );
+    ref.invalidate(walletLinesProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final linesAsync = ref.watch(walletLinesProvider);
 
     return Directionality(
@@ -26,6 +155,11 @@ class WalletsHomePage extends ConsumerWidget {
           title: const Text('محافظ تكة الإلكترونية'),
           centerTitle: false,
           actions: [
+            IconButton(
+              icon: Icon(_viewModeIcon()),
+              tooltip: _viewModeTooltip(),
+              onPressed: _cycleViewMode,
+            ),
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: 'تحديث',
@@ -67,74 +201,118 @@ class WalletsHomePage extends ConsumerWidget {
                 ),
               ),
             ),
-            data: (lines) {
-              if (lines.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
+            data: (allLines) {
+              final activeCount = allLines.where((l) => !_isArchived(l)).length;
+              final archivedCount =
+                  allLines.where((l) => _isArchived(l)).length;
+              final lines = _filterAndSort(allLines);
+
+              return Column(
+                children: [
+                  // شريط البحث والتبويبات
+                  Container(
+                    color: Colors.white,
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.account_balance_wallet_outlined,
-                          size: 64,
-                          color: Colors.grey.shade500,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'مفيش خطوط محافظ مضافة لسه',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                        TextField(
+                          controller: _searchCtrl,
+                          onChanged: (v) => setState(() => _searchQuery = v),
+                          decoration: InputDecoration(
+                            hintText: 'ابحث بالاسم أو رقم الخط أو الشركة...',
+                            prefixIcon: const Icon(Icons.search),
+                            suffixIcon: _searchQuery.isNotEmpty
+                                ? IconButton(
+                                    icon: const Icon(Icons.clear),
+                                    onPressed: () {
+                                      _searchCtrl.clear();
+                                      setState(() => _searchQuery = '');
+                                    },
+                                  )
+                                : null,
+                            filled: true,
+                            fillColor: const Color(0xFFF3F4F6),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        const Text('اضغط على زر "إضافة خط" للبدء'),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ChoiceChip(
+                                label: Center(
+                                  child: Text('النشطة ($activeCount)'),
+                                ),
+                                selected: !_showArchivedTab,
+                                onSelected: (_) =>
+                                    setState(() => _showArchivedTab = false),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: ChoiceChip(
+                                label: Center(
+                                  child: Text('مؤرشفة ($archivedCount)'),
+                                ),
+                                selected: _showArchivedTab,
+                                onSelected: (_) =>
+                                    setState(() => _showArchivedTab = true),
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                );
-              }
-
-              return RefreshIndicator(
-                onRefresh: () async {
-                  ref.invalidate(walletLinesProvider);
-                  await ref.read(walletLinesProvider.future);
-                },
-                child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-                  itemCount: lines.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final line = lines[index];
-                    return _WalletLineCard(
-                      line: line,
-                      fmt: _fmt,
-                      fmtBal: _fmtBal,
-                      onEdit: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AddEditLinePage(line: line),
-                          ),
-                        );
-                        ref.invalidate(walletLinesProvider);
-                      },
-                      onTx: (txType) async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => NewTransactionPage(
-                              initialLine: line,
-                              initialTxType: txType,
+                  const Divider(height: 1),
+                  // قائمة الخطوط حسب وضع العرض
+                  Expanded(
+                    child: lines.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    _showArchivedTab
+                                        ? Icons.archive_outlined
+                                        : Icons.account_balance_wallet_outlined,
+                                    size: 56,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    _searchQuery.isNotEmpty
+                                        ? 'لا توجد نتائج مطابقة للبحث'
+                                        : (_showArchivedTab
+                                            ? 'لا توجد محافظ مؤرشفة حالياً'
+                                            : 'مفيش خطوط محافظ مضافة لسه'),
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
+                          )
+                        : RefreshIndicator(
+                            onRefresh: () async {
+                              ref.invalidate(walletLinesProvider);
+                              await ref.read(walletLinesProvider.future);
+                            },
+                            child: _buildLinesView(lines),
                           ),
-                        );
-                        ref.invalidate(walletLinesProvider);
-                      },
-                    );
-                  },
-                ),
+                  ),
+                ],
               );
             },
           ),
@@ -142,12 +320,79 @@ class WalletsHomePage extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _buildLinesView(List<WalletLine> lines) {
+    switch (_viewMode) {
+      case WalletViewMode.largeCards:
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+          itemCount: lines.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final line = lines[index];
+            return _WalletLineCard(
+              line: line,
+              fmt: _fmt,
+              fmtBal: _fmtBal,
+              isPinned: _pinnedIds.contains(line.id),
+              isArchived: _isArchived(line),
+              onTogglePin: () => _togglePin(line.id),
+              onToggleArchive: () => _toggleArchive(line),
+              onEdit: () => _openEdit(line),
+              onTx: (txType) => _openTx(line, txType),
+            );
+          },
+        );
+      case WalletViewMode.compactGrid:
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 0.92,
+          ),
+          itemCount: lines.length,
+          itemBuilder: (context, index) {
+            final line = lines[index];
+            return _CompactWalletTile(
+              line: line,
+              fmt: _fmt,
+              fmtBal: _fmtBal,
+              isPinned: _pinnedIds.contains(line.id),
+              onTogglePin: () => _togglePin(line.id),
+              onTx: (txType) => _openTx(line, txType),
+            );
+          },
+        );
+      case WalletViewMode.fastList:
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+          itemCount: lines.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 6),
+          itemBuilder: (context, index) {
+            final line = lines[index];
+            return _FastWalletRow(
+              line: line,
+              fmtBal: _fmtBal,
+              isPinned: _pinnedIds.contains(line.id),
+              onTogglePin: () => _togglePin(line.id),
+              onTx: (txType) => _openTx(line, txType),
+            );
+          },
+        );
+    }
+  }
 }
 
 class _WalletLineCard extends StatelessWidget {
   final WalletLine line;
   final String Function(double) fmt;
   final String Function(double) fmtBal;
+  final bool isPinned;
+  final bool isArchived;
+  final VoidCallback onTogglePin;
+  final VoidCallback onToggleArchive;
   final VoidCallback onEdit;
   final void Function(String txType) onTx;
 
@@ -155,6 +400,10 @@ class _WalletLineCard extends StatelessWidget {
     required this.line,
     required this.fmt,
     required this.fmtBal,
+    required this.isPinned,
+    required this.isArchived,
+    required this.onTogglePin,
+    required this.onToggleArchive,
     required this.onEdit,
     required this.onTx,
   });
@@ -171,7 +420,10 @@ class _WalletLineCard extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(
+          color: isPinned ? Colors.amber.shade600 : Colors.grey.shade200,
+          width: isPinned ? 1.6 : 1,
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -203,6 +455,24 @@ class _WalletLineCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
+                  icon: Icon(
+                    isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                    color: isPinned ? Colors.amber.shade800 : Colors.grey,
+                  ),
+                  tooltip: isPinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى',
+                  onPressed: onTogglePin,
+                ),
+                IconButton(
+                  icon: Icon(
+                    isArchived
+                        ? Icons.unarchive_outlined
+                        : Icons.archive_outlined,
+                    color: Colors.blueGrey,
+                  ),
+                  tooltip: isArchived ? 'إرجاع للنشطة' : 'أرشفة مؤقتة',
+                  onPressed: onToggleArchive,
+                ),
+                IconButton(
                   icon: const Icon(Icons.edit_outlined),
                   tooltip: 'تعديل الإعدادات',
                   onPressed: onEdit,
@@ -210,7 +480,6 @@ class _WalletLineCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            // شارة عرض الرصيد الحالي للمحفظة
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -291,6 +560,193 @@ class _WalletLineCard extends StatelessWidget {
                   label: const Text('إيداع'),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactWalletTile extends StatelessWidget {
+  final WalletLine line;
+  final String Function(double) fmt;
+  final String Function(double) fmtBal;
+  final bool isPinned;
+  final VoidCallback onTogglePin;
+  final void Function(String txType) onTx;
+
+  const _CompactWalletTile({
+    required this.line,
+    required this.fmt,
+    required this.fmtBal,
+    required this.isPinned,
+    required this.onTogglePin,
+    required this.onTx,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final name = (line.displayName != null && line.displayName!.isNotEmpty)
+        ? line.displayName!
+        : line.providerName;
+    final hasBalance = line.currentBalance > 0;
+
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: isPinned ? Colors.amber.shade600 : Colors.grey.shade200,
+          width: isPinned ? 1.6 : 1,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                InkWell(
+                  onTap: onTogglePin,
+                  child: Icon(
+                    isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                    size: 18,
+                    color: isPinned ? Colors.amber.shade800 : Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              line.phoneNumber,
+              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
+            ),
+            Text(
+              '${fmtBal(line.currentBalance)} ج.م',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: hasBalance ? Colors.green.shade800 : Colors.red.shade800,
+              ),
+            ),
+            Text(
+              'يومي: ${fmt(line.dailyLimitRemaining)} | شهري: ${fmt(line.monthlyLimitRemaining)}',
+              style: const TextStyle(fontSize: 10),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      minimumSize: Size.zero,
+                    ),
+                    onPressed: () => onTx('withdraw'),
+                    child: const Text('سحب', style: TextStyle(fontSize: 12)),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      minimumSize: Size.zero,
+                    ),
+                    onPressed: () => onTx('deposit'),
+                    child: const Text('إيداع', style: TextStyle(fontSize: 12)),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FastWalletRow extends StatelessWidget {
+  final WalletLine line;
+  final String Function(double) fmtBal;
+  final bool isPinned;
+  final VoidCallback onTogglePin;
+  final void Function(String txType) onTx;
+
+  const _FastWalletRow({
+    required this.line,
+    required this.fmtBal,
+    required this.isPinned,
+    required this.onTogglePin,
+    required this.onTx,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final name = (line.displayName != null && line.displayName!.isNotEmpty)
+        ? line.displayName!
+        : line.providerName;
+    final hasBalance = line.currentBalance > 0;
+
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: isPinned ? Colors.amber.shade600 : Colors.grey.shade200,
+        ),
+      ),
+      child: ListTile(
+        dense: true,
+        leading: IconButton(
+          icon: Icon(
+            isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+            size: 20,
+            color: isPinned ? Colors.amber.shade800 : Colors.grey,
+          ),
+          onPressed: onTogglePin,
+        ),
+        title: Text(
+          '$name (${line.phoneNumber})',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
+        subtitle: Text(
+          'الرصيد: ${fmtBal(line.currentBalance)} ج.م',
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+            color: hasBalance ? Colors.green.shade800 : Colors.red.shade800,
+          ),
+        ),
+        trailing: Wrap(
+          spacing: 4,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.arrow_downward, color: Colors.teal),
+              tooltip: 'سحب',
+              onPressed: () => onTx('withdraw'),
+            ),
+            IconButton(
+              icon: const Icon(Icons.arrow_upward, color: Colors.indigo),
+              tooltip: 'إيداع',
+              onPressed: () => onTx('deposit'),
             ),
           ],
         ),

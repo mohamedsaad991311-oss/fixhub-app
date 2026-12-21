@@ -75,7 +75,9 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
 
       if (!_commissionEditedManually) {
         if (line != null && _amount > 0) {
-          final autoCommission = (_amount * line.commissionRate / 100.0);
+          // تلقائي 1% (10 جنيه على الألف) إن لم تكن للخط نسبة محددة
+          final rate = line.commissionRate > 0 ? line.commissionRate : 1.0;
+          final autoCommission = (_amount * rate / 100.0);
           _shopCommissionCtrl.text = autoCommission.toStringAsFixed(2);
         } else {
           _shopCommissionCtrl.text = '0';
@@ -91,7 +93,12 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
         if (l.id == _selectedLineId) return l;
       }
     }
-    return widget.initialLine ?? lines.first;
+    if (widget.initialLine != null) {
+      for (final l in lines) {
+        if (l.id == widget.initialLine!.id) return l;
+      }
+    }
+    return lines.first;
   }
 
   ({String label, Color color, IconData icon}) _providerStyle(String provider) {
@@ -149,7 +156,6 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
       return;
     }
 
-    // حفظ رسوم الشركة داخل الملاحظة عند الإيداع
     final rawNote = _noteCtrl.text.trim();
     String? finalNote;
     if (_txType == 'deposit' && providerFee > 0) {
@@ -167,6 +173,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
         txType: _txType,
         amount: _amount,
         shopCommission: shopCommission,
+        providerFee: _txType == 'deposit' ? providerFee : 0.0,
         note: finalNote,
       );
 
@@ -216,20 +223,20 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
           }
 
           final selectedLine = _findLine(lines)!;
-          _selectedLineId = selectedLine.id;
-
           final style = _providerStyle(selectedLine.providerName);
           final providerFee = _providerFee;
           final totalDeduction = _amount + providerFee;
           final shopCommission =
               double.tryParse(_shopCommissionCtrl.text.trim()) ?? 0.0;
+          final displayRate = selectedLine.commissionRate > 0
+              ? selectedLine.commissionRate
+              : 1.0;
 
           return Form(
             key: _formKey,
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                // اختيار نوع العملية
                 SegmentedButton<String>(
                   segments: const [
                     ButtonSegment(
@@ -255,8 +262,9 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // اختيار الخط مع أيقونة الشركة
+                // اختيار الخط مربوط بالـ id الثابت مع key يمنع التلخبط
                 DropdownButtonFormField<String>(
+                  key: ValueKey(selectedLine.id),
                   initialValue: selectedLine.id,
                   decoration: const InputDecoration(
                     labelText: 'اختر خط المحفظة',
@@ -295,7 +303,6 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                 ),
                 const SizedBox(height: 12),
 
-                // بطاقة بيانات الخط المختار
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
@@ -311,7 +318,7 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            style.label,
+                            '${style.label} (${selectedLine.phoneNumber})',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               color: style.color,
@@ -341,7 +348,6 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // المبلغ
                 TextFormField(
                   controller: _amountCtrl,
                   keyboardType:
@@ -361,7 +367,6 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                 ),
                 const SizedBox(height: 12),
 
-                // رسوم الشركة (يدوية أو تلقائية) - تظهر في الإيداع فقط
                 if (_txType == 'deposit') ...[
                   TextFormField(
                     controller: _providerFeeCtrl,
@@ -387,22 +392,19 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                   const SizedBox(height: 12),
                 ],
 
-                // عمولة المحل (ربحك)
                 TextFormField(
                   controller: _shopCommissionCtrl,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) => _commissionEditedManually = true,
                   decoration: InputDecoration(
-                    labelText:
-                        'عمولتك (ربح المحل) - تلقائي ${selectedLine.commissionRate}%',
+                    labelText: 'عمولتك (ربح المحل) - تلقائي $displayRate%',
                     prefixIcon: const Icon(Icons.trending_up),
                     border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
 
-                // ملاحظة اختيارية
                 TextFormField(
                   controller: _noteCtrl,
                   decoration: const InputDecoration(
@@ -413,7 +415,6 @@ class _NewTransactionPageState extends ConsumerState<NewTransactionPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // ملخص الخصم الفوري قبل الحفظ
                 Card(
                   color: theme.colorScheme.surfaceContainerHighest,
                   child: Padding(

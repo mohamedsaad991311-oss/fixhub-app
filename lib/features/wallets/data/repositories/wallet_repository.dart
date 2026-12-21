@@ -78,11 +78,12 @@ class WalletRepository {
   }
 
   /// تسجيل عملية سحب أو إيداع عبر دالة record_wallet_tx الصارمة
-  Future<Map<String, dynamic>> recordTransaction({
+ Future<Map<String, dynamic>> recordTransaction({
     required String lineId,
     required String txType,
     required double amount,
     double shopCommission = 0,
+    double? providerFee,
     String? note,
   }) async {
     final result = await _client.rpc(
@@ -92,6 +93,7 @@ class WalletRepository {
         'p_tx_type': txType,
         'p_amount': amount,
         'p_shop_commission': shopCommission,
+        'p_provider_fee': providerFee,
         'p_note': note,
       },
     );
