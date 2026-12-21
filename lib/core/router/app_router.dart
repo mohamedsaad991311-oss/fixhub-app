@@ -275,15 +275,6 @@ class AppRouter {
         ),
 
         // POS
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: RouteNames.pos,
-              name: 'pos',
-              builder: (context, state) => const PosScreen(),
-            ),
-          ],
-        ),
 
         // 4: Sales Inventory
         StatefulShellBranch(

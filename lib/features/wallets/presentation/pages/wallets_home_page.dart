@@ -11,6 +11,8 @@ class WalletsHomePage extends ConsumerWidget {
   const WalletsHomePage({super.key});
 
   String _fmt(double value) => NumberFormat('#,##0', 'en_US').format(value);
+  String _fmtBal(double value) =>
+      NumberFormat('#,##0.00', 'en_US').format(value);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -108,6 +110,7 @@ class WalletsHomePage extends ConsumerWidget {
                     return _WalletLineCard(
                       line: line,
                       fmt: _fmt,
+                      fmtBal: _fmtBal,
                       onEdit: () async {
                         await Navigator.push(
                           context,
@@ -144,12 +147,14 @@ class WalletsHomePage extends ConsumerWidget {
 class _WalletLineCard extends StatelessWidget {
   final WalletLine line;
   final String Function(double) fmt;
+  final String Function(double) fmtBal;
   final VoidCallback onEdit;
   final void Function(String txType) onTx;
 
   const _WalletLineCard({
     required this.line,
     required this.fmt,
+    required this.fmtBal,
     required this.onEdit,
     required this.onTx,
   });
@@ -159,6 +164,7 @@ class _WalletLineCard extends StatelessWidget {
     final title = (line.displayName != null && line.displayName!.isNotEmpty)
         ? '${line.providerName} - ${line.displayName}'
         : line.providerName;
+    final hasBalance = line.currentBalance > 0;
 
     return Card(
       elevation: 0,
@@ -202,6 +208,56 @@ class _WalletLineCard extends StatelessWidget {
                   onPressed: onEdit,
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            // شارة عرض الرصيد الحالي للمحفظة
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: hasBalance
+                    ? Colors.green.withValues(alpha: 0.08)
+                    : Colors.red.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: hasBalance
+                      ? Colors.green.withValues(alpha: 0.3)
+                      : Colors.red.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.account_balance_wallet,
+                        size: 18,
+                        color: hasBalance
+                            ? Colors.green.shade700
+                            : Colors.red.shade700,
+                      ),
+                      const SizedBox(width: 6),
+                      const Text(
+                        'الرصيد الحالي:',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    '${fmtBal(line.currentBalance)} ج.م',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: hasBalance
+                          ? Colors.green.shade800
+                          : Colors.red.shade800,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const Divider(height: 20),
             _LimitBar(

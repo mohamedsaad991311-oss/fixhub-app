@@ -5,8 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/settings/presentation/pages/theme_settings_page.dart';
-import '../../shared/widgets/adaptive_nav_bar.dart';
-import '../constants/app_breakpoints.dart';
 import '../localization/locale_provider.dart';
 import 'route_names.dart';
 
@@ -20,32 +18,11 @@ class MainShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentIndex = navigationShell.currentIndex;
-
     return Scaffold(
+      appBar: _buildUnifiedAppBar(context, ref, navigationShell),
+      drawer: _buildUnifiedDrawer(context, navigationShell),
       body: navigationShell,
-      bottomNavigationBar: _shouldShowBottomNav(context)
-          ? _buildBottomNav(context, currentIndex)
-          : null,
       backgroundColor: Theme.of(context).colorScheme.surface,
-    );
-  }
-
-  bool _shouldShowBottomNav(BuildContext context) {
-    return AppBreakpoints.isMobile(context);
-  }
-
-  Widget _buildBottomNav(BuildContext context, int currentIndex) {
-    return AdaptiveNavBar(
-      currentIndex: currentIndex,
-      onTabSelected: (index) => _onTabSelected(index),
-    );
-  }
-
-  void _onTabSelected(int index) {
-    navigationShell.goBranch(
-      index,
-      initialLocation: index == navigationShell.currentIndex,
     );
   }
 }
@@ -60,149 +37,167 @@ class MainShellRailWrapper extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final device = AppBreakpoints.getDeviceType(context);
-    final isMobile = device == DeviceType.mobile;
+    return Scaffold(
+      appBar: _buildUnifiedAppBar(context, ref, navigationShell),
+      drawer: _buildUnifiedDrawer(context, navigationShell),
+      body: navigationShell,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+    );
+  }
+}
 
-    // Mobile: Bottom Nav + Drawer
-    if (isMobile) {
-      return Scaffold(
-        appBar: _buildAppBar(context, ref),
-        drawer: _buildDrawer(context),
-        body: navigationShell,
-        bottomNavigationBar: AdaptiveNavBar(
-          currentIndex: navigationShell.currentIndex,
-          onTabSelected: (index) => navigationShell.goBranch(
-            index,
-            initialLocation: index == navigationShell.currentIndex,
+const _navTitles = [
+  'الرئيسية',
+  'المبيعات',
+  'الإيصالات',
+  'مخزن الصيانة',
+  'مخزن المبيعات',
+  'المصاريف',
+  'التسليم',
+  'التقارير',
+  'الإعدادات',
+];
+
+const _navIcons = [
+  Icons.dashboard_outlined,
+  Icons.point_of_sale_outlined,
+  Icons.receipt_long_outlined,
+  Icons.build_outlined,
+  Icons.inventory_2_outlined,
+  Icons.money_off_outlined,
+  Icons.local_shipping_outlined,
+  Icons.bar_chart_outlined,
+  Icons.settings_outlined,
+];
+
+PreferredSizeWidget _buildUnifiedAppBar(
+  BuildContext context,
+  WidgetRef ref,
+  StatefulNavigationShell navigationShell,
+) {
+  final scheme = Theme.of(context).colorScheme;
+  final currentIndex = navigationShell.currentIndex;
+  final title =
+      currentIndex < _navTitles.length ? _navTitles[currentIndex] : 'TAKKA';
+
+  return AppBar(
+    leading: Builder(
+      builder: (ctx) => IconButton(
+        icon: const Icon(Icons.menu),
+        tooltip: 'القائمة',
+        onPressed: () => Scaffold.of(ctx).openDrawer(),
+      ),
+    ),
+    title: Text(title),
+    backgroundColor: scheme.surfaceContainer,
+    actions: [
+      IconButton(
+        icon: const Icon(Icons.palette_outlined),
+        tooltip: 'إعدادات المظهر',
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const ThemeSettingsPage(),
+            ),
+          );
+        },
+      ),
+      IconButton(
+        icon: const Icon(Icons.language),
+        tooltip: 'تغيير اللغة',
+        onPressed: () {
+          ref.read(localeProvider.notifier).toggleLocale();
+        },
+      ),
+    ],
+  );
+}
+
+Widget _buildUnifiedDrawer(
+  BuildContext context,
+  StatefulNavigationShell navigationShell,
+) {
+  final scheme = Theme.of(context).colorScheme;
+  final currentIndex = navigationShell.currentIndex;
+
+  return Drawer(
+    child: ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        DrawerHeader(
+          decoration: BoxDecoration(color: scheme.primaryContainer),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Icon(Icons.build_circle, size: 42, color: scheme.primary),
+              const SizedBox(height: 8),
+              Text(
+                'TAKKA',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: scheme.onPrimaryContainer,
+                    ),
+              ),
+              Text(
+                'إدارة المحل والصيانة',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onPrimaryContainer,
+                    ),
+              ),
+            ],
           ),
         ),
-      );
-    }
-
-    // Tablet/Desktop: Row (Rail + Content) + Drawer
-    return Scaffold(
-      drawer: _buildDrawer(context),
-      body: Row(
-        children: [
-          AdaptiveNavBar(
-            currentIndex: navigationShell.currentIndex,
-            onTabSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
+        // كل الأقسام الأساسية (من 0 إلى 8)
+        ...List.generate(_navTitles.length, (index) {
+          final isSelected = currentIndex == index;
+          return ListTile(
+            leading: Icon(
+              _navIcons[index],
+              color: isSelected ? scheme.primary : null,
             ),
-          ),
-          const VerticalDivider(width: 1),
-          Expanded(
-            child: Column(
-              children: [
-                _buildAppBar(context, ref),
-                Expanded(child: navigationShell),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDrawer(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          DrawerHeader(
-            decoration: BoxDecoration(color: scheme.primaryContainer),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Icon(Icons.build_circle, size: 42, color: scheme.primary),
-                const SizedBox(height: 8),
-                Text(
-                  'TAKKA',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: scheme.onPrimaryContainer,
-                      ),
-                ),
-                Text(
-                  'إدارة المحل والصيانة',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: scheme.onPrimaryContainer,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text('المحافظ الإلكترونية'),
-            subtitle: const Text('فودافون كاش، إنستا باي، الليمت والعمولة'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push(RouteNames.wallets);
-            },
-          ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.delete_outline),
-            title: const Text('سلة المهملات'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push(RouteNames.recycleBin);
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final currentIndex = navigationShell.currentIndex;
-
-    final titles = [
-      'الرئيسية',
-      'المبيعات',
-      'الإيصالات',
-      'مخزن الصيانة',
-      'مخزن المبيعات',
-      'المصاريف',
-      'التسليم',
-      'التقارير',
-      'الإعدادات',
-    ];
-
-    final title = currentIndex < titles.length ? titles[currentIndex] : 'TAKKA';
-
-    return AppBar(
-      title: Text(title),
-      backgroundColor: scheme.surfaceContainer,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.palette_outlined),
-          tooltip: 'إعدادات المظهر',
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ThemeSettingsPage(),
+            title: Text(
+              _navTitles[index],
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                color: isSelected ? scheme.primary : null,
               ),
-            );
+            ),
+            selected: isSelected,
+            selectedTileColor: scheme.primaryContainer.withValues(alpha: 0.4),
+            onTap: () {
+              Navigator.pop(context);
+              navigationShell.goBranch(
+                index,
+                initialLocation: index == currentIndex,
+              );
+            },
+          );
+        }),
+        const Divider(),
+        // المحافظ الإلكترونية
+        ListTile(
+          leading: const Icon(Icons.account_balance_wallet_outlined),
+          title: const Text('المحافظ الإلكترونية'),
+          subtitle: const Text('فودافون كاش، إنستا باي، الليمت والعمولة'),
+          onTap: () {
+            Navigator.pop(context);
+            context.push(RouteNames.wallets);
           },
         ),
-        IconButton(
-          icon: const Icon(Icons.language),
-          tooltip: 'تغيير اللغة',
-          onPressed: () {
-            ref.read(localeProvider.notifier).toggleLocale();
+        // سلة المهملات
+        ListTile(
+          leading: const Icon(Icons.delete_outline),
+          title: const Text('سلة المهملات'),
+          onTap: () {
+            Navigator.pop(context);
+            context.push(RouteNames.recycleBin);
           },
         ),
       ],
-    );
-  }
+    ),
+  );
 }
 
 class AppBarBuilder {
