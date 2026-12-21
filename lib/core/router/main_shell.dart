@@ -1,14 +1,14 @@
-﻿import 'route_names.dart';
-// lib/core/router/main_shell.dart
+﻿// lib/core/router/main_shell.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/settings/presentation/pages/theme_settings_page.dart';
+import '../../shared/widgets/adaptive_nav_bar.dart';
 import '../constants/app_breakpoints.dart';
 import '../localization/locale_provider.dart';
-import '../../shared/widgets/adaptive_nav_bar.dart';
+import 'route_names.dart';
 
 class MainShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
@@ -63,10 +63,11 @@ class MainShellRailWrapper extends ConsumerWidget {
     final device = AppBreakpoints.getDeviceType(context);
     final isMobile = device == DeviceType.mobile;
 
-    // Mobile: Bottom Nav
+    // Mobile: Bottom Nav + Drawer
     if (isMobile) {
       return Scaffold(
         appBar: _buildAppBar(context, ref),
+        drawer: _buildDrawer(context),
         body: navigationShell,
         bottomNavigationBar: AdaptiveNavBar(
           currentIndex: navigationShell.currentIndex,
@@ -78,8 +79,9 @@ class MainShellRailWrapper extends ConsumerWidget {
       );
     }
 
-    // Tablet/Desktop: Row (Rail + Content)
+    // Tablet/Desktop: Row (Rail + Content) + Drawer
     return Scaffold(
+      drawer: _buildDrawer(context),
       body: Row(
         children: [
           AdaptiveNavBar(
@@ -103,11 +105,64 @@ class MainShellRailWrapper extends ConsumerWidget {
     );
   }
 
+  Widget _buildDrawer(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return Drawer(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        children: [
+          DrawerHeader(
+            decoration: BoxDecoration(color: scheme.primaryContainer),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Icon(Icons.build_circle, size: 42, color: scheme.primary),
+                const SizedBox(height: 8),
+                Text(
+                  'TAKKA',
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onPrimaryContainer,
+                      ),
+                ),
+                Text(
+                  'إدارة المحل والصيانة',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onPrimaryContainer,
+                      ),
+                ),
+              ],
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: const Text('المحافظ الإلكترونية'),
+            subtitle: const Text('فودافون كاش، إنستا باي، الليمت والعمولة'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push(RouteNames.wallets);
+            },
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: const Text('سلة المهملات'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push(RouteNames.recycleBin);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   PreferredSizeWidget _buildAppBar(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
     final currentIndex = navigationShell.currentIndex;
 
-    // ✅ الترتيب الجديد (8 تابات): أضفنا "المبيعات" في المركز الثاني
     final titles = [
       'الرئيسية',
       'المبيعات',
@@ -120,15 +175,14 @@ class MainShellRailWrapper extends ConsumerWidget {
       'الإعدادات',
     ];
 
-    final title =
-        currentIndex < titles.length ? titles[currentIndex] : 'TAKKA';
+    final title = currentIndex < titles.length ? titles[currentIndex] : 'TAKKA';
 
     return AppBar(
       title: Text(title),
       backgroundColor: scheme.surfaceContainer,
       actions: [
         IconButton(
-          icon: const Icon(Icons.delete_outline), tooltip: 'سلة المهملات', onPressed: () => context.push(RouteNames.recycleBin)), IconButton(icon: const Icon(Icons.account_balance_wallet_outlined), tooltip: 'المحافظ والإنستا باي', onPressed: () => context.push(RouteNames.wallets)), IconButton(icon: const Icon(Icons.palette_outlined),
+          icon: const Icon(Icons.palette_outlined),
           tooltip: 'إعدادات المظهر',
           onPressed: () {
             Navigator.push(
