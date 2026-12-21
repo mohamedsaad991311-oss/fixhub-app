@@ -35,7 +35,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
   }
 
   bool _isArchived(WalletLine line) {
-    // يُؤرشف تلقائياً إذا انتهى الليمت الشهري، أو يدوياً عبر زر الأرشفة المؤقتة
     return line.monthlyLimitRemaining <= 0 ||
         _manuallyArchivedIds.contains(line.id);
   }
@@ -143,6 +142,63 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
     ref.invalidate(walletLinesProvider);
   }
 
+  Future<void> _confirmAndDelete(WalletLine line) async {
+    final name = (line.displayName != null && line.displayName!.isNotEmpty)
+        ? '${line.providerName} - ${line.displayName}'
+        : line.providerName;
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          title: const Text('تأكيد حذف المحفظة'),
+          content: Text(
+            'هل أنت متأكد من حذف "$name" (${line.phoneNumber}) نهائياً؟\nسيتم حذف سجل العمليات المرتبط بها أيضاً.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('حذف نهائياً'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await ref.read(walletRepositoryProvider).deleteLine(line.id);
+      _pinnedIds.remove(line.id);
+      _manuallyArchivedIds.remove(line.id);
+      ref.invalidate(walletLinesProvider);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('تم حذف المحفظة بنجاح'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('فشل حذف المحفظة: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final linesAsync = ref.watch(walletLinesProvider);
@@ -209,7 +265,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
 
               return Column(
                 children: [
-                  // شريط البحث والتبويبات
                   Container(
                     color: Colors.white,
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
@@ -272,7 +327,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
                     ),
                   ),
                   const Divider(height: 1),
-                  // قائمة الخطوط حسب وضع العرض
                   Expanded(
                     child: lines.isEmpty
                         ? Center(
@@ -339,6 +393,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
               onTogglePin: () => _togglePin(line.id),
               onToggleArchive: () => _toggleArchive(line),
               onEdit: () => _openEdit(line),
+              onDelete: () => _confirmAndDelete(line),
               onTx: (txType) => _openTx(line, txType),
             );
           },
@@ -350,7 +405,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
             crossAxisCount: 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 0.92,
+            childAspectRatio: 0.85,
           ),
           itemCount: lines.length,
           itemBuilder: (context, index) {
@@ -361,6 +416,8 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
               fmtBal: _fmtBal,
               isPinned: _pinnedIds.contains(line.id),
               onTogglePin: () => _togglePin(line.id),
+              onEdit: () => _openEdit(line),
+              onDelete: () => _confirmAndDelete(line),
               onTx: (txType) => _openTx(line, txType),
             );
           },
@@ -376,7 +433,11 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
               line: line,
               fmtBal: _fmtBal,
               isPinned: _pinnedIds.contains(line.id),
+              isArchived: _isArchived(line),
               onTogglePin: () => _togglePin(line.id),
+              onToggleArchive: () => _toggleArchive(line),
+              onEdit: () => _openEdit(line),
+              onDelete: () => _confirmAndDelete(line),
               onTx: (txType) => _openTx(line, txType),
             );
           },
@@ -394,6 +455,7 @@ class _WalletLineCard extends StatelessWidget {
   final VoidCallback onTogglePin;
   final VoidCallback onToggleArchive;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final void Function(String txType) onTx;
 
   const _WalletLineCard({
@@ -405,6 +467,7 @@ class _WalletLineCard extends StatelessWidget {
     required this.onTogglePin,
     required this.onToggleArchive,
     required this.onEdit,
+    required this.onDelete,
     required this.onTx,
   });
 
@@ -464,9 +527,7 @@ class _WalletLineCard extends StatelessWidget {
                 ),
                 IconButton(
                   icon: Icon(
-                    isArchived
-                        ? Icons.unarchive_outlined
-                        : Icons.archive_outlined,
+                    isArchived ? Icons.unarchive_outlined : Icons.archive_outlined,
                     color: Colors.blueGrey,
                   ),
                   tooltip: isArchived ? 'إرجاع للنشطة' : 'أرشفة مؤقتة',
@@ -474,8 +535,13 @@ class _WalletLineCard extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.edit_outlined),
-                  tooltip: 'تعديل الإعدادات',
+                  tooltip: 'تعديل الاسم والرقم والإعدادات',
                   onPressed: onEdit,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  tooltip: 'حذف المحفظة',
+                  onPressed: onDelete,
                 ),
               ],
             ),
@@ -574,6 +640,8 @@ class _CompactWalletTile extends StatelessWidget {
   final String Function(double) fmtBal;
   final bool isPinned;
   final VoidCallback onTogglePin;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final void Function(String txType) onTx;
 
   const _CompactWalletTile({
@@ -582,6 +650,8 @@ class _CompactWalletTile extends StatelessWidget {
     required this.fmtBal,
     required this.isPinned,
     required this.onTogglePin,
+    required this.onEdit,
+    required this.onDelete,
     required this.onTx,
   });
 
@@ -616,7 +686,7 @@ class _CompactWalletTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -625,8 +695,22 @@ class _CompactWalletTile extends StatelessWidget {
                   onTap: onTogglePin,
                   child: Icon(
                     isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                    size: 18,
+                    size: 16,
                     color: isPinned ? Colors.amber.shade800 : Colors.grey,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                InkWell(
+                  onTap: onEdit,
+                  child: const Icon(Icons.edit_outlined, size: 16),
+                ),
+                const SizedBox(width: 4),
+                InkWell(
+                  onTap: onDelete,
+                  child: const Icon(
+                    Icons.delete_outline,
+                    size: 16,
+                    color: Colors.red,
                   ),
                 ),
               ],
@@ -685,14 +769,22 @@ class _FastWalletRow extends StatelessWidget {
   final WalletLine line;
   final String Function(double) fmtBal;
   final bool isPinned;
+  final bool isArchived;
   final VoidCallback onTogglePin;
+  final VoidCallback onToggleArchive;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
   final void Function(String txType) onTx;
 
   const _FastWalletRow({
     required this.line,
     required this.fmtBal,
     required this.isPinned,
+    required this.isArchived,
     required this.onTogglePin,
+    required this.onToggleArchive,
+    required this.onEdit,
+    required this.onDelete,
     required this.onTx,
   });
 
@@ -736,17 +828,68 @@ class _FastWalletRow extends StatelessWidget {
           ),
         ),
         trailing: Wrap(
-          spacing: 4,
+          spacing: 0,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_downward, color: Colors.teal),
+              icon: const Icon(Icons.arrow_downward, color: Colors.teal, size: 20),
               tooltip: 'سحب',
               onPressed: () => onTx('withdraw'),
             ),
             IconButton(
-              icon: const Icon(Icons.arrow_upward, color: Colors.indigo),
+              icon: const Icon(Icons.arrow_upward, color: Colors.indigo, size: 20),
               tooltip: 'إيداع',
               onPressed: () => onTx('deposit'),
+            ),
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.more_vert, size: 20),
+              tooltip: 'خيارات إضافية',
+              onSelected: (value) {
+                if (value == 'edit') {
+                  onEdit();
+                } else if (value == 'archive') {
+                  onToggleArchive();
+                } else if (value == 'delete') {
+                  onDelete();
+                }
+              },
+              itemBuilder: (_) => [
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_outlined, size: 18),
+                      SizedBox(width: 8),
+                      Text('تعديل'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'archive',
+                  child: Row(
+                    children: [
+                      Icon(
+                        isArchived
+                            ? Icons.unarchive_outlined
+                            : Icons.archive_outlined,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(isArchived ? 'إرجاع للنشطة' : 'أرشفة مؤقتة'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_outline, color: Colors.red, size: 18),
+                      SizedBox(width: 8),
+                      Text('حذف', style: TextStyle(color: Colors.red)),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ],
         ),
