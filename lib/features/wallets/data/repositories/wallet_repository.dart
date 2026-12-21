@@ -77,8 +77,21 @@ class WalletRepository {
     }).eq('id', lineId);
   }
 
+  /// حذف محفظة نهائياً (يحذف عملياتها أولاً ثم الخط نفسه)
+  Future<void> deleteLine(String lineId) async {
+    await _client
+        .from('wallet_transactions')
+        .delete()
+        .eq('line_id', lineId);
+
+    await _client
+        .from('wallet_lines')
+        .delete()
+        .eq('id', lineId);
+  }
+
   /// تسجيل عملية سحب أو إيداع عبر دالة record_wallet_tx الصارمة
- Future<Map<String, dynamic>> recordTransaction({
+  Future> recordTransaction({
     required String lineId,
     required String txType,
     required double amount,
