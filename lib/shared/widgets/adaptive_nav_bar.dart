@@ -124,14 +124,18 @@ class AdaptiveNavBar extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.build_circle,
-                    color: scheme.primary,
-                    size: AppSizes.iconLg,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: Image.asset(
+                      'assets/icon/takka_logo.png',
+                      width: AppSizes.iconLg,
+                      height: AppSizes.iconLg,
+                      fit: BoxFit.cover,
+                    ),
                   ),
                   const SizedBox(width: AppSizes.spaceSm),
                   Text(
-                    'TAKKA',
+                    'تكة - TAKKA',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: scheme.primary,
                           fontWeight: FontWeight.bold,
@@ -144,10 +148,14 @@ class AdaptiveNavBar extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(
                 vertical: AppSizes.spaceMd,
               ),
-              child: Icon(
-                Icons.build_circle,
-                color: scheme.primary,
-                size: AppSizes.iconLg,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/icon/takka_logo.png',
+                  width: AppSizes.iconLg,
+                  height: AppSizes.iconLg,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
       trailing: extended

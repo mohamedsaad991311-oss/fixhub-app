@@ -1,11 +1,11 @@
-{
-    "name": "fixhub_app",
-    "short_name": "fixhub_app",
+﻿{
+    "name": "تكة - TAKKA",
+    "short_name": "تكة - TAKKA",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "FixHub - Repair Shop Management System",
+    "description": "تكة - TAKKA | نظام إدارة محلات صيانة وبيع الموبايل والمحافظ",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
@@ -33,3 +33,4 @@
         }
     ]
 }
+

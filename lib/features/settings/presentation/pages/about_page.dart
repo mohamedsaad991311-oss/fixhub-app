@@ -122,14 +122,6 @@ class _AboutPageState extends State<AboutPage> {
           width: 96,
           height: 96,
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: AlignmentDirectional.topStart,
-              end: AlignmentDirectional.bottomEnd,
-              colors: [
-                scheme.primary,
-                scheme.primary.withValues(alpha: 0.7),
-              ],
-            ),
             borderRadius: BorderRadius.circular(AppSizes.radiusXxl),
             boxShadow: [
               BoxShadow(
@@ -139,11 +131,13 @@ class _AboutPageState extends State<AboutPage> {
               ),
             ],
           ),
-          child: const Center(
-            child: Icon(
-              Icons.build_circle_outlined,
-              size: 52,
-              color: Colors.white,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppSizes.radiusXxl),
+            child: Image.asset(
+              'assets/icon/takka_logo.png',
+              width: 96,
+              height: 96,
+              fit: BoxFit.cover,
             ),
           ),
         ),
@@ -152,7 +146,7 @@ class _AboutPageState extends State<AboutPage> {
 
         // ──── App Name ────
         Text(
-          'TAKKA',
+          'تكة - TAKKA',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w900,
@@ -228,7 +222,7 @@ class _AboutPageState extends State<AboutPage> {
             context,
             icon: Icons.apps,
             label: 'اسم التطبيق',
-            value: _info?.appName ?? 'TAKKA',
+            value: _info?.appName ?? 'تكة - TAKKA',
           ),
           _divider(scheme),
           _buildInfoRow(
@@ -445,7 +439,7 @@ class _AboutPageState extends State<AboutPage> {
         ),
         const SizedBox(height: 4),
         Text(
-          '© 2026 TAKKA — جميع الحقوق محفوظة',
+          '© 2026 تكة - TAKKA — جميع الحقوق محفوظة',
           style: TextStyle(
             fontSize: 11,
             color: scheme.onSurfaceVariant.withValues(alpha: 0.7),

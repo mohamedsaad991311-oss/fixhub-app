@@ -78,7 +78,7 @@ PreferredSizeWidget _buildUnifiedAppBar(
   final scheme = Theme.of(context).colorScheme;
   final currentIndex = navigationShell.currentIndex;
   final title =
-      currentIndex < _navTitles.length ? _navTitles[currentIndex] : 'TAKKA';
+      currentIndex < _navTitles.length ? _navTitles[currentIndex] : 'تكة - TAKKA';
 
   return AppBar(
     leading: Builder(
@@ -131,10 +131,18 @@ Widget _buildUnifiedDrawer(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Icon(Icons.build_circle, size: 42, color: scheme.primary),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  'assets/icon/takka_logo.png',
+                  width: 48,
+                  height: 48,
+                  fit: BoxFit.cover,
+                ),
+              ),
               const SizedBox(height: 8),
               Text(
-                'TAKKA',
+                'تكة - TAKKA',
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                       fontWeight: FontWeight.bold,
                       color: scheme.onPrimaryContainer,
@@ -229,6 +237,6 @@ class AppBarBuilder {
     if (location.contains('/delivery')) return 'التسليم';
     if (location.contains('/reports')) return 'التقارير';
     if (location.contains('/settings')) return 'الإعدادات';
-    return 'TAKKA';
+    return 'تكة - TAKKA';
   }
 }
