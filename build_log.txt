@@ -1,0 +1,45 @@
+Running Gradle task 'assembleRelease'...                        
+Font asset "CupertinoIcons.ttf" was tree-shaken, reducing it from 257628 to 848 bytes (99.7% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Font asset "MaterialIcons-Regular.otf" was tree-shaken, reducing it from 1645184 to 42384 bytes (97.4% reduction). Tree-shaking can be disabled by providing the --no-tree-shake-icons flag when building your app.
+Your project is configured with Android NDK 27.0.12077973, but the following plugin(s) depend on a different Android NDK version:
+- app_links requires Android NDK 28.2.13676358
+- connectivity_plus requires Android NDK 28.2.13676358
+- device_info_plus requires Android NDK 28.2.13676358
+- flutter_local_notifications requires Android NDK 28.2.13676358
+- flutter_plugin_android_lifecycle requires Android NDK 28.2.13676358
+- flutter_secure_storage requires Android NDK 28.2.13676358
+- image_picker_android requires Android NDK 28.2.13676358
+- jni requires Android NDK 28.2.13676358
+- jni_flutter requires Android NDK 28.2.13676358
+- local_auth_android requires Android NDK 28.2.13676358
+- mobile_scanner requires Android NDK 28.2.13676358
+- package_info_plus requires Android NDK 28.2.13676358
+- permission_handler_android requires Android NDK 28.2.13676358
+- printing requires Android NDK 28.2.13676358
+- share_plus requires Android NDK 28.2.13676358
+- shared_preferences_android requires Android NDK 28.2.13676358
+- sqflite_android requires Android NDK 28.2.13676358
+- url_launcher_android requires Android NDK 28.2.13676358
+Fix this issue by using the highest Android NDK version (they are backward compatible).
+Add the following to E:\fixhub_app\android\app\build.gradle.kts:
+
+    android {
+        ndkVersion = "28.2.13676358"
+        ...
+    }
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':jni:configureCMakeRelWithDebInfo[x86_64]'.
+> java.nio.file.FileSystemException: C:\Users\ElForQan\AppData\Local\Pub\Cache\hosted\pub.dev\jni-1.3.0\android\.cxx\RelWithDebInfo\5h5m2gwa\x86_64\metadata_generation_command.txt: The process cannot access the file because it is being used by another process
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 28s
+Running Gradle task 'assembleRelease'...                          149.8s
+Gradle task assembleRelease failed with exit code 1

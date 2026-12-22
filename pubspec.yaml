@@ -38,13 +38,14 @@ dependencies:
   qr_flutter: any
   mobile_scanner: any
   share_plus: any
-  url_launcher: any
+  url_launcher: ^6.3.3
   path_provider: any
   permission_handler: any
-  package_info_plus: any
+  package_info_plus: ^10.2.2
   uuid: any
   device_info_plus: any
   universal_platform: any
+  http: ^1.7.0
 
 dev_dependencies:
   flutter_test:

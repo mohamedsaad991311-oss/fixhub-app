@@ -6,9 +6,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/settings/presentation/pages/theme_settings_page.dart';
 import '../localization/locale_provider.dart';
+import '../update_checker.dart';
 import 'route_names.dart';
 
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainShell({
@@ -17,17 +18,30 @@ class MainShell extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UpdateChecker.checkForUpdate(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _buildUnifiedAppBar(context, ref, navigationShell),
-      drawer: _buildUnifiedDrawer(context, navigationShell),
-      body: navigationShell,
+      appBar: _buildUnifiedAppBar(context, ref, widget.navigationShell),
+      drawer: _buildUnifiedDrawer(context, widget.navigationShell),
+      body: widget.navigationShell,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
   }
 }
 
-class MainShellRailWrapper extends ConsumerWidget {
+class MainShellRailWrapper extends ConsumerStatefulWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainShellRailWrapper({
@@ -36,11 +50,25 @@ class MainShellRailWrapper extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShellRailWrapper> createState() =>
+      _MainShellRailWrapperState();
+}
+
+class _MainShellRailWrapperState extends ConsumerState<MainShellRailWrapper> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UpdateChecker.checkForUpdate(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: _buildUnifiedAppBar(context, ref, navigationShell),
-      drawer: _buildUnifiedDrawer(context, navigationShell),
-      body: navigationShell,
+      appBar: _buildUnifiedAppBar(context, ref, widget.navigationShell),
+      drawer: _buildUnifiedDrawer(context, widget.navigationShell),
+      body: widget.navigationShell,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
   }
@@ -77,8 +105,9 @@ PreferredSizeWidget _buildUnifiedAppBar(
 ) {
   final scheme = Theme.of(context).colorScheme;
   final currentIndex = navigationShell.currentIndex;
-  final title =
-      currentIndex < _navTitles.length ? _navTitles[currentIndex] : 'تكة - TAKKA';
+  final title = currentIndex < _navTitles.length
+      ? _navTitles[currentIndex]
+      : 'تكة - TAKKA';
 
   return AppBar(
     leading: Builder(
