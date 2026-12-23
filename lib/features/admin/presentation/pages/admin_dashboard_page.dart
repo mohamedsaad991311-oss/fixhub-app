@@ -4,18 +4,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../auth/data/models/app_user.dart';
 import '../../../../core/services/admin_service.dart';
+import '../../../auth/data/models/app_user.dart';
+import '../../../auth/data/models/tenant.dart';
 import '../providers/admin_provider.dart';
 import '../widgets/admin_tenant_card.dart';
 import '../widgets/device_reset_card.dart';
 
 /// ═══════════════════════════════════════════════════════════════
-/// AdminDashboardPage — لوحة الأدمن
+/// AdminDashboardPage — لوحة الأدمن (تطبيق Taka)
 /// ═══════════════════════════════════════════════════════════════
 ///
 /// - إحصائيات عامة (ورش، موظفين، طلبات)
 /// - 3 تابات: الورش، الطلبات المعلقة، الموظفين
+/// - تحكم كامل في الأوضاع الخمسة والاشتراك (شهر مجاني / مدة مخصصة: شهر، سنة، أو أكثر)
 ///
 class AdminDashboardPage extends ConsumerStatefulWidget {
   const AdminDashboardPage({super.key});
@@ -65,6 +67,241 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
       isError: !ok,
     );
     ref.read(adminProvider.notifier).clearMessages();
+  }
+
+  Future<void> _toggleMode(
+    String tenantId,
+    String mode,
+    bool enabled,
+  ) async {
+    setState(() => _processingId = tenantId);
+
+    final ok = await ref.read(adminProvider.notifier).toggleTenantMode(
+          tenantId: tenantId,
+          mode: mode,
+          enabled: enabled,
+        );
+
+    if (!mounted) return;
+    setState(() => _processingId = null);
+
+    final label = TenantModes.labelAr(mode);
+    _showSnack(
+      ok
+          ? (enabled ? 'تم تفعيل وضع $label' : 'تم إيقاف وضع $label')
+          : 'فشل تحديث الأوضاع',
+      isError: !ok,
+    );
+    ref.read(adminProvider.notifier).clearMessages();
+  }
+
+  Future<void> _grantFreeMonth(Tenant tenant) async {
+    final confirmed = await _confirmDialog(
+      title: 'منح شهر مجاني',
+      message:
+          'سيتم تفعيل حساب "${tenant.name}" لمدة 30 يوماً مجاناً. هل تريد المتابعة؟',
+      confirmText: 'تفعيل الشهر المجاني',
+      isDestructive: false,
+    );
+    if (confirmed != true) return;
+
+    setState(() => _processingId = tenant.id);
+
+    final ok =
+        await ref.read(adminProvider.notifier).grantFreeTrialMonth(tenant.id);
+
+    if (!mounted) return;
+    setState(() => _processingId = null);
+
+    _showSnack(
+      ok ? 'تم تفعيل الشهر المجاني (30 يوم)' : 'فشل تفعيل الشهر المجاني',
+      isError: !ok,
+    );
+    ref.read(adminProvider.notifier).clearMessages();
+  }
+
+  /// نافذة تفعيل الاشتراك المدفوع بمدة وخطة تختارها بنفسك (شهر / سنة / سنتين / مخصص)
+  Future<void> _activatePaidSubscriptionDialog(Tenant tenant) async {
+    String selectedPlan = 'basic';
+    int selectedDays = 365; // الافتراضي سنة
+    final customDaysController = TextEditingController(text: '365');
+
+    final Map<String, dynamic>? result = await showDialog(
+      context: context,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            return AlertDialog(
+              title: Text('تفعيل اشتراك "${tenant.name}"'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'اختر الخطة:',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedPlan,
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                            value: 'basic', child: Text('أساسية (Basic)')),
+                        DropdownMenuItem(
+                            value: 'pro', child: Text('احترافية (Pro)')),
+                        DropdownMenuItem(
+                            value: 'enterprise',
+                            child: Text('متقدمة (Enterprise)')),
+                      ],
+                      onChanged: (v) {
+                        if (v != null) {
+                          setDialogState(() => selectedPlan = v);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'اختر مدة الاشتراك:',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _durationChip(
+                          label: 'شهر (30 يوم)',
+                          days: 30,
+                          selectedDays: selectedDays,
+                          onTap: () => setDialogState(() {
+                            selectedDays = 30;
+                            customDaysController.text = '30';
+                          }),
+                        ),
+                        _durationChip(
+                          label: '6 شهور',
+                          days: 180,
+                          selectedDays: selectedDays,
+                          onTap: () => setDialogState(() {
+                            selectedDays = 180;
+                            customDaysController.text = '180';
+                          }),
+                        ),
+                        _durationChip(
+                          label: 'سنة (365 يوم)',
+                          days: 365,
+                          selectedDays: selectedDays,
+                          onTap: () => setDialogState(() {
+                            selectedDays = 365;
+                            customDaysController.text = '365';
+                          }),
+                        ),
+                        _durationChip(
+                          label: 'سنتين (730 يوم)',
+                          days: 730,
+                          selectedDays: selectedDays,
+                          onTap: () => setDialogState(() {
+                            selectedDays = 730;
+                            customDaysController.text = '730';
+                          }),
+                        ),
+                        _durationChip(
+                          label: '3 سنين',
+                          days: 1095,
+                          selectedDays: selectedDays,
+                          onTap: () => setDialogState(() {
+                            selectedDays = 1095;
+                            customDaysController.text = '1095';
+                          }),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: customDaysController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'أو اكتب عدد الأيام يدوياً',
+                        border: OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      onChanged: (val) {
+                        final parsed = int.tryParse(val.trim());
+                        if (parsed != null && parsed > 0) {
+                          setDialogState(() => selectedDays = parsed);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('إلغاء'),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    final finalDays =
+                        int.tryParse(customDaysController.text.trim()) ??
+                            selectedDays;
+                    if (finalDays <= 0) return;
+                    Navigator.pop(ctx, {
+                      'plan': selectedPlan,
+                      'days': finalDays,
+                    });
+                  },
+                  child: const Text('تأكيد التفعيل'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    customDaysController.dispose();
+    if (result == null) return;
+
+    final plan = result['plan'] as String;
+    final days = result['days'] as int;
+
+    setState(() => _processingId = tenant.id);
+
+    final ok = await ref.read(adminProvider.notifier).activatePaidSubscription(
+          tenantId: tenant.id,
+          plan: plan,
+          days: days,
+        );
+
+    if (!mounted) return;
+    setState(() => _processingId = null);
+
+    _showSnack(
+      ok ? 'تم تفعيل الاشتراك بنجاح لمدة $days يوم' : 'فشل تفعيل الاشتراك',
+      isError: !ok,
+    );
+    ref.read(adminProvider.notifier).clearMessages();
+  }
+
+  Widget _durationChip({
+    required String label,
+    required int days,
+    required int selectedDays,
+    required VoidCallback onTap,
+  }) {
+    final isSelected = selectedDays == days;
+    return ChoiceChip(
+      label: Text(label, style: const TextStyle(fontSize: 11)),
+      selected: isSelected,
+      visualDensity: VisualDensity.compact,
+      onSelected: (_) => onTap(),
+    );
   }
 
   Future<void> _approveReset(DeviceResetRequest request) async {
@@ -336,6 +573,10 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
             staffCount: staffCount,
             isBusy: _processingId == tenant.id,
             onToggleActive: (v) => _toggleTenant(tenant.id, v),
+            onToggleMode: (mode, enabled) =>
+                _toggleMode(tenant.id, mode, enabled),
+            onGrantFreeMonth: () => _grantFreeMonth(tenant),
+            onActivatePaidMonth: () => _activatePaidSubscriptionDialog(tenant),
           );
         },
       ),
@@ -364,7 +605,6 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
         itemBuilder: (context, index) {
           final request = state.requests[index];
 
-          // ابحث عن اسم المستخدم والورشة
           final user = state.allStaff
               .where((s) => s.userId == request.userId)
               .firstOrNull;

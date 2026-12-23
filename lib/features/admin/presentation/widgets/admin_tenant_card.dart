@@ -6,7 +6,7 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../auth/data/models/tenant.dart';
 
 /// ═══════════════════════════════════════════════════════════════
-/// AdminTenantCard — كارت ورشة في لوحة الأدمن
+/// AdminTenantCard — كارت ورشة في لوحة الأدمن (تطبيق Taka)
 /// ═══════════════════════════════════════════════════════════════
 class AdminTenantCard extends StatelessWidget {
   const AdminTenantCard({
@@ -16,6 +16,9 @@ class AdminTenantCard extends StatelessWidget {
     required this.onToggleActive,
     this.onTap,
     this.onEditSubscription,
+    this.onToggleMode,
+    this.onGrantFreeMonth,
+    this.onActivatePaidMonth,
     this.isBusy = false,
   });
 
@@ -24,6 +27,9 @@ class AdminTenantCard extends StatelessWidget {
   final ValueChanged<bool> onToggleActive;
   final VoidCallback? onTap;
   final VoidCallback? onEditSubscription;
+  final void Function(String mode, bool enabled)? onToggleMode;
+  final VoidCallback? onGrantFreeMonth;
+  final VoidCallback? onActivatePaidMonth;
   final bool isBusy;
 
   @override
@@ -291,6 +297,78 @@ class AdminTenantCard extends StatelessWidget {
                     ],
                   ),
                 ),
+
+                const SizedBox(height: AppSizes.spaceSmMd),
+
+                // ─── الأوضاع الخمسة المفعّلة ───
+                Text(
+                  'الأوضاع المفعّلة للحساب:',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppSizes.spaceXs),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: TenantModes.all.map((mode) {
+                    final enabled = tenant.hasMode(mode);
+                    return FilterChip(
+                      label: Text(
+                        TenantModes.labelAr(mode),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight:
+                              enabled ? FontWeight.w700 : FontWeight.normal,
+                        ),
+                      ),
+                      selected: enabled,
+                      visualDensity: VisualDensity.compact,
+                      selectedColor: scheme.primaryContainer,
+                      checkmarkColor: scheme.primary,
+                      onSelected: (isBusy || onToggleMode == null)
+                          ? null
+                          : (val) => onToggleMode!(mode, val),
+                    );
+                  }).toList(),
+                ),
+
+                // ─── أزرار التفعيل السريع للاشتراك ───
+                if (onGrantFreeMonth != null ||
+                    onActivatePaidMonth != null) ...[
+                  const SizedBox(height: AppSizes.spaceSmMd),
+                  Row(
+                    children: [
+                      if (onGrantFreeMonth != null)
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: isBusy ? null : onGrantFreeMonth,
+                            icon: const Icon(Icons.card_giftcard, size: 16),
+                            label: const Text(
+                              'شهر مجاني',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      if (onGrantFreeMonth != null &&
+                          onActivatePaidMonth != null)
+                        const SizedBox(width: AppSizes.spaceSm),
+                      if (onActivatePaidMonth != null)
+                        Expanded(
+                          child: FilledButton.icon(
+                            onPressed: isBusy ? null : onActivatePaidMonth,
+                            icon: const Icon(Icons.verified_outlined, size: 16),
+                            label: const Text(
+                              'تفعيل الاشتراك',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -309,9 +387,13 @@ class AdminTenantCard extends StatelessWidget {
     switch (name) {
       case 'free':
         return 'مجانية';
+      case 'basic':
+        return 'أساسية';
       case 'pro':
       case 'premium':
         return 'احترافية';
+      case 'enterprise':
+        return 'متقدمة';
       default:
         return 'مجانية';
     }

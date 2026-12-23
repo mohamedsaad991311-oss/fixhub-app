@@ -84,6 +84,10 @@ class AuthState {
   bool get isTechnician => user?.role == UserRole.technician;
   bool get isTenantActive => tenant?.isActive ?? false;
 
+  bool hasMode(String mode) => tenant?.hasMode(mode) ?? false;
+
+  bool get isSubscriptionValid => isTenantActive && !isSubscriptionExpired;
+
   bool get isSubscriptionExpired {
     final expires = tenant?.subscriptionExpiresAt;
     if (expires == null) return false;
@@ -175,8 +179,6 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
       final user = await _fetchAppUser();
 
       if (user == null) {
-        // لو المستخدم مش موجود في staff (مثلاً لسه ما اتعملوش trigger)،
-        // هنا ممكن نحاول نعمله manually (لو التطبيق محتاج)
         debugPrint('[_loadCurrentSession] user not found in staff');
         return AuthState.unauthenticated;
       }
@@ -242,19 +244,6 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
 
       final fresh = await _loadCurrentSession();
 
-      // تسجيل الجهاز (Single-Device Policy) - معطلة مؤقتاً
-      // if (fresh.isAuthenticated && fresh.user != null && fresh.tenant != null) {
-      //   try {
-      //     final manager = ref.read(sessionManagerProvider);
-      //     await manager.registerDevice(
-      //       userId: fresh.user!.userId,
-      //       tenantId: fresh.tenant!.id,
-      //     );
-      //   } catch (e) {
-      //     debugPrint('[signIn] registerDevice error: $e');
-      //   }
-      // }
-
       state = AsyncData(fresh);
       return fresh.isAuthenticated;
     } on AuthException catch (e) {
@@ -311,9 +300,6 @@ class AuthNotifier extends AsyncNotifier<AuthState> {
         );
         return false;
       }
-
-      // ⚠️ ملاحظة: الـ Trigger في Supabase بيعمل tenant + staff أوتوماتيك
-      // فمش محتاجين _ensureStaffRecord هنا.
 
       final fresh = await _loadCurrentSession();
 
@@ -561,4 +547,12 @@ final isDeviceBlockedProvider = Provider<bool>((ref) {
 
 final deviceBlockedInfoProvider = Provider<DeviceBlockedInfo?>((ref) {
   return ref.watch(authProvider).valueOrNull?.deviceBlockedInfo;
+});
+
+final isSubscriptionValidProvider = Provider<bool>((ref) {
+  return ref.watch(authProvider).valueOrNull?.isSubscriptionValid ?? false;
+});
+
+final hasModeProvider = Provider.family<bool, String>((ref, mode) {
+  return ref.watch(authProvider).valueOrNull?.hasMode(mode) ?? false;
 });

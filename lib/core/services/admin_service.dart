@@ -108,7 +108,7 @@ class SystemStats {
 }
 
 // ═══════════════════════════════════════════════════════════════
-//  خدمة الأدمن
+//  خدمة الأدمن — تطبيق Taka
 // ═══════════════════════════════════════════════════════════════
 
 class AdminService {
@@ -166,11 +166,13 @@ class AdminService {
     required String tenantId,
     required String plan,
     required DateTime expiresAt,
+    bool isActive = true,
   }) async {
     try {
       await _client.from('tenants').update({
         'subscription_plan': plan,
         'subscription_expires_at': expiresAt.toIso8601String(),
+        'is_active': isActive,
       }).eq('id', tenantId);
       return true;
     } catch (e) {
@@ -180,6 +182,51 @@ class AdminService {
       }
       return false;
     }
+  }
+
+  /// تحديث الأوضاع الخمسة المفعّلة للورشة
+  Future<bool> setTenantModes({
+    required String tenantId,
+    required List<String> enabledModes,
+  }) async {
+    try {
+      await _client.from('tenants').update({
+        'enabled_modes': enabledModes,
+      }).eq('id', tenantId);
+      return true;
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('AdminService.setTenantModes error: $e');
+      }
+      return false;
+    }
+  }
+
+  /// منح شهر مجاني (30 يوم) وتفعيل الحساب
+  Future<bool> grantFreeTrialMonth(String tenantId) async {
+    final expiresAt = DateTime.now().add(const Duration(days: 30));
+    return setSubscription(
+      tenantId: tenantId,
+      plan: 'free',
+      expiresAt: expiresAt,
+      isActive: true,
+    );
+  }
+
+  /// تفعيل اشتراك مدفوع بعد تأكيد الدفع (افتراضياً 30 يوم)
+  Future<bool> activatePaidSubscription({
+    required String tenantId,
+    String plan = 'basic',
+    int days = 30,
+  }) async {
+    final expiresAt = DateTime.now().add(Duration(days: days));
+    return setSubscription(
+      tenantId: tenantId,
+      plan: plan,
+      expiresAt: expiresAt,
+      isActive: true,
+    );
   }
 
   // ─────────────────────────────────────────────────────────────

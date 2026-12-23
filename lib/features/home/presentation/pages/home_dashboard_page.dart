@@ -3,10 +3,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../../inventory/presentation/pages/inventory_list_page.dart';
+
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../auth/data/models/tenant.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../inventory/presentation/pages/inventory_list_page.dart';
 import '../../data/models/dashboard_stats.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/low_stock_alert_card.dart';
@@ -18,6 +20,18 @@ import '../widgets/stats_grid.dart';
 class HomeDashboardPage extends ConsumerWidget {
   const HomeDashboardPage({super.key});
 
+  static const _maintenanceModes = [
+    TenantModes.maintenanceOnly,
+    TenantModes.separated,
+    TenantModes.integrated,
+  ];
+
+  static const _salesModes = [
+    TenantModes.salesOnly,
+    TenantModes.separated,
+    TenantModes.integrated,
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final authState = ref.watch(authProvider).valueOrNull;
@@ -25,8 +39,22 @@ class HomeDashboardPage extends ConsumerWidget {
     final stats = statsAsync.valueOrNull ?? DashboardStats.empty;
     final isLoading = statsAsync.isLoading;
 
+    final isSubscriptionValid = authState?.isSubscriptionValid ?? true;
+    final isExpired = authState?.isSubscriptionExpired ?? false;
+    final isTenantActive = authState?.isTenantActive ?? true;
+
+    final hasMaintenance = authState == null
+        ? true
+        : _maintenanceModes.any((m) => authState.hasMode(m));
+    final hasSales =
+        authState == null ? true : _salesModes.any((m) => authState.hasMode(m));
+    final hasInventory = hasMaintenance || hasSales;
+
     return RefreshIndicator(
-      onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
+      onRefresh: () async {
+        await ref.read(authProvider.notifier).refresh();
+        await ref.read(dashboardProvider.notifier).refresh();
+      },
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -37,6 +65,23 @@ class HomeDashboardPage extends ConsumerWidget {
               tenantName: authState?.tenant?.name ?? '',
             ),
           ),
+
+          // بانر تنبيه لو الحساب معطل أو الاشتراك منتهي
+          if (!isSubscriptionValid)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSizes.spaceMd,
+                  AppSizes.spaceSm,
+                  AppSizes.spaceMd,
+                  0,
+                ),
+                child: _SubscriptionWarningBanner(
+                  isExpired: isExpired,
+                  isTenantActive: isTenantActive,
+                ),
+              ),
+            ),
 
           // Content
           SliverPadding(
@@ -50,8 +95,28 @@ class HomeDashboardPage extends ConsumerWidget {
                 // Stats Grid
                 StatsGrid(
                   stats: stats,
-                  onTapActive: () => _goToReceipts(context, onlyActive: true),
-                  onTapReady: () => _goToReceipts(context, status: 'ready'),
+                  onTapActive: () {
+                    if (!_canAccess(
+                      context,
+                      authState,
+                      requireAnyOf: _maintenanceModes,
+                      modeLabel: 'الصيانة',
+                    )) {
+                      return;
+                    }
+                    _goToReceipts(context, onlyActive: true);
+                  },
+                  onTapReady: () {
+                    if (!_canAccess(
+                      context,
+                      authState,
+                      requireAnyOf: _maintenanceModes,
+                      modeLabel: 'الصيانة',
+                    )) {
+                      return;
+                    }
+                    _goToReceipts(context, status: 'ready');
+                  },
                 ),
 
                 const SizedBox(height: AppSizes.spaceMd),
@@ -60,14 +125,57 @@ class HomeDashboardPage extends ConsumerWidget {
                 const _SectionTitle(title: 'إجراءات سريعة'),
                 const SizedBox(height: AppSizes.spaceSm),
                 QuickActionsBar(
-                  onNewReceipt: () => _goToNewReceipt(context),
-                  onPos: () => context.push(RouteNames.pos),
-                  onAddInventory: () => Navigator.push(
+                  onNewReceipt: () {
+                    if (!_canAccess(
+                      context,
+                      authState,
+                      requireAnyOf: _maintenanceModes,
+                      modeLabel: 'الصيانة',
+                    )) {
+                      return;
+                    }
+                    _goToNewReceipt(context);
+                  },
+                  onPos: () {
+                    if (!_canAccess(
+                      context,
+                      authState,
+                      requireAnyOf: _salesModes,
+                      modeLabel: 'المبيعات',
+                    )) {
+                      return;
+                    }
+                    context.push(RouteNames.pos);
+                  },
+                  onAddInventory: () {
+                    if (!_canAccess(
+                      context,
+                      authState,
+                      requireAnyOf: const [
+                        ..._maintenanceModes,
+                        TenantModes.salesOnly,
+                      ],
+                      modeLabel: 'المخزن',
+                    )) {
+                      return;
+                    }
+                    Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const InventoryListPage(isShopMode: false))),
-                  onAddExpense: () => context.push(RouteNames.expenses),
-                  onSupplierInvoice: () => context.push(RouteNames.suppliers),
+                        builder: (_) => InventoryListPage(
+                          isShopMode: !hasMaintenance && hasSales,
+                        ),
+                      ),
+                    );
+                  },
+                  onAddExpense: () {
+                    if (!_canAccess(context, authState)) return;
+                    context.push(RouteNames.expenses);
+                  },
+                  onSupplierInvoice: () {
+                    if (!_canAccess(context, authState)) return;
+                    context.push(RouteNames.suppliers);
+                  },
                 ),
 
                 const SizedBox(height: AppSizes.spaceMd),
@@ -77,26 +185,49 @@ class HomeDashboardPage extends ConsumerWidget {
                   dailyRevenue: _mockDailyRevenue(stats.monthRevenue),
                 ),
 
-                const SizedBox(height: AppSizes.spaceMd),
-
-                // Low Stock
-                LowStockAlertCard(
-                  items: stats.lowStockItems,
-                  totalLowStock: stats.lowStockCount,
-                  totalOutOfStock: stats.outOfStockCount,
-                  onViewAll: () => context.push(RouteNames.inventory),
-                ),
-
-                const SizedBox(height: AppSizes.spaceMd),
-
-                // Recent Receipts
-                RecentReceiptsCard(
-                  receipts: stats.recentReceipts,
-                  onViewAll: () => context.push(RouteNames.receipts),
-                  onTapReceipt: (r) => context.push(
-                    '${RouteNames.receipts}/${r.id}',
+                if (hasInventory) ...[
+                  const SizedBox(height: AppSizes.spaceMd),
+                  // Low Stock
+                  LowStockAlertCard(
+                    items: stats.lowStockItems,
+                    totalLowStock: stats.lowStockCount,
+                    totalOutOfStock: stats.outOfStockCount,
+                    onViewAll: () {
+                      if (!_canAccess(context, authState)) return;
+                      context.push(RouteNames.inventory);
+                    },
                   ),
-                ),
+                ],
+
+                if (hasMaintenance) ...[
+                  const SizedBox(height: AppSizes.spaceMd),
+                  // Recent Receipts
+                  RecentReceiptsCard(
+                    receipts: stats.recentReceipts,
+                    onViewAll: () {
+                      if (!_canAccess(
+                        context,
+                        authState,
+                        requireAnyOf: _maintenanceModes,
+                        modeLabel: 'الصيانة',
+                      )) {
+                        return;
+                      }
+                      context.push(RouteNames.receipts);
+                    },
+                    onTapReceipt: (r) {
+                      if (!_canAccess(
+                        context,
+                        authState,
+                        requireAnyOf: _maintenanceModes,
+                        modeLabel: 'الصيانة',
+                      )) {
+                        return;
+                      }
+                      context.push('${RouteNames.receipts}/${r.id}');
+                    },
+                  ),
+                ],
 
                 const SizedBox(height: AppSizes.spaceXl),
 
@@ -119,6 +250,59 @@ class HomeDashboardPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  // التحقق من حالة الاشتراك والأوضاع المفعّلة
+  bool _canAccess(
+    BuildContext context,
+    AuthState? authState, {
+    List<String>? requireAnyOf,
+    String? modeLabel,
+  }) {
+    if (authState == null) return true;
+
+    if (!authState.isTenantActive) {
+      _showBlockedSnack(context, 'حساب الورشة معطل حالياً. تواصل مع الإدارة.');
+      return false;
+    }
+
+    if (authState.isSubscriptionExpired) {
+      _showBlockedSnack(
+        context,
+        'انتهت مدة اشتراكك. يرجى التواصل مع الإدارة للتجديد.',
+      );
+      return false;
+    }
+
+    if (requireAnyOf != null && requireAnyOf.isNotEmpty) {
+      final allowedAny = requireAnyOf.any((m) => authState.hasMode(m));
+      if (!allowedAny) {
+        _showBlockedSnack(
+          context,
+          'وضع ${modeLabel ?? ''} غير مفعّل في باقتك الحالية.',
+        );
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  void _showBlockedSnack(BuildContext context, String message) {
+    final scheme = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            message,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
+          backgroundColor: scheme.error,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+        ),
+      );
   }
 
   // ACTIONS
@@ -148,6 +332,71 @@ class HomeDashboardPage extends ConsumerWidget {
       avg * 1.4,
       avg * 1.0,
     ];
+  }
+}
+
+// SUBSCRIPTION WARNING BANNER
+
+class _SubscriptionWarningBanner extends StatelessWidget {
+  const _SubscriptionWarningBanner({
+    required this.isExpired,
+    required this.isTenantActive,
+  });
+
+  final bool isExpired;
+  final bool isTenantActive;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final title = !isTenantActive
+        ? 'الحساب معطل مؤقتاً'
+        : isExpired
+            ? 'انتهت مدة الاشتراك'
+            : 'تنبيه الاشتراك';
+    final subtitle = !isTenantActive
+        ? 'تم إيقاف الحساب من الإدارة. يرجى التواصل لإعادة التفعيل.'
+        : 'يرجى تجديد الاشتراك للاستمرار في استخدام جميع المزايا.';
+
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
+      decoration: BoxDecoration(
+        color: scheme.errorContainer,
+        borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+        border: Border.all(
+          color: scheme.error.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.lock_outline, color: scheme.error, size: 22),
+          const SizedBox(width: AppSizes.spaceSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: scheme.onErrorContainer,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

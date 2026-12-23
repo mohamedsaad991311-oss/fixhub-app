@@ -8,7 +8,7 @@ import '../../../auth/data/models/app_user.dart';
 import '../../../auth/data/models/tenant.dart';
 
 // ═══════════════════════════════════════════════════════════════
-//  حالة الأدمن
+//  حالة الأدمن — تطبيق Taka
 // ═══════════════════════════════════════════════════════════════
 
 class AdminState {
@@ -147,6 +147,111 @@ class AdminNotifier extends StateNotifier<AdminState> {
     return true;
   }
 
+  /// فتح أو قفل وضع من الأوضاع الخمسة للورشة
+  Future<bool> toggleTenantMode({
+    required String tenantId,
+    required String mode,
+    required bool enabled,
+  }) async {
+    final targetIndex = state.tenants.indexWhere((t) => t.id == tenantId);
+    if (targetIndex == -1) return false;
+
+    final currentModes =
+        List<String>.from(state.tenants[targetIndex].enabledModes);
+    if (enabled) {
+      if (!currentModes.contains(mode)) {
+        currentModes.add(mode);
+      }
+    } else {
+      currentModes.remove(mode);
+    }
+
+    state = state.copyWith(isProcessing: true, clearError: true);
+
+    final success = await _service.setTenantModes(
+      tenantId: tenantId,
+      enabledModes: currentModes,
+    );
+
+    if (!success) {
+      state = state.copyWith(
+        isProcessing: false,
+        errorMessage: 'فشل تحديث أوضاع الحساب',
+      );
+      return false;
+    }
+
+    final updated = state.tenants.map((t) {
+      if (t.id == tenantId) {
+        return t.copyWith(enabledModes: currentModes);
+      }
+      return t;
+    }).toList();
+
+    state = state.copyWith(
+      tenants: updated,
+      isProcessing: false,
+      successMessage: enabled
+          ? 'تم تفعيل وضع ${TenantModes.labelAr(mode)}'
+          : 'تم إيقاف وضع ${TenantModes.labelAr(mode)}',
+    );
+    return true;
+  }
+
+  /// منح شهر مجاني (30 يوم) وتفعيل الحساب
+  Future<bool> grantFreeTrialMonth(String tenantId) async {
+    state = state.copyWith(isProcessing: true, clearError: true);
+
+    final success = await _service.grantFreeTrialMonth(tenantId);
+
+    if (!success) {
+      state = state.copyWith(
+        isProcessing: false,
+        errorMessage: 'فشل تفعيل الشهر المجاني',
+      );
+      return false;
+    }
+
+    state = state.copyWith(
+      isProcessing: false,
+      successMessage: 'تم تفعيل الشهر المجاني (30 يوم) بنجاح',
+    );
+
+    await loadAll();
+    return true;
+  }
+
+  /// تفعيل اشتراك مدفوع بعد تأكيد الدفع
+  Future<bool> activatePaidSubscription({
+    required String tenantId,
+    String plan = 'basic',
+    int days = 30,
+  }) async {
+    state = state.copyWith(isProcessing: true, clearError: true);
+
+    final success = await _service.activatePaidSubscription(
+      tenantId: tenantId,
+      plan: plan,
+      days: days,
+    );
+
+    if (!success) {
+      state = state.copyWith(
+        isProcessing: false,
+        errorMessage: 'فشل تفعيل الاشتراك',
+      );
+      return false;
+    }
+
+    state = state.copyWith(
+      isProcessing: false,
+      successMessage: 'تم تفعيل الاشتراك ($days يوم) بنجاح',
+    );
+
+    await loadAll();
+    return true;
+  }
+
   /// تحديث خطة الاشتراك
   Future<bool> setSubscription({
     required String tenantId,
@@ -200,7 +305,6 @@ class AdminNotifier extends StateNotifier<AdminState> {
       return false;
     }
 
-    // إزالة من القائمة أو تحديثها
     final updated = state.requests.map((r) {
       if (r.id == requestId) {
         return DeviceResetRequest(
@@ -227,7 +331,6 @@ class AdminNotifier extends StateNotifier<AdminState> {
       successMessage: 'تمت الموافقة على الطلب',
     );
 
-    // تحديث الإحصائيات
     final newStats = await _service.getSystemStats();
     state = state.copyWith(stats: newStats);
     return true;

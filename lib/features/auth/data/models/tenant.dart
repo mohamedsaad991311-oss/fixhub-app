@@ -4,18 +4,53 @@
 /// Tenant — نموذج الورشة (Multi-tenant)
 /// ═══════════════════════════════════════════════════════════
 ///
-/// بيمثّل ورشة صيانة واحدة. كل ورشة ليها:
+/// بيمثّل ورشة صيانة/محل واحد في تطبيق Taka. كل ورشة ليها:
 /// - owner_id (المستخدم اللي أنشأها)
 /// - staff (موظفين)
 /// - receipts, inventory, suppliers, expenses, ...
-///
-/// الـ RLS بيضمن إن كل ورشة تشوف بياناتها بس.
+/// - enabled_modes (الأوضاع الخمسة المفعلة من لوحة الأدمن)
 ///
 enum SubscriptionPlan {
   free,
   basic,
   pro,
   enterprise,
+}
+
+/// الأوضاع الخمسة في تطبيق Taka
+class TenantModes {
+  TenantModes._();
+
+  static const String maintenanceOnly = 'maintenance_only';
+  static const String salesOnly = 'sales_only';
+  static const String separated = 'separated';
+  static const String integrated = 'integrated';
+  static const String wallets = 'wallets';
+
+  static const List<String> all = [
+    maintenanceOnly,
+    salesOnly,
+    separated,
+    integrated,
+    wallets,
+  ];
+
+  static String labelAr(String mode) {
+    switch (mode) {
+      case maintenanceOnly:
+        return 'الصيانة فقط';
+      case salesOnly:
+        return 'المبيعات فقط';
+      case separated:
+        return 'الصيانة والمبيعات منفصلين';
+      case integrated:
+        return 'الصيانة والمبيعات مدمجين';
+      case wallets:
+        return 'المحافظ الإلكترونية';
+      default:
+        return mode;
+    }
+  }
 }
 
 extension SubscriptionPlanX on SubscriptionPlan {
@@ -122,9 +157,10 @@ class Tenant {
   final String currency; // 'EGP'
   final String timezone; // 'Africa/Cairo'
 
-  // ─── الاشتراك ───
+  // ─── الاشتراك والأوضاع ───
   final SubscriptionPlan subscriptionPlan;
   final DateTime? subscriptionExpiresAt;
+  final List<String> enabledModes;
 
   // ─── الحالة ───
   final bool isActive;
@@ -147,6 +183,7 @@ class Tenant {
     this.timezone = 'Africa/Cairo',
     this.subscriptionPlan = SubscriptionPlan.free,
     this.subscriptionExpiresAt,
+    this.enabledModes = TenantModes.all,
     this.isActive = true,
     this.createdAt,
     this.updatedAt,
@@ -177,6 +214,7 @@ class Tenant {
     String? timezone,
     SubscriptionPlan? subscriptionPlan,
     DateTime? subscriptionExpiresAt,
+    List<String>? enabledModes,
     bool? isActive,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -196,6 +234,7 @@ class Tenant {
       subscriptionPlan: subscriptionPlan ?? this.subscriptionPlan,
       subscriptionExpiresAt:
           subscriptionExpiresAt ?? this.subscriptionExpiresAt,
+      enabledModes: enabledModes ?? this.enabledModes,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -207,6 +246,11 @@ class Tenant {
   // ═══════════════════════════════════════════════════════════
 
   factory Tenant.fromJson(Map<String, dynamic> json) {
+    final rawModes = json['enabled_modes'];
+    final List<String> parsedModes = rawModes is List
+        ? rawModes.map((e) => e.toString()).toList()
+        : List<String>.from(TenantModes.all);
+
     return Tenant(
       id: json['id'] as String? ?? '',
       name: json['name'] as String? ?? '',
@@ -223,6 +267,7 @@ class Tenant {
         json['subscription_plan'] as String?,
       ),
       subscriptionExpiresAt: _parseDate(json['subscription_expires_at']),
+      enabledModes: parsedModes,
       isActive: json['is_active'] as bool? ?? true,
       createdAt: _parseDate(json['created_at']),
       updatedAt: _parseDate(json['updated_at']),
@@ -248,6 +293,7 @@ class Tenant {
       'timezone': timezone,
       'subscription_plan': subscriptionPlan.name,
       'subscription_expires_at': subscriptionExpiresAt?.toIso8601String(),
+      'enabled_modes': enabledModes,
       'is_active': isActive,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
@@ -268,6 +314,7 @@ class Tenant {
       'currency': currency,
       'timezone': timezone,
       'subscription_plan': subscriptionPlan.name,
+      'enabled_modes': enabledModes,
       'is_active': isActive,
     };
   }
@@ -294,6 +341,8 @@ class Tenant {
   }
 
   // ─── Getters ───
+
+  bool hasMode(String mode) => enabledModes.contains(mode);
 
   String displayName({bool isArabic = true}) {
     if (isArabic && nameAr != null && nameAr!.isNotEmpty) {
@@ -350,6 +399,7 @@ class Tenant {
         other.timezone == timezone &&
         other.subscriptionPlan == subscriptionPlan &&
         other.subscriptionExpiresAt == subscriptionExpiresAt &&
+        other.enabledModes.length == enabledModes.length &&
         other.isActive == isActive;
   }
 
@@ -368,11 +418,12 @@ class Tenant {
         timezone,
         subscriptionPlan,
         subscriptionExpiresAt,
+        enabledModes.length,
         isActive,
       );
 
   @override
   String toString() {
-    return 'Tenant(id: $id, name: $name, owner: $ownerId, ownerPhone: $ownerPhone, plan: ${subscriptionPlan.name})';
+    return 'Tenant(id: $id, name: $name, owner: $ownerId, ownerPhone: $ownerPhone, plan: ${subscriptionPlan.name}, modes: $enabledModes)';
   }
 }
