@@ -128,6 +128,66 @@ class DailyLedgerService {
     }
   }
 
+  /// تعديل بيانات الماكينة أو المحفظة (البند 9)
+  Future<void> updateAccountDetails({
+    required String id,
+    required String name,
+    double? monthlyLimit,
+    String? colorHex,
+  }) async {
+    final data = ItemRow()..['name'] = name.trim();
+    if (monthlyLimit != null) data['monthly_limit'] = monthlyLimit;
+    if (colorHex != null) data['color_hex'] = colorHex;
+    await _db.from('payment_accounts').update(data).eq('id', id);
+  }
+
+  /// حذف/إخفاء الماكينة أو المحفظة بدون مسح حركاتها القديمة (البند 9)
+  Future<void> deleteAccount(String id) async {
+    await _db
+        .from('payment_accounts')
+        .update({'is_active': false}).eq('id', id);
+  }
+
+  /// شحن/إضافة رصيد لماكينة مع خصم تلقائي من مصدر السداد (البند 8)
+  Future<void> topUpAccountFromSource({
+    required DailyShift shift,
+    required PaymentAccount targetAccount,
+    required double amount,
+    PaymentAccount? sourceAccount,
+    String? notes,
+  }) async {
+    if (amount <= 0) return;
+
+    // 1) زيادة رصيد الماكينة المستهدفة
+    final newTargetBal = targetAccount.currentBalance + amount;
+    await _db
+        .from('payment_accounts')
+        .update({'current_balance': newTargetBal}).eq('id', targetAccount.id);
+
+    // 2) خصم تلقائي من مصدر السداد إن وجد (درج كاش / فودافون كاش / إنستاباي)
+    if (sourceAccount != null && sourceAccount.id != targetAccount.id) {
+      final tid = await _getTenantId();
+      final newSourceBal = sourceAccount.currentBalance - amount;
+      await _db
+          .from('payment_accounts')
+          .update({'current_balance': newSourceBal}).eq('id', sourceAccount.id);
+
+      await _db.from('daily_ledger_entries').insert({
+        'tenant_id': tid,
+        'shift_id': shift.id,
+        'entry_type': 'expense',
+        'title': 'تغذية رصيد ${targetAccount.name}',
+        'quantity': 1,
+        'unit_price': amount,
+        'cost_price': 0,
+        'total_amount': amount,
+        'account_id': sourceAccount.id,
+        'created_by': _db.auth.currentUser?.id,
+        'notes': notes ?? 'سداد للمندوب من ${sourceAccount.name}',
+      });
+    }
+  }
+
   Future<DailyShift> getOrOpenCurrentShift(
       List<PaymentAccount> accounts) async {
     final tid = await _getTenantId();
@@ -147,10 +207,45 @@ class DailyLedgerService {
         .from('daily_shifts')
         .insert({
           'tenant_id': tid,
-          'shift_date': today, 'shift_type': 'morning',
+          'shift_date': today,
+          'shift_type': 'morning',
           'status': 'open',
           'opened_by': _db.auth.currentUser?.id,
           'opening_balances': opening,
+        })
+        .select()
+        .single();
+    return DailyShift.fromJson(ItemRow.from(inserted));
+  }
+
+  /// فتح يومية بتاريخ سابق لتسجيل الدفتر القديم دون التأثير على يومية اليوم (البند 10)
+  Future<DailyShift> openOrCreateShiftByDate(
+    DateTime date,
+    List<PaymentAccount> accounts,
+  ) async {
+    final tid = await _getTenantId();
+    final dateStr = date.toIso8601String().split('T').first;
+    final existing = await _db
+        .from('daily_shifts')
+        .select()
+        .eq('tenant_id', tid)
+        .eq('shift_date', dateStr)
+        .order('opened_at', ascending: false)
+        .limit(1);
+    if ((existing as List).isNotEmpty) {
+      return DailyShift.fromJson(ItemRow.from(existing.first as Map));
+    }
+    final opening = {for (final a in accounts) a.id: 0.0};
+    final inserted = await _db
+        .from('daily_shifts')
+        .insert({
+          'tenant_id': tid,
+          'shift_date': dateStr,
+          'shift_type': 'morning',
+          'status': 'closed',
+          'opened_by': _db.auth.currentUser?.id,
+          'opening_balances': opening,
+          'notes': 'يومية بتاريخ سابق (دفتر قديم)',
         })
         .select()
         .single();
@@ -420,7 +515,8 @@ class DailyLedgerService {
           .update({'current_balance': act}).eq('id', a.id);
     }
     final hasDiff = diffTotal.abs() > 0.01;
-    final nextType = shift.shiftType == 'morning' ? 'evening' : 'morning'; await _db.from('daily_shifts').update({
+    final nextType = shift.shiftType == 'morning' ? 'evening' : 'morning';
+    await _db.from('daily_shifts').update({
       'status': 'closed',
       'closed_at': DateTime.now().toIso8601String(),
       'closed_by': _db.auth.currentUser?.id,
@@ -434,7 +530,8 @@ class DailyLedgerService {
     final today = DateTime.now().toIso8601String().split('T').first;
     await _db.from('daily_shifts').insert({
       'tenant_id': tid,
-      'shift_date': today, 'shift_type': nextType,
+      'shift_date': today,
+      'shift_type': nextType,
       'status': 'open',
       'opened_by': _db.auth.currentUser?.id,
       'opening_balances': actualBalances,

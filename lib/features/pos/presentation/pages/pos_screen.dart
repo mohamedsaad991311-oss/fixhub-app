@@ -1,4 +1,4 @@
-﻿// lib/features/pos/presentation/pages/pos_screen.dart
+// lib/features/pos/presentation/pages/pos_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -20,6 +20,14 @@ class PosScreen extends StatefulWidget {
 class _PosScreenState extends State<PosScreen> {
   final _sales = SalesService();
   final _searchController = TextEditingController();
+
+  // ─── حقول الدفع السريع والتفاصيل الإضافية (البند 14) ───
+  String _selectedPaymentMethod = 'نقدي';
+  bool _showExtraDetails = false;
+  final _customerNameController = TextEditingController();
+  final _customerPhoneController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _paidAmountController = TextEditingController();
 
   final List<CartItem> _cart = [];
   final Map<String, int> _availableQtyById = {};
@@ -50,6 +58,10 @@ class _PosScreenState extends State<PosScreen> {
   void dispose() {
     _searchController.removeListener(_filterProducts);
     _searchController.dispose();
+    _customerNameController.dispose();
+    _customerPhoneController.dispose();
+    _addressController.dispose();
+    _paidAmountController.dispose();
     super.dispose();
   }
 
@@ -294,119 +306,24 @@ class _PosScreenState extends State<PosScreen> {
     );
   }
 
-  Future<void> _showCheckoutDialog() async {
-    String paymentMethod = 'نقدي';
-    final customerNameController = TextEditingController();
-    final customerPhoneController = TextEditingController();
-    final addressController = TextEditingController();
-    final paidAmountController =
-        TextEditingController(text: _total.toStringAsFixed(0));
+  /// إتمام البيع الفوري باستخدام طريقة الدفع السريعة والتفاصيل الاختيارية
+  Future<void> _quickCheckout() async {
+    if (_cart.isEmpty || _tenantId == null || _processing) return;
 
-    final result = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('إتمام البيع وطباعة الفاتورة'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: paymentMethod,
-                decoration: const InputDecoration(
-                  labelText: 'طريقة الدفع',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'نقدي', child: Text('نقدي (كاش)')),
-                  DropdownMenuItem(
-                      value: 'فودافون كاش', child: Text('فودافون كاش / محفظة')),
-                  DropdownMenuItem(value: 'إنستاباي', child: Text('إنستاباي')),
-                  DropdownMenuItem(
-                      value: 'آجل', child: Text('آجل (متبقي على العميل)')),
-                ],
-                onChanged: (val) {
-                  if (val != null) {
-                    paymentMethod = val;
-                  }
-                },
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: customerNameController,
-                decoration: const InputDecoration(
-                  labelText: 'اسم العميل (اختياري)',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: customerPhoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'رقم تليفون العميل (اختياري)',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: addressController,
-                decoration: const InputDecoration(
-                  labelText: 'العنوان / ملاحظات الضمان (اختياري)',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: paidAmountController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(
-                  labelText: 'المبلغ المدفوع',
-                  suffixText: 'ج.م',
-                  border: OutlineInputBorder(),
-                  isDense: true,
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton.icon(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            icon: const Icon(Icons.print_outlined, size: 18),
-            label: const Text('تأكيد وطباعة 80mm'),
-          ),
-        ],
-      ),
+    final customerName = _customerNameController.text.trim();
+    final customerPhone = _customerPhoneController.text.trim();
+    final address = _addressController.text.trim();
+    final parsedPaid = double.tryParse(_paidAmountController.text.trim());
+    final paidAmount =
+        (_showExtraDetails && parsedPaid != null) ? parsedPaid : _total;
+
+    await _checkout(
+      paymentMethod: _selectedPaymentMethod,
+      customerName: customerName,
+      customerPhone: customerPhone,
+      address: address,
+      paidAmount: paidAmount,
     );
-
-    final customerName = customerNameController.text.trim();
-    final customerPhone = customerPhoneController.text.trim();
-    final address = addressController.text.trim();
-    final parsedPaid = double.tryParse(paidAmountController.text.trim());
-
-    customerNameController.dispose();
-    customerPhoneController.dispose();
-    addressController.dispose();
-    paidAmountController.dispose();
-
-    if (result == true) {
-      await _checkout(
-        paymentMethod: paymentMethod,
-        customerName: customerName,
-        customerPhone: customerPhone,
-        address: address,
-        paidAmount: parsedPaid ?? _total,
-      );
-    }
   }
 
   Future<void> _checkout({
@@ -515,6 +432,12 @@ class _PosScreenState extends State<PosScreen> {
 
       setState(() {
         _cart.clear();
+        _customerNameController.clear();
+        _customerPhoneController.clear();
+        _addressController.clear();
+        _paidAmountController.clear();
+        _selectedPaymentMethod = 'نقدي';
+        _showExtraDetails = false;
         _processing = false;
       });
       await _bootstrap();
@@ -883,16 +806,18 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   Widget _buildCartSection(ThemeData theme, {required double width}) {
+    const paymentMethods = ['نقدي', 'فودافون كاش', 'إنستاباي', 'آجل'];
+
     return Container(
       width: width,
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
         children: [
           const Padding(
-            padding: EdgeInsets.all(14.0),
+            padding: EdgeInsets.all(12.0),
             child: Text(
               'سلة المشتريات',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ),
           const Divider(height: 1),
@@ -905,6 +830,7 @@ class _PosScreenState extends State<PosScreen> {
                     itemBuilder: (context, i) {
                       final c = _cart[i];
                       return ListTile(
+                        dense: true,
                         title: Text(
                           c.name,
                           style: const TextStyle(fontWeight: FontWeight.w700),
@@ -943,11 +869,114 @@ class _PosScreenState extends State<PosScreen> {
                   ),
           ),
           const Divider(height: 1),
-          Padding(
-            padding: const EdgeInsets.all(14),
+          SingleChildScrollView(
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
               children: [
+                // ─── اختيار سريع لطريقة الدفع بضغطة واحدة ───
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: paymentMethods.map((method) {
+                    final selected = _selectedPaymentMethod == method;
+                    return ChoiceChip(
+                      label: Text(
+                        method,
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      selected: selected,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: _processing
+                          ? null
+                          : (_) =>
+                              setState(() => _selectedPaymentMethod = method),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 6),
+
+                // ─── زر إظهار/إخفاء التفاصيل الإضافية الاختيارية ───
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    onPressed: _processing
+                        ? null
+                        : () {
+                            setState(() {
+                              _showExtraDetails = !_showExtraDetails;
+                              if (_showExtraDetails &&
+                                  _paidAmountController.text.isEmpty) {
+                                _paidAmountController.text =
+                                    _total.toStringAsFixed(0);
+                              }
+                            });
+                          },
+                    icon: Icon(
+                      _showExtraDetails
+                          ? Icons.expand_less
+                          : Icons.add_circle_outline,
+                      size: 18,
+                    ),
+                    label: Text(
+                      _showExtraDetails
+                          ? 'إخفاء التفاصيل الإضافية'
+                          : '+ تفاصيل إضافية / عميل',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6, vertical: 2),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+
+                if (_showExtraDetails) ...[
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _customerNameController,
+                    decoration: const InputDecoration(
+                      labelText: 'اسم العميل (اختياري)',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _customerPhoneController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'رقم تليفون العميل (اختياري)',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _addressController,
+                    decoration: const InputDecoration(
+                      labelText: 'العنوان / ملاحظات الضمان (اختياري)',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _paidAmountController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'المبلغ المدفوع',
+                      suffixText: 'ج.م',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -966,13 +995,12 @@ class _PosScreenState extends State<PosScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 SizedBox(
-                  height: 48,
+                  height: 46,
                   child: FilledButton.icon(
-                    onPressed: _cart.isEmpty || _processing
-                        ? null
-                        : _showCheckoutDialog,
+                    onPressed:
+                        _cart.isEmpty || _processing ? null : _quickCheckout,
                     icon: _processing
                         ? const SizedBox(
                             width: 18,

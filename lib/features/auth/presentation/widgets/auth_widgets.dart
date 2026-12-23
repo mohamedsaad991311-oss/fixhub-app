@@ -363,28 +363,38 @@ class AuthButton extends StatelessWidget {
                 Icon(icon, size: AppSizes.iconSm),
                 const SizedBox(width: AppSizes.spaceSm),
               ],
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    height: 1.25,
+                  ),
                 ),
               ),
             ],
           );
 
     final borderRadius = BorderRadius.circular(AppSizes.radiusLg);
-    const height = AppSizes.buttonHeightLg;
+    final minHeight = AppSizes.buttonHeightLg.toDouble();
 
     if (variant == AuthButtonVariant.filled) {
       return SizedBox(
         width: width ?? double.infinity,
-        height: height,
         child: FilledButton(
           onPressed: isEnabled ? onPressed : null,
           style: FilledButton.styleFrom(
             backgroundColor: scheme.primary,
             foregroundColor: scheme.onPrimary,
+            minimumSize: Size(double.infinity, minHeight),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSizes.spaceMd,
+              vertical: 14,
+            ),
             shape: RoundedRectangleBorder(borderRadius: borderRadius),
             elevation: 0,
           ),
@@ -395,11 +405,15 @@ class AuthButton extends StatelessWidget {
 
     return SizedBox(
       width: width ?? double.infinity,
-      height: height,
       child: OutlinedButton(
         onPressed: isEnabled ? onPressed : null,
         style: OutlinedButton.styleFrom(
           foregroundColor: scheme.primary,
+          minimumSize: Size(double.infinity, minHeight),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSizes.spaceMd,
+            vertical: 14,
+          ),
           side: BorderSide(
             color: scheme.primary.withValues(alpha: 0.4),
             width: AppSizes.borderNormal,

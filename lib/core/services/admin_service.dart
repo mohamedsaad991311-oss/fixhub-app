@@ -161,6 +161,20 @@ class AdminService {
     }
   }
 
+  /// حذف ورشة نهائياً من قاعدة البيانات
+  Future<bool> deleteTenant(String tenantId) async {
+    try {
+      await _client.from('tenants').delete().eq('id', tenantId);
+      return true;
+    } catch (e) {
+      if (kDebugMode) {
+        // ignore: avoid_print
+        print('AdminService.deleteTenant error: $e');
+      }
+      return false;
+    }
+  }
+
   /// تحديث خطة الاشتراك
   Future<bool> setSubscription({
     required String tenantId,

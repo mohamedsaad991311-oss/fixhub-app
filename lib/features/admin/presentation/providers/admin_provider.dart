@@ -147,6 +147,37 @@ class AdminNotifier extends StateNotifier<AdminState> {
     return true;
   }
 
+  /// حذف ورشة نهائياً من قائمة الاشتراكات
+  Future<bool> deleteTenant(String tenantId) async {
+    state = state.copyWith(isProcessing: true, clearError: true);
+
+    final success = await _service.deleteTenant(tenantId);
+
+    if (!success) {
+      state = state.copyWith(
+        isProcessing: false,
+        errorMessage: 'فشل حذف الورشة',
+      );
+      return false;
+    }
+
+    final updatedTenants =
+        state.tenants.where((t) => t.id != tenantId).toList();
+    final updatedStaff =
+        state.allStaff.where((s) => s.tenantId != tenantId).toList();
+
+    state = state.copyWith(
+      tenants: updatedTenants,
+      allStaff: updatedStaff,
+      isProcessing: false,
+      successMessage: 'تم حذف الورشة بنجاح',
+    );
+
+    final newStats = await _service.getSystemStats();
+    state = state.copyWith(stats: newStats);
+    return true;
+  }
+
   /// فتح أو قفل وضع من الأوضاع الخمسة للورشة
   Future<bool> toggleTenantMode({
     required String tenantId,

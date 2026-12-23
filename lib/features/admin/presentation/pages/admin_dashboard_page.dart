@@ -17,7 +17,8 @@ import '../widgets/device_reset_card.dart';
 ///
 /// - إحصائيات عامة (ورش، موظفين، طلبات)
 /// - 3 تابات: الورش، الطلبات المعلقة، الموظفين
-/// - تحكم كامل في الأوضاع الخمسة والاشتراك (شهر مجاني / مدة مخصصة: شهر، سنة، أو أكثر)
+/// - بحث برقم الهاتف أو اسم الورشة في تاب الورش
+/// - تحكم كامل في الأوضاع الخمسة والاشتراك + حذف الورشة
 ///
 class AdminDashboardPage extends ConsumerStatefulWidget {
   const AdminDashboardPage({super.key});
@@ -30,6 +31,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String? _processingId;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
 
   @override
   void initState() {
@@ -43,6 +46,7 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
   @override
   void dispose() {
     _tabController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -64,6 +68,30 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
       ok
           ? (active ? 'تم تفعيل الورشة' : 'تم تعطيل الورشة')
           : 'فشل تحديث حالة الورشة',
+      isError: !ok,
+    );
+    ref.read(adminProvider.notifier).clearMessages();
+  }
+
+  Future<void> _deleteTenant(Tenant tenant) async {
+    final confirmed = await _confirmDialog(
+      title: 'حذف الورشة نهائياً',
+      message:
+          'هل أنت متأكد من حذف "${tenant.name}" من قائمة الاشتراكات نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+      confirmText: 'حذف نهائي',
+      isDestructive: true,
+    );
+    if (confirmed != true) return;
+
+    setState(() => _processingId = tenant.id);
+
+    final ok = await ref.read(adminProvider.notifier).deleteTenant(tenant.id);
+
+    if (!mounted) return;
+    setState(() => _processingId = null);
+
+    _showSnack(
+      ok ? 'تم حذف الورشة بنجاح' : 'فشل حذف الورشة',
       isError: !ok,
     );
     ref.read(adminProvider.notifier).clearMessages();
@@ -545,41 +573,125 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
   }
 
   // ═══════════════════════════════════════════════════════════════
-  //  تاب الورش
+  //  تاب الورش (مع البحث برقم الهاتف + حذف الورشة)
   // ═══════════════════════════════════════════════════════════════
 
   Widget _buildTenantsTab(AdminState state, ColorScheme scheme) {
-    if (state.tenants.isEmpty) {
-      return _buildEmpty(
-        icon: Icons.store_outlined,
-        title: 'لا توجد ورش',
-        subtitle: 'لم يتم تسجيل أي ورشة بعد',
-      );
-    }
+    final q = _searchQuery.trim().toLowerCase();
+    final filteredTenants = q.isEmpty
+        ? state.tenants
+        : state.tenants.where((t) {
+            final nameMatch = t.name.toLowerCase().contains(q);
+            final phoneMatch = (t.phone ?? '').toLowerCase().contains(q);
+            final staffPhoneMatch = state.allStaff.any(
+              (s) =>
+                  s.tenantId == t.id &&
+                  ((s.phone ?? '').toLowerCase().contains(q) ||
+                      s.fullName.toLowerCase().contains(q)),
+            );
+            return nameMatch || phoneMatch || staffPhoneMatch;
+          }).toList();
 
-    return RefreshIndicator(
-      onRefresh: () => ref.read(adminProvider.notifier).refresh(),
-      child: ListView.separated(
-        padding: const EdgeInsets.all(AppSizes.spaceMd),
-        itemCount: state.tenants.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceSm),
-        itemBuilder: (context, index) {
-          final tenant = state.tenants[index];
-          final staffCount =
-              state.allStaff.where((s) => s.tenantId == tenant.id).length;
+    return Column(
+      children: [
+        // ─── شريط البحث برقم الهاتف أو اسم الورشة ───
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSizes.spaceMd,
+            0,
+            AppSizes.spaceMd,
+            AppSizes.spaceSm,
+          ),
+          child: TextField(
+            controller: _searchController,
+            onChanged: (val) => setState(() => _searchQuery = val),
+            decoration: InputDecoration(
+              hintText: 'ابحث برقم الهاتف أو اسم الورشة...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _searchQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() => _searchQuery = '');
+                      },
+                    )
+                  : null,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+              ),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 12,
+              ),
+            ),
+          ),
+        ),
 
-          return AdminTenantCard(
-            tenant: tenant,
-            staffCount: staffCount,
-            isBusy: _processingId == tenant.id,
-            onToggleActive: (v) => _toggleTenant(tenant.id, v),
-            onToggleMode: (mode, enabled) =>
-                _toggleMode(tenant.id, mode, enabled),
-            onGrantFreeMonth: () => _grantFreeMonth(tenant),
-            onActivatePaidMonth: () => _activatePaidSubscriptionDialog(tenant),
-          );
-        },
-      ),
+        // ─── القائمة ───
+        Expanded(
+          child: filteredTenants.isEmpty
+              ? _buildEmpty(
+                  icon: Icons.store_outlined,
+                  title: q.isEmpty ? 'لا توجد ورش' : 'لا توجد نتائج للبحث',
+                  subtitle: q.isEmpty
+                      ? 'لم يتم تسجيل أي ورشة بعد'
+                      : 'تأكد من رقم الهاتف أو اسم الورشة وحاول مرة أخرى',
+                )
+              : RefreshIndicator(
+                  onRefresh: () => ref.read(adminProvider.notifier).refresh(),
+                  child: ListView.separated(
+                    padding: const EdgeInsets.all(AppSizes.spaceMd),
+                    itemCount: filteredTenants.length,
+                    separatorBuilder: (_, __) =>
+                        const SizedBox(height: AppSizes.spaceSm),
+                    itemBuilder: (context, index) {
+                      final tenant = filteredTenants[index];
+                      final staffCount = state.allStaff
+                          .where((s) => s.tenantId == tenant.id)
+                          .length;
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AdminTenantCard(
+                            tenant: tenant,
+                            staffCount: staffCount,
+                            isBusy: _processingId == tenant.id,
+                            onToggleActive: (v) => _toggleTenant(tenant.id, v),
+                            onToggleMode: (mode, enabled) =>
+                                _toggleMode(tenant.id, mode, enabled),
+                            onGrantFreeMonth: () => _grantFreeMonth(tenant),
+                            onActivatePaidMonth: () =>
+                                _activatePaidSubscriptionDialog(tenant),
+                          ),
+                          const SizedBox(height: 4),
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: TextButton.icon(
+                              onPressed: _processingId == tenant.id
+                                  ? null
+                                  : () => _deleteTenant(tenant),
+                              style: TextButton.styleFrom(
+                                foregroundColor: scheme.error,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
+                                visualDensity: VisualDensity.compact,
+                              ),
+                              icon: const Icon(Icons.delete_outline, size: 18),
+                              label: const Text('حذف الورشة من القائمة'),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+        ),
+      ],
     );
   }
 

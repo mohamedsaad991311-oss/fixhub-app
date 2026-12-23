@@ -33,10 +33,31 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
   bool get _isLocked => widget.line?.initialSetupDone ?? false;
 
   static const _providers = [
-    (id: 'vodafone_cash', label: 'فودافون كاش', defaultFee: 0.5, color: Colors.red),
-    (id: 'orange_cash', label: 'أورانج كاش', defaultFee: 0.5, color: Colors.deepOrange),
-    (id: 'etisalat_cash', label: 'اتصالات كاش', defaultFee: 0.5, color: Colors.green),
+    (
+      id: 'vodafone_cash',
+      label: 'فودافون كاش',
+      defaultFee: 0.5,
+      color: Colors.red
+    ),
+    (
+      id: 'orange_cash',
+      label: 'أورانج كاش',
+      defaultFee: 0.5,
+      color: Colors.deepOrange
+    ),
+    (
+      id: 'etisalat_cash',
+      label: 'اتصالات كاش',
+      defaultFee: 0.5,
+      color: Colors.green
+    ),
     (id: 'we_pay', label: 'WE Pay', defaultFee: 0.5, color: Colors.purple),
+    (
+      id: 'instapay',
+      label: 'إنستاباي (InstaPay)',
+      defaultFee: 0.0,
+      color: Colors.indigo
+    ),
   ];
 
   @override
@@ -52,8 +73,8 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
         TextEditingController(text: (l?.providerFeePercent ?? 0.5).toString());
     _providerFeeFixedCtrl =
         TextEditingController(text: (l?.providerFeeFixed ?? 0).toString());
-    _dailyMaxCtrl =
-        TextEditingController(text: (l?.dailyLimitMax ?? 60000).toStringAsFixed(0));
+    _dailyMaxCtrl = TextEditingController(
+        text: (l?.dailyLimitMax ?? 60000).toStringAsFixed(0));
     _dailyRemainingCtrl = TextEditingController(
       text: (l?.dailyLimitRemaining ?? 60000).toStringAsFixed(0),
     );
@@ -100,7 +121,8 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
       if (_isEditing) {
         await repo.updateLineSettings(
           lineId: widget.line!.id,
-          displayName: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
+          displayName:
+              _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
           commissionRate: commissionRate,
           providerFeePercent: providerFeePercent,
           providerFeeFixed: providerFeeFixed,
@@ -118,7 +140,8 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
         await repo.addLine(
           phoneNumber: _phoneCtrl.text.trim(),
           providerName: _provider,
-          displayName: _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
+          displayName:
+              _nameCtrl.text.trim().isEmpty ? null : _nameCtrl.text.trim(),
           commissionRate: commissionRate,
           providerFeePercent: providerFeePercent,
           providerFeeFixed: providerFeeFixed,
@@ -218,8 +241,9 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
                 prefixIcon: Icon(Icons.phone_android),
                 border: OutlineInputBorder(),
               ),
-              validator: (v) =>
-                  (v == null || v.trim().length < 10) ? 'أدخل رقم خط صحيح' : null,
+              validator: (v) => (v == null || v.trim().length < 10)
+                  ? 'أدخل رقم خط صحيح'
+                  : null,
             ),
             const SizedBox(height: 12),
 
@@ -238,7 +262,8 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
             const SizedBox(height: 8),
             TextFormField(
               controller: _commissionCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'عمولتك (ربح المحل %)',
                 prefixIcon: Icon(Icons.trending_up),
@@ -281,12 +306,14 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
             TextFormField(
               controller: _initialBalanceCtrl,
               enabled: !_isLocked,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: _isLocked
                     ? 'الرصيد الحالي (مقفول)'
                     : 'الرصيد الافتتاحي (أول مرة فقط)',
-                prefixIcon: Icon(_isLocked ? Icons.lock : Icons.account_balance_wallet),
+                prefixIcon:
+                    Icon(_isLocked ? Icons.lock : Icons.account_balance_wallet),
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -317,7 +344,8 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
                       labelText: _isLocked
                           ? 'المتبقي اليومي (مقفول)'
                           : 'المتبقي اليومي الحالي',
-                      suffixIcon: _isLocked ? const Icon(Icons.lock, size: 18) : null,
+                      suffixIcon:
+                          _isLocked ? const Icon(Icons.lock, size: 18) : null,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -347,7 +375,8 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
                       labelText: _isLocked
                           ? 'المتبقي الشهري (مقفول)'
                           : 'المتبقي الشهري الحالي',
-                      suffixIcon: _isLocked ? const Icon(Icons.lock, size: 18) : null,
+                      suffixIcon:
+                          _isLocked ? const Icon(Icons.lock, size: 18) : null,
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -370,7 +399,9 @@ class _AddEditLinePageState extends ConsumerState<AddEditLinePage> {
                   : const Icon(Icons.save),
               label: Text(_saving
                   ? 'جاري الحفظ...'
-                  : (_isEditing ? 'حفظ التعديلات' : 'حفظ وقفل الرصيد الافتتاحي')),
+                  : (_isEditing
+                      ? 'حفظ التعديلات'
+                      : 'حفظ وقفل الرصيد الافتتاحي')),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
               ),

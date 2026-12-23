@@ -24,6 +24,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
       .where((a) => a.accountType == 'cash' || a.accountType == 'pos_machine')
       .toList();
   DailyShift? _shift;
+  bool _isViewingPastShift = false;
   List<LedgerEntry> _entries = [];
   String _entryType = 'sale';
   String? _selectedAccountId;
@@ -44,11 +45,14 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     _loadAll();
   }
 
-  Future<void> _loadAll() async {
+  Future<void> _loadAll({DailyShift? keepShift}) async {
     setState(() => _loading = true);
     try {
       final accs = await _svc.getAccounts();
-      final sh = await _svc.getOrOpenCurrentShift(accs);
+      final sh = keepShift ??
+          (_isViewingPastShift && _shift != null
+              ? _shift!
+              : await _svc.getOrOpenCurrentShift(accs));
       final ents = await _svc.getShiftEntries(sh.id);
       if (mounted) {
         setState(() {
@@ -71,6 +75,91 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
         );
       }
     }
+  }
+
+  Future<void> _openPastDateShift() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: now.subtract(const Duration(days: 1)),
+      firstDate: DateTime(2020),
+      lastDate: now,
+      helpText: _t('اختر تاريخ اليومية السابقة', 'Select Past Shift Date'),
+      confirmText: _t('فتح اليومية', 'Open Shift'),
+      cancelText: _t('إلغاء', 'Cancel'),
+    );
+    if (picked == null || !mounted) return;
+    final dateStr = picked.toIso8601String().split('T').first;
+    final todayStr = now.toIso8601String().split('T').first;
+    if (dateStr == todayStr) {
+      setState(() => _isViewingPastShift = false);
+      await _loadAll();
+      return;
+    }
+
+    setState(() => _loading = true);
+    try {
+      final accs = await _svc.getAccounts();
+      // نحاول استخدام دالة الخدمة إن وجدت، أو عرض اليومية من الأرشيف/فتحها
+      final dynamic svcDyn = _svc;
+      DailyShift pastShift;
+      try {
+        pastShift = await svcDyn.openOrGetShiftByDate(dateStr, accs);
+      } catch (_) {
+        final closed = await _svc.getClosedShifts();
+        final match = closed.where((s) => s.shiftDate == dateStr).firstOrNull;
+        if (match != null) {
+          pastShift = match;
+        } else {
+          pastShift = await _svc.getOrOpenCurrentShift(accs);
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(_t(
+                  'ملاحظة: أضف دالة openOrGetShiftByDate في daily_ledger_service.dart لإنشاء يومية جديدة بتاريخ $dateStr.',
+                  'Note: Add openOrGetShiftByDate in daily_ledger_service.dart to create shift for $dateStr.',
+                )),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+          setState(() => _isViewingPastShift = false);
+          await _loadAll();
+          return;
+        }
+      }
+      final ents = await _svc.getShiftEntries(pastShift.id);
+      if (mounted) {
+        setState(() {
+          _accounts = accs;
+          _shift = pastShift;
+          _entries = ents;
+          _isViewingPastShift = true;
+          _loading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(_t(
+              'تم فتح يومية بتاريخ $dateStr',
+              'Opened shift for $dateStr',
+            )),
+            backgroundColor: Colors.blue,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  Future<void> _backToTodayShift() async {
+    setState(() => _isViewingPastShift = false);
+    await _loadAll();
   }
 
   Color _parseColor(String hex) {
@@ -161,7 +250,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     _selectedInvId = null;
     _selectedCost = 0;
     _suggestions = [];
-    await _loadAll();
+    await _loadAll(keepShift: _isViewingPastShift ? _shift : null);
     if (printAfter && mounted) {
       _showReceiptPreview(savedEntry, acc);
     }
@@ -318,8 +407,10 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
           children: [
             const Icon(Icons.history, color: Colors.blue),
             const SizedBox(width: 8),
-            Text(_t(
-                'أرشيف الورديات والتقفيلات السابقة', 'Closed Shifts Archive')),
+            Expanded(
+              child: Text(_t('أرشيف الورديات والتقفيلات السابقة',
+                  'Closed Shifts Archive')),
+            ),
           ],
         ),
         content: SizedBox(
@@ -553,7 +644,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                   newUnitPrice: p,
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
-                _loadAll();
+                _loadAll(keepShift: _isViewingPastShift ? _shift : null);
               },
               child: Text(_t('حفظ التعديل', 'Save Changes')),
             ),
@@ -588,7 +679,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
     if (ok == true) {
       await _svc.deleteEntry(entry);
-      _loadAll();
+      _loadAll(keepShift: _isViewingPastShift ? _shift : null);
     }
   }
 
@@ -691,7 +782,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                   colorHex: color,
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
-                _loadAll();
+                _loadAll(keepShift: _isViewingPastShift ? _shift : null);
               },
               child: Text(_t('حفظ', 'Save')),
             ),
@@ -701,67 +792,181 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
+  /// شحن رصيد المكنة من المندوب مع اختيار مصدر الفلوس + تعديل/حذف المكنة (البنود 8 و 9)
   Future<void> _showAccountActions(PaymentAccount acc) async {
     final topupCtrl = TextEditingController();
+    String sourceAccountId = 'direct'; // direct = بدون خصم من حساب آخر
+    final otherAccounts = _accounts.where((a) => a.id != acc.id).toList();
+
     await showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(acc.name),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-                '${_t("الرصيد الحالي", "Current Balance")}: ${acc.currentBalance.toStringAsFixed(2)}'),
-            if (acc.monthlyLimit > 0)
-              Text(
-                  '${_t("الليميت المتبقي", "Remaining Limit")}: ${acc.remainingLimit.toStringAsFixed(0)} / ${acc.monthlyLimit.toStringAsFixed(0)}'),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.receipt_long),
-                label: Text(_t(
-                    'عرض كشف حساب الماكينة / الخط', 'View Account Statement')),
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  _showAccountStatementDialog(acc);
-                },
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSt) => AlertDialog(
+          title: Row(
+            children: [
+              Expanded(child: Text(acc.name)),
+              if (_canManageEntries)
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                  tooltip: _t('حذف المكنة / الحساب', 'Delete Account'),
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: ctx,
+                      builder: (c2) => AlertDialog(
+                        title:
+                            Text(_t('حذف ${acc.name}؟', 'Delete ${acc.name}?')),
+                        content: Text(_t(
+                          'سيتم حذف هذا الحساب نهائياً من القائمة.',
+                          'This account will be permanently deleted.',
+                        )),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(c2, false),
+                            child: Text(_t('إلغاء', 'Cancel')),
+                          ),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red,
+                                foregroundColor: Colors.white),
+                            onPressed: () => Navigator.pop(c2, true),
+                            child: Text(_t('تأكيد الحذف', 'Delete')),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      try {
+                        final dynamic svcDyn = _svc;
+                        await svcDyn.deleteAccount(acc.id);
+                      } catch (e) {
+                        if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(
+                            SnackBar(
+                              content: Text(_t(
+                                'أضف دالة deleteAccount في daily_ledger_service.dart',
+                                'Add deleteAccount in daily_ledger_service.dart',
+                              )),
+                              backgroundColor: Colors.orange,
+                            ),
+                          );
+                        }
+                      }
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      _loadAll(keepShift: _isViewingPastShift ? _shift : null);
+                    }
+                  },
+                ),
+            ],
+          ),
+          content: SizedBox(
+            width: 380,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                      '${_t("الرصيد الحالي", "Current Balance")}: ${acc.currentBalance.toStringAsFixed(2)}'),
+                  if (acc.monthlyLimit > 0)
+                    Text(
+                        '${_t("الليميت المتبقي", "Remaining Limit")}: ${acc.remainingLimit.toStringAsFixed(0)} / ${acc.monthlyLimit.toStringAsFixed(0)}'),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      icon: const Icon(Icons.receipt_long),
+                      label: Text(_t('عرض كشف حساب الماكينة / الخط',
+                          'View Account Statement')),
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        _showAccountStatementDialog(acc);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: topupCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText:
+                          _t('مبلغ الشحن / التغذية (+)', 'Top-up Amount (+)'),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: sourceAccountId,
+                    isExpanded: true,
+                    decoration: InputDecoration(
+                      labelText:
+                          _t('مصدر الفلوس (سداد المندوب)', 'Funding Source'),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: [
+                      DropdownMenuItem(
+                        value: 'direct',
+                        child: Text(_t('تعديل رصيد مباشر (بدون خصم)',
+                            'Direct Adjustment (No Deduction)')),
+                      ),
+                      ...otherAccounts.map(
+                        (oa) => DropdownMenuItem(
+                          value: oa.id,
+                          child: Text(
+                            '${_t("خصم من", "Deduct from")}: ${oa.name} (${oa.currentBalance.toStringAsFixed(0)})',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
+                    onChanged: (v) =>
+                        setSt(() => sourceAccountId = v ?? 'direct'),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: topupCtrl,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                  labelText:
-                      _t('إضافة / تغذية رصيد (+)', 'Top-up Balance (+)')),
+          ),
+          actions: [
+            if (acc.monthlyLimit > 0)
+              TextButton(
+                onPressed: () async {
+                  await _svc.updateAccountBalanceOrLimit(acc.id,
+                      resetUsedLimit: true);
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  _loadAll(keepShift: _isViewingPastShift ? _shift : null);
+                },
+                child: Text(_t('تصفير العداد الشهري', 'Reset Limit')),
+              ),
+            ElevatedButton(
+              onPressed: () async {
+                final add = double.tryParse(topupCtrl.text.trim()) ?? 0;
+                if (add != 0) {
+                  await _svc.updateAccountBalanceOrLimit(
+                    acc.id,
+                    balance: acc.currentBalance + add,
+                  );
+                  if (sourceAccountId != 'direct' && _shift != null) {
+                    final srcAcc =
+                        _accounts.firstWhere((a) => a.id == sourceAccountId);
+                    await _svc.addEntry(
+                      shift: _shift!,
+                      account: srcAcc,
+                      entryType: 'expense',
+                      title: _t(
+                          'شحن رصيد ${acc.name} (مندوب)', 'Top-up ${acc.name}'),
+                      quantity: 1,
+                      unitPrice: add,
+                      costPrice: 0,
+                    );
+                  }
+                }
+                if (ctx.mounted) Navigator.pop(ctx);
+                _loadAll(keepShift: _isViewingPastShift ? _shift : null);
+              },
+              child: Text(_t('تحديث الرصيد', 'Update')),
             ),
           ],
         ),
-        actions: [
-          if (acc.monthlyLimit > 0)
-            TextButton(
-              onPressed: () async {
-                await _svc.updateAccountBalanceOrLimit(acc.id,
-                    resetUsedLimit: true);
-                if (ctx.mounted) Navigator.pop(ctx);
-                _loadAll();
-              },
-              child: Text(_t('تصفير العداد الشهري', 'Reset Limit')),
-            ),
-          ElevatedButton(
-            onPressed: () async {
-              final add = double.tryParse(topupCtrl.text) ?? 0;
-              if (add != 0) {
-                await _svc.updateAccountBalanceOrLimit(acc.id,
-                    balance: acc.currentBalance + add);
-              }
-              if (ctx.mounted) Navigator.pop(ctx);
-              _loadAll();
-            },
-            child: Text(_t('تحديث الرصيد', 'Update')),
-          ),
-        ],
       ),
     );
   }
@@ -865,6 +1070,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     notes: notesCtrl.text,
                   );
                   if (ctx.mounted) Navigator.pop(ctx);
+                  _isViewingPastShift = false;
                   _loadAll();
                 },
                 child:
@@ -877,11 +1083,72 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
+  Widget _buildAccountCard(PaymentAccount a) {
+    final c = _parseColor(a.colorHex);
+    return InkWell(
+      onTap: () => _showAccountActions(a),
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(10),
+        decoration: BoxDecoration(
+          color: c.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: c, width: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(radius: 6, backgroundColor: c),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    a.name,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              '${a.currentBalance.toStringAsFixed(0)} ${_t("ج.م", "EGP")}',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.bold,
+                color: c,
+              ),
+            ),
+            if (a.monthlyLimit > 0) ...[
+              LinearProgressIndicator(
+                value: a.limitUsageRatio,
+                color: a.isNearLimit ? Colors.red : c,
+                backgroundColor: Colors.grey.shade300,
+              ),
+              Text(
+                '${_t("متبقي ليميت", "Rem. Limit")}: ${a.remainingLimit.toStringAsFixed(0)}',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: a.isNearLimit ? Colors.red : Colors.grey.shade700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final isMobile = MediaQuery.of(context).size.width < 700;
     final totalIn = _entries
         .where((e) => e.entryType != 'expense')
         .fold<double>(0, (s, e) => s + e.totalAmount);
@@ -892,60 +1159,86 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     final rawDate =
         _shift?.shiftDate ?? DateTime.now().toIso8601String().split('T').first;
     final formattedDate = _formatDateWithDay(rawDate);
+    final shiftButtonLabel = _shift?.shiftType == 'evening'
+        ? _t('تقفيل اليوم (مسائي)', 'Close Day (Evening)')
+        : _t('تسليم الشفت الصباحي', 'Handover Morning Shift');
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            Flexible(
-              child: Text(
-                _t('دفتر اليومية', 'Daily Ledger'),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: Colors.blue.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.shade300),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+        title: isMobile
+            ? Text(_t('دفتر اليومية', 'Daily Ledger'))
+            : Row(
                 children: [
-                  const Icon(Icons.calendar_today, size: 15),
-                  const SizedBox(width: 6),
-                  Text(
-                    formattedDate,
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.bold),
+                  Flexible(
+                    child: Text(
+                      _t('دفتر اليومية', 'Daily Ledger'),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: (_isViewingPastShift ? Colors.orange : Colors.blue)
+                          .withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: _isViewingPastShift
+                            ? Colors.orange.shade400
+                            : Colors.blue.shade300,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.calendar_today, size: 15),
+                        const SizedBox(width: 6),
+                        Text(
+                          formattedDate,
+                          style: const TextStyle(
+                              fontSize: 13, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
         actions: [
+          if (_isViewingPastShift)
+            TextButton.icon(
+              onPressed: _backToTodayShift,
+              icon: const Icon(Icons.today, size: 18),
+              label: Text(_t('الرجوع لليوم', 'Today')),
+            )
+          else
+            IconButton(
+              icon: const Icon(Icons.edit_calendar),
+              tooltip: _t('فتح يومية بتاريخ سابق', 'Open Past Date Shift'),
+              onPressed: _openPastDateShift,
+            ),
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: _t('أرشيف الورديات السابقة', 'Shifts Archive'),
             onPressed: _showShiftsArchiveDialog,
           ),
-          IconButton(icon: const Icon(Icons.refresh), onPressed: _loadAll),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-            child: ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red.shade700,
-                  foregroundColor: Colors.white),
-              onPressed: _showCloseShiftDialog,
-              icon: const Icon(Icons.lock_clock, size: 18),
-              label: Text(_shift?.shiftType == 'evening'
-                  ? _t('تقفيل اليوم (مسائي)', 'Close Day (Evening)')
-                  : _t('تسليم الشفت الصباحي', 'Handover Morning Shift')),
-            ),
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: () =>
+                _loadAll(keepShift: _isViewingPastShift ? _shift : null),
           ),
+          if (!isMobile)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red.shade700,
+                    foregroundColor: Colors.white),
+                onPressed: _showCloseShiftDialog,
+                icon: const Icon(Icons.lock_clock, size: 18),
+                label: Text(shiftButtonLabel),
+              ),
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -953,6 +1246,93 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (_isViewingPastShift) ...[
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: Colors.orange.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.orange.shade400),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.history_toggle_off, color: Colors.orange),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _t(
+                          'أنت تعرض الآن يومية بتاريخ سابق ($formattedDate) - لن تؤثر على يومية اليوم.',
+                          'Viewing past shift ($formattedDate).',
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: _backToTodayShift,
+                      child: Text(_t('الرجوع لليوم', 'Back to Today')),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            if (isMobile) ...[
+              Container(
+                width: double.infinity,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.blue.shade300),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.calendar_today,
+                            size: 16, color: Colors.blue),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            formattedDate,
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: _openPastDateShift,
+                      icon: const Icon(Icons.edit_calendar, size: 18),
+                      label: Text(
+                          _t('فتح يومية بتاريخ سابق', 'Open Past Date Shift')),
+                    ),
+                    const SizedBox(height: 6),
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.red.shade700,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      onPressed: _showCloseShiftDialog,
+                      icon: const Icon(Icons.lock_clock, size: 18),
+                      label: Text(
+                        shiftButtonLabel,
+                        style: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             Row(
               children: [
                 Text(
@@ -968,67 +1348,17 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
               ],
             ),
             const SizedBox(height: 6),
-            SizedBox(
-              height: 112,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: _homeAccounts.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 10),
-                itemBuilder: (_, i) {
-                  final a = _homeAccounts[i];
-                  final c = _parseColor(a.colorHex);
-                  return InkWell(
-                    onTap: () => _showAccountActions(a),
-                    child: Container(
-                      width: 210,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: c.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: c, width: 2),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(radius: 6, backgroundColor: c),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                  child: Text(a.name,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.bold),
-                                      overflow: TextOverflow.ellipsis)),
-                            ],
-                          ),
-                          const Spacer(),
-                          Text(
-                              '${a.currentBalance.toStringAsFixed(0)} ${_t("ج.م", "EGP")}',
-                              style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: c)),
-                          if (a.monthlyLimit > 0) ...[
-                            const SizedBox(height: 4),
-                            LinearProgressIndicator(
-                              value: a.limitUsageRatio,
-                              color: a.isNearLimit ? Colors.red : c,
-                              backgroundColor: Colors.grey.shade300,
-                            ),
-                            Text(
-                                '${_t("متبقي ليميت", "Rem. Limit")}: ${a.remainingLimit.toStringAsFixed(0)}',
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    color: a.isNearLimit
-                                        ? Colors.red
-                                        : Colors.grey.shade700)),
-                          ],
-                        ],
-                      ),
-                    ),
-                  );
-                },
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _homeAccounts.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: isMobile ? 2 : 4,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 118,
               ),
+              itemBuilder: (_, i) => _buildAccountCard(_homeAccounts[i]),
             ),
             const SizedBox(height: 14),
             Wrap(

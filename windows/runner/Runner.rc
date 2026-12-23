@@ -89,12 +89,12 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.fixhub" "\0"
+            VALUE "CompanyName", "TAKKA" "\0"
             VALUE "FileDescription", "TAKKA" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "TAKKA" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.fixhub. All rights reserved." "\0"
-            VALUE "OriginalFilename", "fixhub_app.exe" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 TAKKA. All rights reserved." "\0"
+            VALUE "OriginalFilename", "TAKKA.exe" "\0"
             VALUE "ProductName", "TAKKA" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
@@ -119,4 +119,3 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
-

@@ -1,0 +1,43 @@
+Analyzing fixhub_app...                                         
+
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:50:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:59:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:68:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:82:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:94:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:102:24 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:110:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:125:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:140:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:150:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:162:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:168:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:177:7 - prefer_interpolation_to_compose_strings
+   info - Use interpolation to compose strings and values. Try using string interpolation to build the composite string - apply_inventory_cleanup_v2.dart:183:7 - prefer_interpolation_to_compose_strings
+warning - Unused import: '../../features/home/presentation/pages/home_dashboard_page.dart'. Try removing the import directive - lib\core\router\app_router.dart:17:8 - unused_import
+warning - Duplicate import. Try removing all but one import of the library - lib\core\router\app_router.dart:26:8 - duplicate_import
+warning - Unused import: '../../features/pos/presentation/pages/pos_screen.dart'. Try removing the import directive - lib\core\router\app_router.dart:28:8 - unused_import
+   info - Don't invoke 'print' in production code. Try using a logging framework - lib\core\services\expense_service.dart:204:7 - avoid_print
+warning - Dead code. Try removing the code, or fixing the code before it so that it can be reached - lib\core\services\inventory_service.dart:336:3 - dead_code
+warning - The declaration 'listDeletedRaw' isn't referenced. Try removing the declaration of 'listDeletedRaw' - lib\core\services\inventory_service.dart:336:38 - unused_element
+warning - The declaration 'restore' isn't referenced. Try removing the declaration of 'restore' - lib\core\services\inventory_service.dart:345:256 - unused_element
+warning - The declaration 'permanentDelete' isn't referenced. Try removing the declaration of 'permanentDelete' - lib\core\services\inventory_service.dart:347:16 - unused_element
+warning - Dead code. Try removing the code, or fixing the code before it so that it can be reached - lib\core\services\inventory_service.dart:638:7 - dead_code
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\inventory\presentation\pages\inventory_form_page.dart:222:25 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - lib\features\inventory\presentation\pages\inventory_form_page.dart:297:27 - curly_braces_in_flow_control_structures
+warning - A value for optional parameter 'isShopMode' isn't ever given. Try removing the unused parameter - lib\features\inventory\presentation\pages\inventory_form_page.dart:520:72 - unused_element_parameter
+warning - A value for optional parameter 'isShopMode' isn't ever given. Try removing the unused parameter - lib\features\inventory\presentation\pages\inventory_form_page.dart:618:84 - unused_element_parameter
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - lib\features\inventory\presentation\pages\recycle_bin_page.dart:27:18 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - lib\features\inventory\presentation\widgets\inventory_card.dart:213:33 - curly_braces_in_flow_control_structures
+warning - The value of the local variable 'scheme' isn't used. Try removing the variable or using it - lib\features\inventory\presentation\widgets\inventory_card.dart:449:11 - unused_local_variable
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - lib\features\inventory\presentation\widgets\inventory_card.dart:474:7 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block. Try wrapping the statement in a block - lib\features\inventory\presentation\widgets\inventory_card.dart:479:7 - curly_braces_in_flow_control_structures
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\inventory\presentation\widgets\inventory_filters_bar.dart:193:19 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre. Try replacing the use of the deprecated member with the replacement - lib\features\inventory\presentation\widgets\inventory_filters_bar.dart:227:13 - deprecated_member_use
+warning - Unused import: 'receipt_edit_sheet.dart'. Try removing the import directive - lib\features\receipts\presentation\widgets\receipt_edit_sheet.dart:5:8 - unused_import
+warning - Unused import: '../../../inventory/data/models/inventory_item.dart'. Try removing the import directive - lib\features\receiving\presentation\providers\receiving_form_provider.dart:4:8 - unused_import
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement - lib\features\receiving\presentation\widgets\step_1_customer.dart:153:53 - deprecated_member_use
+  error - The getter 'valueOrNull' isn't defined for the type 'WalletsState'. Try importing the library that defines 'valueOrNull', correcting the name to the name of an existing getter, or defining a getter or field named 'valueOrNull' - lib\features\wallets\presentation\widgets\wallet_dialogs.dart:85:55 - undefined_getter
+  error - The method 'deleteAccount' isn't defined for the type 'WalletService'. Try correcting the name to the name of an existing method, or defining a method named 'deleteAccount' - lib\features\wallets\presentation\widgets\wallet_dialogs.dart:365:53 - undefined_method
+   info - 'anonKey' is deprecated and shouldn't be used. Use publishableKey instead. anonKey will be removed in a future major version. Try replacing the use of the deprecated member with the replacement - lib\main.dart:35:9 - deprecated_member_use
+

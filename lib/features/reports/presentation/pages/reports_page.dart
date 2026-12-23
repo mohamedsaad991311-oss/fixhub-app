@@ -11,6 +11,7 @@ import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../activity_log/presentation/pages/activity_log_page.dart';
+import '../../../auth/data/models/tenant.dart';
 import '../../../settings/data/models/app_settings.dart';
 import '../providers/reports_provider.dart';
 import '../widgets/expenses_pie_chart.dart';
@@ -39,6 +40,24 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
   double _instaPayCollected = 0;
   double _creditRemaining = 0;
 
+  /// الأوضاع المفعّلة للورشة حسب الاشتراك في Supabase
+  List<String> _enabledModes = List<String>.from(TenantModes.all);
+
+  bool get _canMaintenance =>
+      _enabledModes.contains(TenantModes.maintenanceOnly) ||
+      _enabledModes.contains(TenantModes.separated) ||
+      _enabledModes.contains(TenantModes.integrated);
+
+  bool get _canSales =>
+      _enabledModes.contains(TenantModes.salesOnly) ||
+      _enabledModes.contains(TenantModes.separated) ||
+      _enabledModes.contains(TenantModes.integrated);
+
+  bool get _canWallets => _enabledModes.contains(TenantModes.wallets);
+
+  /// يسمح بالتبديل فقط لو الاشتراك مفعّل فيه أكثر من وضع
+  bool get _canSwitchModes => _enabledModes.length > 1;
+
   @override
   void initState() {
     super.initState();
@@ -49,7 +68,10 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
     setState(() => _loadingSales = true);
     try {
       final user = _client.auth.currentUser;
-      if (user == null) return;
+      if (user == null) {
+        if (mounted) setState(() => _loadingSales = false);
+        return;
+      }
 
       final staff = await _client
           .from('staff')
@@ -57,16 +79,26 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
           .eq('user_id', user.id)
           .maybeSingle();
       final tenantId = staff?['tenant_id']?.toString();
-      if (tenantId == null) return;
+      if (tenantId == null) {
+        if (mounted) setState(() => _loadingSales = false);
+        return;
+      }
 
-      final monthStart = DateTime(DateTime.now().year, DateTime.now().month, 1)
-          .toIso8601String();
+      // جلب الأوضاع المفعّلة في اشتراك الورشة
+      final tenantRow = await _client
+          .from('tenants')
+          .select('enabled_modes')
+          .eq('id', tenantId)
+          .maybeSingle();
 
-      final salesRes = await _client
-          .from('sales')
-          .select()
-          .eq('tenant_id', tenantId)
-          .gte('created_at', monthStart);
+      final rawModes = tenantRow?['enabled_modes'];
+      final List<String> parsedModes = rawModes is List && rawModes.isNotEmpty
+          ? rawModes.map((e) => e.toString()).toList()
+          : List<String>.from(TenantModes.all);
+
+      final canLoadSales = parsedModes.contains(TenantModes.salesOnly) ||
+          parsedModes.contains(TenantModes.separated) ||
+          parsedModes.contains(TenantModes.integrated);
 
       double rev = 0;
       double prof = 0;
@@ -75,30 +107,44 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
       double insta = 0;
       double credit = 0;
 
-      for (final raw in (salesRes as List)) {
-        final s = raw as Map;
-        final total = (s['total_amount'] as num?)?.toDouble() ?? 0;
-        final paid = (s['paid_amount'] as num?)?.toDouble() ?? total;
-        final cost = (s['total_cost'] as num?)?.toDouble() ?? 0;
-        final method = (s['payment_method'] ?? 'cash').toString().toLowerCase();
+      if (canLoadSales) {
+        final monthStart =
+            DateTime(DateTime.now().year, DateTime.now().month, 1)
+                .toIso8601String();
 
-        rev += total;
-        prof += (total - cost);
-        if (total - paid > 0) credit += (total - paid);
+        final salesRes = await _client
+            .from('sales')
+            .select()
+            .eq('tenant_id', tenantId)
+            .gte('created_at', monthStart);
 
-        if (method.contains('insta')) {
-          insta += paid;
-        } else if (method.contains('wallet') ||
-            method.contains('vodafone') ||
-            method.contains('محفظ')) {
-          wallet += paid;
-        } else {
-          cash += paid;
+        for (final raw in (salesRes as List)) {
+          final s = raw as Map;
+          final total = (s['total_amount'] as num?)?.toDouble() ?? 0;
+          final paid = (s['paid_amount'] as num?)?.toDouble() ?? total;
+          final cost = (s['total_cost'] as num?)?.toDouble() ?? 0;
+          final method =
+              (s['payment_method'] ?? 'cash').toString().toLowerCase();
+
+          rev += total;
+          prof += (total - cost);
+          if (total - paid > 0) credit += (total - paid);
+
+          if (method.contains('insta')) {
+            insta += paid;
+          } else if (method.contains('wallet') ||
+              method.contains('vodafone') ||
+              method.contains('محفظ')) {
+            wallet += paid;
+          } else {
+            cash += paid;
+          }
         }
       }
 
       if (!mounted) return;
       setState(() {
+        _enabledModes = parsedModes;
         _salesRevenue = rev;
         _salesProfit = prof;
         _cashCollected = cash;
@@ -159,6 +205,8 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
     final settings =
         ref.watch(appSettingsNotifierProvider).valueOrNull ?? AppSettings.empty;
 
+    final showMaintenance = _canMaintenance && settings.enableMaintenance;
+
     if (state.hasError) {
       return _buildError(context);
     }
@@ -184,11 +232,11 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               children: [
                 _buildModeBanner(context, settings),
                 const SizedBox(height: AppSizes.spaceMd),
-                _buildNetProfitAndAuditCard(context, state),
+                _buildNetProfitAndAuditCard(context, state, settings),
                 const SizedBox(height: AppSizes.spaceMd),
                 const PeriodSelector(),
                 const SizedBox(height: AppSizes.spaceLg),
-                if (settings.enableMaintenance) ...[
+                if (showMaintenance) ...[
                   SummaryCards(stats: state.stats),
                   const SizedBox(height: AppSizes.spaceLg),
                   RevenueChart(stats: state.stats),
@@ -217,7 +265,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                   const SizedBox(height: AppSizes.spaceLg),
                 ],
                 ExpensesPieChart(stats: state.stats),
-                if (settings.enableMaintenance) ...[
+                if (showMaintenance) ...[
                   const SizedBox(height: AppSizes.spaceLg),
                   TopReceiptsList(stats: state.stats),
                 ],
@@ -230,10 +278,18 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
     );
   }
 
-  Widget _buildNetProfitAndAuditCard(BuildContext context, ReportsState state) {
+  Widget _buildNetProfitAndAuditCard(
+    BuildContext context,
+    ReportsState state,
+    AppSettings settings,
+  ) {
     final scheme = Theme.of(context).colorScheme;
-    final maintNet = state.stats.netProfit;
-    final combinedNet = maintNet + _salesProfit;
+    final showMaintenance = _canMaintenance && settings.enableMaintenance;
+    final showSales = _canSales && settings.enableSales;
+
+    final maintNet = showMaintenance ? state.stats.netProfit : 0.0;
+    final salesNet = showSales ? _salesProfit : 0.0;
+    final combinedNet = maintNet + salesNet;
 
     return Card(
       elevation: 0,
@@ -271,66 +327,75 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
                 spacing: 12,
                 runSpacing: 10,
                 children: [
-                  _kpiChip(
-                    'صافي ربح الصيانة',
-                    CurrencyFormatter.format(maintNet),
-                    Colors.blue,
-                  ),
-                  _kpiChip(
-                    'مبيعات الشهر',
-                    CurrencyFormatter.format(_salesRevenue),
-                    Colors.teal,
-                  ),
-                  _kpiChip(
-                    'صافي ربح المبيعات',
-                    CurrencyFormatter.format(_salesProfit),
-                    const Color(0xFF10B981),
-                  ),
-                  _kpiChip(
-                    'صافي الربح الإجمالي',
-                    CurrencyFormatter.format(combinedNet),
-                    combinedNet >= 0 ? const Color(0xFF059669) : Colors.red,
-                  ),
+                  if (showMaintenance)
+                    _kpiChip(
+                      'صافي ربح الصيانة',
+                      CurrencyFormatter.format(maintNet),
+                      Colors.blue,
+                    ),
+                  if (showSales) ...[
+                    _kpiChip(
+                      'مبيعات الشهر',
+                      CurrencyFormatter.format(_salesRevenue),
+                      Colors.teal,
+                    ),
+                    _kpiChip(
+                      'صافي ربح المبيعات',
+                      CurrencyFormatter.format(_salesProfit),
+                      const Color(0xFF10B981),
+                    ),
+                  ],
+                  if (showMaintenance || showSales)
+                    _kpiChip(
+                      'صافي الربح الإجمالي',
+                      CurrencyFormatter.format(combinedNet),
+                      combinedNet >= 0 ? const Color(0xFF059669) : Colors.red,
+                    ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Wrap(
-                  spacing: 16,
-                  runSpacing: 6,
-                  children: [
-                    Text(
-                      'كاش الدرج: ${CurrencyFormatter.formatCompact(_cashCollected)}',
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      'إنستاباي: ${CurrencyFormatter.formatCompact(_instaPayCollected)}',
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700),
-                    ),
-                    Text(
-                      'محافظ إلكترونية: ${CurrencyFormatter.formatCompact(_walletCollected)}',
-                      style: const TextStyle(
-                          fontSize: 12, fontWeight: FontWeight.w700),
-                    ),
-                    if (_creditRemaining > 0)
-                      Text(
-                        'آجل عند العملاء: ${CurrencyFormatter.formatCompact(_creditRemaining)}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.orange,
+              if (showSales || _canWallets) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Wrap(
+                    spacing: 16,
+                    runSpacing: 6,
+                    children: [
+                      if (showSales)
+                        Text(
+                          'كاش الدرج: ${CurrencyFormatter.formatCompact(_cashCollected)}',
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700),
                         ),
-                      ),
-                  ],
+                      if (_canWallets || showSales) ...[
+                        Text(
+                          'إنستاباي: ${CurrencyFormatter.formatCompact(_instaPayCollected)}',
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          'محافظ إلكترونية: ${CurrencyFormatter.formatCompact(_walletCollected)}',
+                          style: const TextStyle(
+                              fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                      if (showSales && _creditRemaining > 0)
+                        Text(
+                          'آجل عند العملاء: ${CurrencyFormatter.formatCompact(_creditRemaining)}',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.orange,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
+              ],
             ],
           ],
         ),
@@ -370,7 +435,17 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
     final String modeTitle;
     final String modeDesc;
 
-    if (settings.enableSales && !settings.enableMaintenance) {
+    if (!_canSales && !_canMaintenance && _canWallets) {
+      modeTitle = 'وضع التشغيل: المحافظ الإلكترونية فقط';
+      modeDesc = 'اشتراكك يتيح الوصول لتقارير وحسابات المحافظ الإلكترونية فقط.';
+    } else if (_canSales && !_canMaintenance) {
+      modeTitle = 'وضع التشغيل: محل مبيعات فقط';
+      modeDesc =
+          'تم إخفاء تقارير الصيانة تلقائياً والتركيز على المبيعات والمصروفات.';
+    } else if (!_canSales && _canMaintenance) {
+      modeTitle = 'وضع التشغيل: مركز صيانة فقط';
+      modeDesc = 'تعرض هذه الشاشة إيرادات وأرباح الصيانة والمصروفات بالكامل.';
+    } else if (settings.enableSales && !settings.enableMaintenance) {
       modeTitle = 'وضع التشغيل: محل مبيعات فقط';
       modeDesc =
           'تم إخفاء تقارير الصيانة تلقائياً والتركيز على المبيعات والمصروفات.';
@@ -413,11 +488,28 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               ],
             ),
           ),
-          TextButton.icon(
-            onPressed: () => context.push(RouteNames.settings),
-            icon: const Icon(Icons.tune, size: 16),
-            label: const Text('تغيير الوضع', style: TextStyle(fontSize: 12)),
-          ),
+          if (_canSwitchModes)
+            TextButton.icon(
+              onPressed: () => context.push(RouteNames.settings),
+              icon: const Icon(Icons.tune, size: 16),
+              label: const Text('تغيير الوضع', style: TextStyle(fontSize: 12)),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.lock_outline, size: 14),
+                  SizedBox(width: 4),
+                  Text('محدّد بالاشتراك', style: TextStyle(fontSize: 11)),
+                ],
+              ),
+            ),
         ],
       ),
     );
