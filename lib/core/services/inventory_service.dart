@@ -577,7 +577,7 @@ class InventoryService {
       final payloads = items
           .map((i) => i.toInsertJson()
             ..['tenant_id'] = tenantId
-            ..['created_by'] = userId ..['is_shop_item'] = isShopItem;
+            ..['created_by'] = userId
             ..['is_shop_item'] = false)
           .toList();
 
