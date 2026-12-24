@@ -191,18 +191,43 @@ class DailyLedgerService {
   Future<DailyShift> getOrOpenCurrentShift(
       List<PaymentAccount> accounts) async {
     final tid = await _getTenantId();
-    final openList = await _db
+    final today = DateTime.now().toIso8601String().split('T').first;
+
+    // 1) البحث عن وردية مفتوحة بتاريخ النهارده تحديداً
+    final todayOpenList = await _db
         .from('daily_shifts')
         .select()
         .eq('tenant_id', tid)
         .eq('status', 'open')
+        .eq('shift_date', today)
         .order('opened_at', ascending: false)
         .limit(1);
-    if ((openList as List).isNotEmpty) {
-      return DailyShift.fromJson(ItemRow.from(openList.first as Map));
+    if ((todayOpenList as List).isNotEmpty) {
+      return DailyShift.fromJson(ItemRow.from(todayOpenList.first as Map));
     }
-    final today = DateTime.now().toIso8601String().split('T').first;
+
+    // 2) لو فيه ورديات مفتوحة من أيام قديمة، نقفلها تلقائياً عشان ميعلّقش عليها
+    final staleOpenList = await _db
+        .from('daily_shifts')
+        .select('id')
+        .eq('tenant_id', tid)
+        .eq('status', 'open')
+        .neq('shift_date', today);
     final opening = {for (final a in accounts) a.id: a.currentBalance};
+    for (final row in (staleOpenList as List)) {
+      await _db.from('daily_shifts').update({
+        'status': 'closed',
+        'closed_at': DateTime.now().toIso8601String(),
+        'closed_by': _db.auth.currentUser?.id,
+        'expected_balances': opening,
+        'actual_balances': opening,
+        'discrepancy_total': 0,
+        'has_discrepancy': false,
+        'notes': 'تم إغلاقها تلقائياً مع بداية يوم جديد',
+      }).eq('id', row['id']);
+    }
+
+    // 3) فتح يومية جديدة بتاريخ النهارده
     final inserted = await _db
         .from('daily_shifts')
         .insert({
@@ -216,6 +241,15 @@ class DailyLedgerService {
         .select()
         .single();
     return DailyShift.fromJson(ItemRow.from(inserted));
+  }
+
+  /// متوافقة مع الاستدعاء الديناميكي في daily_ledger_page.dart
+  Future<DailyShift> openOrGetShiftByDate(
+    String dateStr,
+    List<PaymentAccount> accounts,
+  ) async {
+    final dt = DateTime.tryParse(dateStr) ?? DateTime.now();
+    return openOrCreateShiftByDate(dt, accounts);
   }
 
   /// فتح يومية بتاريخ سابق لتسجيل الدفتر القديم دون التأثير على يومية اليوم (البند 10)

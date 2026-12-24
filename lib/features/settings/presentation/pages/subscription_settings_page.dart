@@ -2,32 +2,115 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../auth/data/models/tenant.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 /// ═══════════════════════════════════════════════════════════════
-/// SubscriptionSettingsPage — إدارة الاشتراك
+/// SubscriptionSettingsPage — إدارة وتفعيل الاشتراك (تطبيق تكة / TAKKA)
 /// ═══════════════════════════════════════════════════════════════
 ///
-/// - عرض الخطة الحالية + الأيام المتبقية
-/// - عرض الخطط المتاحة (Free / Pro)
-/// - ملاحظة: الترقية مؤقتاً عبر الأدمن (Phase 11)
+/// - عرض حالة الاشتراك الحالية + الأيام المتبقية
+/// - شاشة قفل وتنبيه واضحة عند انتهاء الفترة التجريبية أو إيقاف الورشة
+/// - زر تواصل مباشر عبر واتساب (01038084846) برسالة جاهزة تلقائية
+/// - زر إعادة التحقق من حالة الاشتراك بعد التفعيل من لوحة الأدمن
+/// - عرض الأوضاع الخمسة المتاحة بدون أسعار ثابتة
 ///
-class SubscriptionSettingsPage extends ConsumerWidget {
+class SubscriptionSettingsPage extends ConsumerStatefulWidget {
   const SubscriptionSettingsPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SubscriptionSettingsPage> createState() =>
+      _SubscriptionSettingsPageState();
+}
+
+class _SubscriptionSettingsPageState
+    extends ConsumerState<SubscriptionSettingsPage> {
+  static const String _adminWhatsAppNumber = '201038084846';
+  bool _isChecking = false;
+
+  Future<void> _openWhatsApp(Tenant? tenant, String? userPhone) async {
+    final shopName = (tenant?.nameAr?.trim().isNotEmpty == true)
+        ? tenant!.nameAr!.trim()
+        : (tenant?.name.trim().isNotEmpty == true
+            ? tenant!.name.trim()
+            : 'غير محدد');
+
+    final phone = (tenant?.ownerPhone?.trim().isNotEmpty == true)
+        ? tenant!.ownerPhone!.trim()
+        : (tenant?.phone?.trim().isNotEmpty == true
+            ? tenant!.phone!.trim()
+            : (userPhone?.trim().isNotEmpty == true
+                ? userPhone!.trim()
+                : 'غير محدد'));
+
+    final message = '''
+أهلاً بحضرتك يا باشمهندس محمد 👋
+أرغب في تفعيل/تجديد اشتراك تطبيق تكة (TAKKA) ومعرفة تفاصيل الخطط والأسعار المناسبة لي.
+
+• اسم الورشة/المحل: $shopName
+• رقم الهاتف المسجل: $phone
+''';
+
+    final uri = Uri.parse(
+      'https://wa.me/$_adminWhatsAppNumber?text=${Uri.encodeComponent(message)}',
+    );
+
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر فتح واتساب. تواصل على الرقم: 01038084846'),
+          backgroundColor: Color(0xFFEF4444),
+        ),
+      );
+    }
+  }
+
+  Future<void> _recheckSubscription() async {
+    setState(() => _isChecking = true);
+    await ref.read(authProvider.notifier).refresh();
+    if (!mounted) return;
+    setState(() => _isChecking = false);
+
+    final auth = ref.read(authProvider).valueOrNull;
+    final isValid = auth?.isSubscriptionValid ?? false;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            isValid
+                ? 'تم تفعيل اشتراكك بنجاح! جاري الدخول...'
+                : 'لا يزال الاشتراك غير مفعّل. تواصل معنا عبر واتساب للتفعيل.',
+          ),
+          backgroundColor:
+              isValid ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authProvider).valueOrNull;
     final tenant = authState?.tenant;
+    final user = authState?.user;
+    final daysLeft = authState?.subscriptionDaysLeft;
+    final isExpired = authState?.isSubscriptionExpired ?? false;
+    final isActive = authState?.isTenantActive ?? true;
+    final isBlocked = tenant != null && (!isActive || isExpired);
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('الاشتراك'),
         centerTitle: false,
+        automaticallyImplyLeading: !isBlocked,
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -36,42 +119,171 @@ class SubscriptionSettingsPage extends ConsumerWidget {
 
           return SingleChildScrollView(
             padding: EdgeInsets.all(padding),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSizes.maxContentWidth,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // ═══ Current Subscription ═══
-                  _buildCurrentCard(
-                    context,
-                    scheme,
-                    tenant,
-                    authState?.subscriptionDaysLeft,
-                    authState?.isSubscriptionExpired ?? false,
-                  ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.maxContentWidth,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // ═══ تنبيه قفل التطبيق عند انتهاء الاشتراك ═══
+                    if (isBlocked) ...[
+                      _buildBlockedBanner(
+                        context,
+                        scheme,
+                        isExpired: isExpired,
+                        tenant: tenant,
+                        userPhone: user?.phone,
+                      ),
+                      const SizedBox(height: AppSizes.spaceLg),
+                    ],
 
-                  const SizedBox(height: AppSizes.spaceLg),
+                    // ═══ حالة الاشتراك الحالية ═══
+                    _buildCurrentCard(
+                      context,
+                      scheme,
+                      tenant,
+                      daysLeft,
+                      isExpired,
+                      isActive,
+                    ),
 
-                  // ═══ Available Plans ═══
-                  _buildSectionTitle(
-                    context,
-                    'الخطط المتاحة',
-                    Icons.workspace_premium_outlined,
-                  ),
-                  const SizedBox(height: AppSizes.spaceSm),
-                  _buildPlansList(context, scheme),
+                    const SizedBox(height: AppSizes.spaceMd),
 
-                  const SizedBox(height: AppSizes.spaceLg),
+                    // ═══ أزرار واتساب + التحقق ═══
+                    Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: FilledButton.icon(
+                            onPressed: () => _openWhatsApp(tenant, user?.phone),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF16A34A),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(
+                                AppSizes.buttonHeightMd,
+                              ),
+                            ),
+                            icon: const Icon(Icons.chat_outlined, size: 20),
+                            label: const Text('تفعيل عبر واتساب'),
+                          ),
+                        ),
+                        const SizedBox(width: AppSizes.spaceSm),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed:
+                                _isChecking ? null : _recheckSubscription,
+                            style: OutlinedButton.styleFrom(
+                              minimumSize: const Size.fromHeight(
+                                AppSizes.buttonHeightMd,
+                              ),
+                            ),
+                            icon: _isChecking
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.refresh, size: 20),
+                            label: const Text('تحديث'),
+                          ),
+                        ),
+                      ],
+                    ),
 
-                  // ═══ Info Note ═══
-                  _buildInfoCard(context, scheme),
-                ],
+                    const SizedBox(height: AppSizes.spaceLg),
+
+                    // ═══ الأوضاع والخطط المتاحة ═══
+                    _buildSectionTitle(
+                      context,
+                      'الأنظمة والأوضاع المتاحة',
+                      Icons.layers_outlined,
+                    ),
+                    const SizedBox(height: AppSizes.spaceSm),
+                    _buildModesOverview(context, scheme),
+
+                    const SizedBox(height: AppSizes.spaceLg),
+
+                    // ═══ ملاحظة التسعير ═══
+                    _buildInfoCard(context, scheme),
+
+                    if (isBlocked) ...[
+                      const SizedBox(height: AppSizes.spaceMd),
+                      TextButton.icon(
+                        onPressed: () =>
+                            ref.read(authProvider.notifier).signOut(),
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.error,
+                        ),
+                        icon: const Icon(Icons.logout, size: 18),
+                        label: const Text('تسجيل الخروج'),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           );
         },
+      ),
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  BLOCKED BANNER
+  // ═══════════════════════════════════════════════════════════════
+
+  Widget _buildBlockedBanner(
+    BuildContext context,
+    ColorScheme scheme, {
+    required bool isExpired,
+    required Tenant? tenant,
+    required String? userPhone,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      decoration: BoxDecoration(
+        color: scheme.error.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(
+          color: scheme.error.withValues(alpha: 0.4),
+          width: AppSizes.borderMedium,
+        ),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.lock_clock_outlined,
+            color: scheme.error,
+            size: 48,
+          ),
+          const SizedBox(height: AppSizes.spaceSm),
+          Text(
+            isExpired
+                ? 'انتهت الفترة التجريبية / الاشتراك'
+                : 'تم إيقاف الحساب مؤقتاً',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: scheme.error,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'للاستمرار في استخدام تطبيق تكة (TAKKA) وفتح كافة بياناتك بأمان، '
+            'يرجى التواصل معنا عبر واتساب لتفعيل اشتراكك واختيار الباقة المناسبة لمحلك أو ورشتك.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: scheme.onSurface,
+              height: 1.5,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -86,10 +298,10 @@ class SubscriptionSettingsPage extends ConsumerWidget {
     Tenant? tenant,
     int? daysLeft,
     bool isExpired,
+    bool isActive,
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // تحديد الحالة
     Color statusColor;
     String statusText;
     IconData statusIcon;
@@ -98,6 +310,10 @@ class SubscriptionSettingsPage extends ConsumerWidget {
       statusColor = scheme.outline;
       statusText = 'غير محدد';
       statusIcon = Icons.help_outline;
+    } else if (!isActive) {
+      statusColor = const Color(0xFFEF4444);
+      statusText = 'موقوف';
+      statusIcon = Icons.block;
     } else if (isExpired) {
       statusColor = const Color(0xFFEF4444);
       statusText = 'منتهي';
@@ -112,10 +328,11 @@ class SubscriptionSettingsPage extends ConsumerWidget {
       statusIcon = Icons.check_circle_outline;
     }
 
-    // progress bar (تقريبي — 365 يوم)
     double progress = 0.0;
     if (daysLeft != null) {
-      progress = (daysLeft / 365).clamp(0.0, 1.0);
+      final totalDays =
+          tenant?.subscriptionPlan == SubscriptionPlan.free ? 30 : 365;
+      progress = (daysLeft / totalDays).clamp(0.0, 1.0);
     }
 
     return Container(
@@ -140,7 +357,6 @@ class SubscriptionSettingsPage extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // ──── Header ────
           Row(
             children: [
               Container(
@@ -150,11 +366,7 @@ class SubscriptionSettingsPage extends ConsumerWidget {
                   color: statusColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                 ),
-                child: Icon(
-                  statusIcon,
-                  color: statusColor,
-                  size: 26,
-                ),
+                child: Icon(statusIcon, color: statusColor, size: 26),
               ),
               const SizedBox(width: AppSizes.spaceSmMd),
               Expanded(
@@ -162,7 +374,7 @@ class SubscriptionSettingsPage extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'الخطة الحالية',
+                      tenant?.name ?? 'الخطة الحالية',
                       style: TextStyle(
                         fontSize: 11,
                         color: scheme.onSurfaceVariant,
@@ -181,7 +393,6 @@ class SubscriptionSettingsPage extends ConsumerWidget {
                   ],
                 ),
               ),
-              // ──── Badge ────
               Container(
                 padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: AppSizes.spaceSm,
@@ -202,10 +413,7 @@ class SubscriptionSettingsPage extends ConsumerWidget {
               ),
             ],
           ),
-
           const SizedBox(height: AppSizes.spaceMd),
-
-          // ──── Expiry ────
           Container(
             padding: const EdgeInsets.all(AppSizes.spaceSmMd),
             decoration: BoxDecoration(
@@ -262,7 +470,6 @@ class SubscriptionSettingsPage extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: AppSizes.spaceSm),
-                  // Progress bar
                   ClipRRect(
                     borderRadius: BorderRadius.circular(AppSizes.radiusPill),
                     child: LinearProgressIndicator(
@@ -283,222 +490,103 @@ class SubscriptionSettingsPage extends ConsumerWidget {
   }
 
   // ═══════════════════════════════════════════════════════════════
-  //  PLANS LIST
+  //  MODES OVERVIEW
   // ═══════════════════════════════════════════════════════════════
 
-  Widget _buildPlansList(BuildContext context, ColorScheme scheme) {
-    return Column(
-      children: [
-        _buildPlanCard(
-          context,
-          scheme,
-          title: 'مجانية',
-          price: '0',
-          period: 'دائماً',
-          description: 'للتجربة والاستخدام المحدود',
-          features: const [
-            'فني واحد',
-            'حتى 50 إيصال شهرياً',
-            'بدون نسخ سحابي',
-          ],
-          color: scheme.outline,
-          icon: Icons.person_outline,
-        ),
-        const SizedBox(height: AppSizes.spaceSmMd),
-        _buildPlanCard(
-          context,
-          scheme,
-          title: 'احترافية',
-          price: '100',
-          period: 'جنيه / سنة / فني',
-          description: 'لكل الورش الكبيرة والصغيرة',
-          features: const [
-            'فنيين غير محدودين',
-            'إيصالات غير محدودة',
-            'نسخ سحابي تلقائي',
-            'تقارير متقدمة',
-            'دعم فني',
-          ],
-          color: const Color(0xFF10B981),
-          icon: Icons.workspace_premium,
-          isRecommended: true,
-        ),
-      ],
-    );
-  }
+  Widget _buildModesOverview(BuildContext context, ColorScheme scheme) {
+    final modes = [
+      (
+        'وضع الصيانة فقط',
+        'استلام الأجهزة، تتبع الأعطال، مخزن قطع الغيار، وتقارير الصيانة.',
+        Icons.build_outlined,
+        const Color(0xFF3B82F6),
+      ),
+      (
+        'وضع المبيعات فقط',
+        'بيع وشراء الأجهزة الجديدة والمستعملة، الإكسسوارات، والكاشير (POS).',
+        Icons.storefront_outlined,
+        const Color(0xFF10B981),
+      ),
+      (
+        'الصيانة والمبيعات (منفصلين)',
+        'كل قسم له شاشاته وحساباته ومخزنه المستقل داخل نفس التطبيق.',
+        Icons.view_column_outlined,
+        const Color(0xFF8B5CF6),
+      ),
+      (
+        'الصيانة والمبيعات (مدمجين)',
+        'كل عمليات المحل والورشة في مكان واحد وحسابات موحّدة.',
+        Icons.dashboard_customize_outlined,
+        const Color(0xFFF59E0B),
+      ),
+      (
+        'المحافظ الإلكترونية (مستقل)',
+        'إدارة فودافون كاش، إنستاباي، ومكن فوري. متاح إضافته مع أي خطة.',
+        Icons.account_balance_wallet_outlined,
+        const Color(0xFF06B6D4),
+      ),
+    ];
 
-  Widget _buildPlanCard(
-    BuildContext context,
-    ColorScheme scheme, {
-    required String title,
-    required String price,
-    required String period,
-    required String description,
-    required List<String> features,
-    required Color color,
-    required IconData icon,
-    bool isRecommended = false,
-  }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.spaceMd),
-      decoration: BoxDecoration(
-        color:
-            isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(
-          color: color.withValues(alpha: isRecommended ? 0.5 : 0.25),
-          width: isRecommended ? AppSizes.borderThick : AppSizes.borderNormal,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // ──── Header ────
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
+    return Column(
+      children: modes
+          .map(
+            (m) => Padding(
+              padding: const EdgeInsets.only(bottom: AppSizes.spaceSm),
+              child: Container(
+                padding: const EdgeInsets.all(AppSizes.spaceSmMd),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.15),
+                  color: isDark
+                      ? scheme.surfaceContainerHigh
+                      : scheme.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppSizes.radiusMd),
+                  border: Border.all(
+                    color: m.$4.withValues(alpha: 0.3),
+                    width: AppSizes.borderNormal,
+                  ),
                 ),
-                child: Icon(icon, color: color, size: 22),
-              ),
-              const SizedBox(width: AppSizes.spaceSmMd),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w800,
-                            color: scheme.onSurface,
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: m.$4.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                      ),
+                      child: Icon(m.$3, color: m.$4, size: 22),
+                    ),
+                    const SizedBox(width: AppSizes.spaceSmMd),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            m.$1,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: scheme.onSurface,
+                            ),
                           ),
-                        ),
-                        if (isRecommended) ...[
-                          const SizedBox(width: AppSizes.spaceSm),
-                          Container(
-                            padding: const EdgeInsetsDirectional.symmetric(
-                              horizontal: AppSizes.spaceSm,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusSm,
-                              ),
-                            ),
-                            child: Text(
-                              'موصى بها',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: color,
-                              ),
+                          const SizedBox(height: 2),
+                          Text(
+                            m.$2,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
                         ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      description,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-
-          const SizedBox(height: AppSizes.spaceSmMd),
-
-          // ──── Price ────
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                price,
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: color,
-                  height: 1.0,
-                ),
-              ),
-              const SizedBox(width: AppSizes.spaceXs),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Text(
-                  period,
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: AppSizes.spaceSmMd),
-
-          // ──── Features ────
-          ...features.map(
-            (f) => Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.check_circle,
-                    size: 16,
-                    color: color,
-                  ),
-                  const SizedBox(width: AppSizes.spaceSm),
-                  Expanded(
-                    child: Text(
-                      f,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: scheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
-          ),
-
-          const SizedBox(height: AppSizes.spaceSmMd),
-
-          // ──── Action Button ────
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => _showContactAdminDialog(context),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: color,
-                side: BorderSide(color: color, width: 1.5),
-                minimumSize: const Size.fromHeight(
-                  AppSizes.buttonHeightMd,
-                ),
-              ),
-              child: Text(
-                isRecommended ? 'ترقية للاحترافية' : 'الخطة الحالية',
-              ),
-            ),
-          ),
-        ],
-      ),
+          )
+          .toList(),
     );
   }
 
@@ -527,7 +615,7 @@ class SubscriptionSettingsPage extends ConsumerWidget {
           const SizedBox(width: AppSizes.spaceSm),
           Expanded(
             child: Text(
-              'الترقية تتم حالياً عبر الأدمن. الدفع الإلكتروني قادم قريباً.',
+              'يتم تحديد سعر الاشتراك عبر واتساب (01038084846) حسب الأوضاع المختارة وحجم المحل/الورشة، ويُفعّل الحساب فوراً بعد التأكيد.',
               style: TextStyle(
                 fontSize: 12,
                 color: scheme.onSurface,
@@ -566,45 +654,22 @@ class SubscriptionSettingsPage extends ConsumerWidget {
     );
   }
 
-  String _planLabel(dynamic plan) {
-    final name = plan?.toString().split('.').last.toLowerCase();
-    switch (name) {
-      case 'free':
-        return 'مجانية';
-      case 'pro':
-      case 'premium':
-        return 'احترافية';
-      default:
-        return 'مجانية';
+  String _planLabel(SubscriptionPlan? plan) {
+    if (plan == null) return 'فترة تجريبية';
+    switch (plan) {
+      case SubscriptionPlan.free:
+        return 'فترة تجريبية (شهر مجاني)';
+      case SubscriptionPlan.basic:
+        return 'أساسية (Basic)';
+      case SubscriptionPlan.pro:
+        return 'احترافية (Pro)';
+      case SubscriptionPlan.enterprise:
+        return 'متقدمة (Enterprise)';
     }
   }
 
   String _formatDate(DateTime? d) {
     if (d == null) return 'غير محدد';
     return '${d.day}/${d.month}/${d.year}';
-  }
-
-  void _showContactAdminDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Icon(
-          Icons.support_agent,
-          color: Color(0xFF10B981),
-          size: 40,
-        ),
-        title: const Text('ترقية الاشتراك'),
-        content: const Text(
-          'للترقية إلى الخطة الاحترافية، يرجى التواصل مع الأدمن.\n\n'
-          'سيتم تفعيل الاشتراك خلال 24 ساعة من الدفع.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('حسناً'),
-          ),
-        ],
-      ),
-    );
   }
 }

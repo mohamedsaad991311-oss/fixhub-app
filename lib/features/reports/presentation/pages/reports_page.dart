@@ -2,12 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/l10n/l10n_ext.dart';
-import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../activity_log/presentation/pages/activity_log_page.dart';
@@ -41,7 +39,7 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
   double _creditRemaining = 0;
 
   /// الأوضاع المفعّلة للورشة حسب الاشتراك في Supabase
-  List<String> _enabledModes = List<String>.from(TenantModes.all);
+  List<String> _enabledModes = [];
 
   bool get _canMaintenance =>
       _enabledModes.contains(TenantModes.maintenanceOnly) ||
@@ -54,9 +52,6 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
       _enabledModes.contains(TenantModes.integrated);
 
   bool get _canWallets => _enabledModes.contains(TenantModes.wallets);
-
-  /// يسمح بالتبديل فقط لو الاشتراك مفعّل فيه أكثر من وضع
-  bool get _canSwitchModes => _enabledModes.length > 1;
 
   @override
   void initState() {
@@ -488,28 +483,21 @@ class _ReportsPageState extends ConsumerState<ReportsPage> {
               ],
             ),
           ),
-          if (_canSwitchModes)
-            TextButton.icon(
-              onPressed: () => context.push(RouteNames.settings),
-              icon: const Icon(Icons.tune, size: 16),
-              label: const Text('تغيير الوضع', style: TextStyle(fontSize: 12)),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.lock_outline, size: 14),
-                  SizedBox(width: 4),
-                  Text('محدّد بالاشتراك', style: TextStyle(fontSize: 11)),
-                ],
-              ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
             ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.lock_outline, size: 14),
+                SizedBox(width: 4),
+                Text('محدّد بالاشتراك', style: TextStyle(fontSize: 11)),
+              ],
+            ),
+          ),
         ],
       ),
     );

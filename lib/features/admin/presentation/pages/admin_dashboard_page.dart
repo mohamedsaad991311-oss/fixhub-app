@@ -17,7 +17,7 @@ import '../widgets/device_reset_card.dart';
 ///
 /// - إحصائيات عامة (ورش، موظفين، طلبات)
 /// - 3 تابات: الورش، الطلبات المعلقة، الموظفين
-/// - بحث برقم الهاتف أو اسم الورشة في تاب الورش
+/// - بحث ذكي برقم الهاتف (بأي صيغة) أو اسم الورشة أو الموظف في تاب الورش
 /// - تحكم كامل في الأوضاع الخمسة والاشتراك + حذف الورشة
 ///
 class AdminDashboardPage extends ConsumerStatefulWidget {
@@ -48,6 +48,44 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
     _tabController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  //  دالة توحيد الأرقام للبحث الذكي برقم الهاتف
+  // ═══════════════════════════════════════════════════════════════
+
+  String _normalizeDigits(String input) {
+    const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    String out = input.trim().toLowerCase();
+    for (int i = 0; i < arabicDigits.length; i++) {
+      out = out.replaceAll(arabicDigits[i], englishDigits[i]);
+    }
+    return out;
+  }
+
+  String _extractPhoneDigits(String input) {
+    String digits = _normalizeDigits(input).replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.startsWith('0020')) {
+      digits = digits.substring(4);
+    } else if (digits.startsWith('20') && digits.length >= 11) {
+      digits = digits.substring(2);
+    }
+    if (digits.startsWith('0') && digits.length >= 10) {
+      digits = digits.substring(1);
+    }
+    return digits;
+  }
+
+  bool _matchesPhone(String? source, String queryDigits, String rawQuery) {
+    if (source == null || source.isEmpty) return false;
+    final normalizedSource = _normalizeDigits(source);
+    if (normalizedSource.contains(rawQuery)) return true;
+    if (queryDigits.length >= 3) {
+      final sourceDigits = _extractPhoneDigits(source);
+      if (sourceDigits.contains(queryDigits)) return true;
+    }
+    return false;
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -573,23 +611,28 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
   }
 
   // ═══════════════════════════════════════════════════════════════
-  //  تاب الورش (مع البحث برقم الهاتف + حذف الورشة)
+  //  تاب الورش (مع البحث الذكي برقم الهاتف + حذف الورشة)
   // ═══════════════════════════════════════════════════════════════
 
   Widget _buildTenantsTab(AdminState state, ColorScheme scheme) {
-    final q = _searchQuery.trim().toLowerCase();
-    final filteredTenants = q.isEmpty
+    final rawQ = _normalizeDigits(_searchQuery);
+    final qDigits = _extractPhoneDigits(_searchQuery);
+
+    final filteredTenants = rawQ.isEmpty
         ? state.tenants
         : state.tenants.where((t) {
-            final nameMatch = t.name.toLowerCase().contains(q);
-            final phoneMatch = (t.phone ?? '').toLowerCase().contains(q);
-            final staffPhoneMatch = state.allStaff.any(
+            final nameMatch = _normalizeDigits(t.name).contains(rawQ) ||
+                _normalizeDigits(t.nameAr ?? '').contains(rawQ);
+            final phoneMatch = _matchesPhone(t.phone, qDigits, rawQ) ||
+                _matchesPhone(t.ownerPhone, qDigits, rawQ);
+            final staffMatch = state.allStaff.any(
               (s) =>
                   s.tenantId == t.id &&
-                  ((s.phone ?? '').toLowerCase().contains(q) ||
-                      s.fullName.toLowerCase().contains(q)),
+                  (_matchesPhone(s.phone, qDigits, rawQ) ||
+                      _matchesPhone(s.email, qDigits, rawQ) ||
+                      _normalizeDigits(s.fullName).contains(rawQ)),
             );
-            return nameMatch || phoneMatch || staffPhoneMatch;
+            return nameMatch || phoneMatch || staffMatch;
           }).toList();
 
     return Column(
@@ -634,8 +677,8 @@ class _AdminDashboardPageState extends ConsumerState<AdminDashboardPage>
           child: filteredTenants.isEmpty
               ? _buildEmpty(
                   icon: Icons.store_outlined,
-                  title: q.isEmpty ? 'لا توجد ورش' : 'لا توجد نتائج للبحث',
-                  subtitle: q.isEmpty
+                  title: rawQ.isEmpty ? 'لا توجد ورش' : 'لا توجد نتائج للبحث',
+                  subtitle: rawQ.isEmpty
                       ? 'لم يتم تسجيل أي ورشة بعد'
                       : 'تأكد من رقم الهاتف أو اسم الورشة وحاول مرة أخرى',
                 )

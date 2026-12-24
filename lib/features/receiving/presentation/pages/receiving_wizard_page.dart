@@ -964,7 +964,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // 3. الأعطال المتقسمة
+                      // 3. الأعطال المتقسمة (بألوان متباينة ومريحة للعين)
                       _SectionCard(
                         icon: Icons.build_circle_outlined,
                         title: '3. الأعطال (${form.issues.length}) *',
@@ -976,6 +976,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
+                            // ─── شريط أقسام الأعطال ───
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
@@ -984,8 +985,28 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                   return Padding(
                                     padding: const EdgeInsets.only(left: 6),
                                     child: ChoiceChip(
-                                      label: Text(cat),
+                                      label: Text(
+                                        cat,
+                                        style: TextStyle(
+                                          fontWeight: active
+                                              ? FontWeight.w800
+                                              : FontWeight.w600,
+                                          color: active
+                                              ? scheme.onPrimary
+                                              : scheme.onSurface,
+                                        ),
+                                      ),
                                       selected: active,
+                                      showCheckmark: false,
+                                      selectedColor: scheme.primary,
+                                      backgroundColor: isDark
+                                          ? scheme.surfaceContainerHighest
+                                          : scheme.surface,
+                                      side: BorderSide(
+                                        color: active
+                                            ? scheme.primary
+                                            : scheme.outlineVariant,
+                                      ),
                                       onSelected: (_) => setState(
                                           () => _selectedIssueCategory = cat),
                                     ),
@@ -994,23 +1015,60 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children:
-                                  (_issueCategories[_selectedIssueCategory] ??
-                                          [])
-                                      .map((issueName) {
-                                final isSelected = form.issues
-                                    .any((i) => i.title == issueName);
-                                return FilterChip(
-                                  label: Text(issueName),
-                                  selected: isSelected,
-                                  onSelected: (_) =>
-                                      _toggleQuickIssue(issueName),
-                                );
-                              }).toList(),
+
+                            // ─── حاوية اختيارات الأعطال بخلفية منفصلة عن الشاشة ───
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? scheme.surfaceContainerHighest
+                                        .withValues(alpha: 0.45)
+                                    : scheme.primaryContainer
+                                        .withValues(alpha: 0.25),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: scheme.primary.withValues(alpha: 0.2),
+                                ),
+                              ),
+                              child: Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children:
+                                    (_issueCategories[_selectedIssueCategory] ??
+                                            [])
+                                        .map((issueName) {
+                                  final isSelected = form.issues
+                                      .any((i) => i.title == issueName);
+                                  return FilterChip(
+                                    label: Text(
+                                      issueName,
+                                      style: TextStyle(
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : scheme.onSurface,
+                                      ),
+                                    ),
+                                    selected: isSelected,
+                                    checkmarkColor: Colors.white,
+                                    selectedColor: const Color(0xFF10B981),
+                                    backgroundColor:
+                                        isDark ? scheme.surface : Colors.white,
+                                    side: BorderSide(
+                                      color: isSelected
+                                          ? const Color(0xFF10B981)
+                                          : scheme.outlineVariant,
+                                    ),
+                                    onSelected: (_) =>
+                                        _toggleQuickIssue(issueName),
+                                  );
+                                }).toList(),
+                              ),
                             ),
+
+                            // ─── الأعطال المضافة فعلياً للإيصال ───
                             if (form.issues.isNotEmpty) ...[
                               const Divider(height: 18),
                               Wrap(
@@ -1020,10 +1078,22 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     List.generate(form.issues.length, (i) {
                                   final iss = form.issues[i];
                                   return InputChip(
+                                    backgroundColor: const Color(0xFF10B981)
+                                        .withValues(alpha: 0.14),
+                                    side: const BorderSide(
+                                      color: Color(0xFF10B981),
+                                    ),
+                                    deleteIconColor: const Color(0xFF047857),
                                     label: Text(
                                       iss.cost != null && iss.cost! > 0
                                           ? '${iss.title} (${iss.cost!.toStringAsFixed(0)} ج.م)'
                                           : iss.title,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark
+                                            ? const Color(0xFF6EE7B7)
+                                            : const Color(0xFF065F46),
+                                      ),
                                     ),
                                     onDeleted: () => notifier.removeIssue(i),
                                   );
