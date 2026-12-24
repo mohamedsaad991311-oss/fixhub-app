@@ -17,8 +17,15 @@ import '../providers/inventory_form_provider.dart';
 import '../providers/inventory_list_provider.dart';
 
 class InventoryFormPage extends ConsumerStatefulWidget {
-  const InventoryFormPage({super.key, this.editingItem, this.isShopMode = false}); final bool isShopMode;
+  const InventoryFormPage({
+    super.key,
+    this.editingItem,
+    this.isShopMode = false,
+  });
+
+  final bool isShopMode;
   final InventoryItem? editingItem;
+
   @override
   ConsumerState<InventoryFormPage> createState() => _InventoryFormPageState();
 }
@@ -43,6 +50,13 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
 
   bool get _isEditing => widget.editingItem != null;
 
+  List<InventoryVariant> get _availableVariants {
+    if (!widget.isShopMode) return InventoryVariant.values;
+    return InventoryVariant.values
+        .where((v) => !v.labelAr.contains('خلع') && !v.labelAr.contains('مجدد'))
+        .toList();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -52,7 +66,9 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
             .read(inventoryFormProvider.notifier)
             .loadForEdit(widget.editingItem!.id);
       } else {
-        ref.read(inventoryFormProvider.notifier).reset(isShopItem: widget.isShopMode);
+        ref
+            .read(inventoryFormProvider.notifier)
+            .reset(isShopItem: widget.isShopMode);
       }
       _hydrateFromProvider();
     });
@@ -87,13 +103,20 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
         s.sellingPrice > 0 ? s.sellingPrice.toString() : '';
     _locationController.text = s.location ?? '';
 
+    final allowed = _availableVariants;
+    final hydratedVariant = allowed.contains(s.variant)
+        ? s.variant
+        : (allowed.isNotEmpty ? allowed.first : s.variant);
+
     setState(() {
       _selectedCategory = s.category;
-      _selectedVariant = s.variant;
-      final brand = brandByName(s.name);
-      if (brand != null) {
-        _selectedBrand = brand;
-        _selectedModel = s.name;
+      _selectedVariant = hydratedVariant;
+      if (!widget.isShopMode) {
+        final brand = brandByName(s.name);
+        if (brand != null) {
+          _selectedBrand = brand;
+          _selectedModel = s.name;
+        }
       }
     });
   }
@@ -122,84 +145,114 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
             children: [
               _SectionTitle(title: 'المعلومات الأساسية', scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
-              SearchableDropdown<DeviceBrand>(
-                items: deviceBrands,
-                value: _selectedBrand,
-                label: 'الماركة',
-                hint: 'اختر أو اكتب الماركة',
-                prefixIcon: Icons.business_outlined,
-                displayString: (b) => b.nameAr,
-                searchString: (b) => '${b.nameEn} ${b.nameAr}',
-                subtitleString: (b) => b.nameEn,
-                onChanged: (brand) {
-                  setState(() {
-                    _selectedBrand = brand;
-                    _selectedModel = null;
-                  });
-                  _nameController.clear();
-                },
-                onManualInput: (value) {
-                  ref.read(inventoryFormProvider.notifier).setName(value);
-                  _nameController.text = value;
-                },
-              ),
-              const SizedBox(height: AppSizes.spaceSm),
-              SearchableDropdown<String>(
-                items: _selectedBrand != null
-                    ? modelNamesByBrand(_selectedBrand!.id)
-                    : deviceModels.map((m) => m.name).toList(),
-                value: _selectedModel,
-                label: 'الموديل / اسم القطعة',
-                hint: _selectedBrand != null
-                    ? 'اختر موديل ${_selectedBrand!.nameAr}'
-                    : 'اختر الماركة الأول',
-                prefixIcon: Icons.phone_iphone,
-                isRequired: true,
-                displayString: (s) => s,
-                onChanged: (model) {
-                  setState(() => _selectedModel = model);
-                  if (model != null) {
-                    // ✅ السطر ده هو اللي بيكتب اسم الماركة مع الموديل
-                    final fullName = '${_selectedBrand!.nameEn} $model';
+              if (widget.isShopMode) ...[
+                _text(
+                  controller: _nameController,
+                  label: 'الاسم *',
+                  hint: 'اكتب اسم الصنف أو اختر من الفئات بالأسفل',
+                  onChanged: (v) {
+                    ref.read(inventoryFormProvider.notifier).setName(v);
+                    ref
+                        .read(inventoryFormProvider.notifier)
+                        .setNameAr(v.isEmpty ? null : v);
+                  },
+                  validator: (v) {
+                    if (v == null || v.trim().isEmpty) return 'الاسم مطلوب';
+                    return null;
+                  },
+                ),
+              ] else ...[
+                SearchableDropdown<DeviceBrand>(
+                  items: deviceBrands,
+                  value: _selectedBrand,
+                  label: 'الماركة',
+                  hint: 'اختر أو اكتب الماركة',
+                  prefixIcon: Icons.business_outlined,
+                  displayString: (b) => b.nameAr,
+                  searchString: (b) => '${b.nameEn} ${b.nameAr}',
+                  subtitleString: (b) => b.nameEn,
+                  onChanged: (brand) {
+                    setState(() {
+                      _selectedBrand = brand;
+                      _selectedModel = null;
+                    });
+                    _nameController.clear();
+                  },
+                  onManualInput: (value) {
+                    ref.read(inventoryFormProvider.notifier).setName(value);
+                    _nameController.text = value;
+                  },
+                ),
+                const SizedBox(height: AppSizes.spaceSm),
+                SearchableDropdown<String>(
+                  items: _selectedBrand != null
+                      ? modelNamesByBrand(_selectedBrand!.id)
+                      : deviceModels.map((m) => m.name).toList(),
+                  value: _selectedModel,
+                  label: 'الموديل / اسم القطعة',
+                  hint: _selectedBrand != null
+                      ? 'اختر موديل ${_selectedBrand!.nameAr}'
+                      : 'اختر الماركة الأول',
+                  prefixIcon: Icons.phone_iphone,
+                  isRequired: true,
+                  displayString: (s) => s,
+                  onChanged: (model) {
+                    setState(() => _selectedModel = model);
+                    if (model != null) {
+                      final fullName = _selectedBrand != null
+                          ? '${_selectedBrand!.nameEn} $model'
+                          : model;
+                      _nameController.text = fullName;
+                      ref
+                          .read(inventoryFormProvider.notifier)
+                          .setName(fullName);
+                    }
+                  },
+                  onManualInput: (value) {
+                    setState(() => _selectedModel = value);
+                    final fullName = _selectedBrand != null
+                        ? '${_selectedBrand!.nameEn} $value'
+                        : value;
                     _nameController.text = fullName;
                     ref.read(inventoryFormProvider.notifier).setName(fullName);
-                  }
-                },
-                onManualInput: (value) {
-                  setState(() => _selectedModel = value);
-                  // ✅ السطر ده بيغطي حالة لو إنت كتبت الموديل بإيدك
-                  final fullName = _selectedBrand != null
-                      ? '${_selectedBrand!.nameEn} $value'
-                      : value;
-                  _nameController.text = fullName;
-                  ref.read(inventoryFormProvider.notifier).setName(fullName);
-                },
-                validator: (v) {
-                  if (v == null || v.isEmpty) return 'الاسم مطلوب';
-                  return null;
-                },
-              ),
-              const SizedBox(height: AppSizes.spaceSm),
-              _text(
-                controller: _nameArController,
-                label: 'الاسم بالعربي (اختياري)',
-                hint: 'مثال: شاشة آيفون 13',
-                onChanged: (v) => ref
-                    .read(inventoryFormProvider.notifier)
-                    .setNameAr(v.isEmpty ? null : v),
-              ),
+                  },
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return 'الاسم مطلوب';
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppSizes.spaceSm),
+                _text(
+                  controller: _nameArController,
+                  label: 'الاسم بالعربي (اختياري)',
+                  hint: 'مثال: شاشة آيفون 13',
+                  onChanged: (v) => ref
+                      .read(inventoryFormProvider.notifier)
+                      .setNameAr(v.isEmpty ? null : v),
+                ),
+              ],
               const SizedBox(height: AppSizes.spaceSm),
               _CategoryPicker(
-                selected: _selectedCategory, isShopMode: widget.isShopMode,
+                selected: _selectedCategory,
+                isShopMode: widget.isShopMode,
                 onChanged: (c) {
                   setState(() => _selectedCategory = c);
                   ref.read(inventoryFormProvider.notifier).setCategory(c);
+                  if (widget.isShopMode) {
+                    _nameController.text = c.labelAr;
+                    _nameArController.text = c.labelAr;
+                    ref.read(inventoryFormProvider.notifier).setName(c.labelAr);
+                    ref
+                        .read(inventoryFormProvider.notifier)
+                        .setNameAr(c.labelAr);
+                  }
                 },
                 scheme: scheme,
               ),
               const SizedBox(height: AppSizes.spaceSm),
               _VariantPicker(
                 selected: _selectedVariant,
+                variants: _availableVariants,
                 onChanged: (v) {
                   setState(() => _selectedVariant = v);
                 },
@@ -293,8 +346,9 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
                           .read(inventoryFormProvider.notifier)
                           .setQuantity(int.tryParse(v) ?? 0),
                       validator: (v) {
-                        if (v == null || v.trim().isEmpty)
+                        if (v == null || v.trim().isEmpty) {
                           return 'الكمية مطلوبة';
+                        }
                         final n = int.tryParse(v);
                         if (n == null || n < 0) return 'رقم غير صحيح';
                         return null;
@@ -306,7 +360,7 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
                     child: _number(
                       controller: _minQtyController,
                       label: 'الحد الأدنى',
-                      hint: '1', // ✅ 1
+                      hint: '1',
                       onChanged: (v) => ref
                           .read(inventoryFormProvider.notifier)
                           .setMinQuantity(int.tryParse(v) ?? 1),
@@ -517,7 +571,13 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title, required this.scheme, this.isShopMode = false}); final bool isShopMode;
+  const _SectionTitle({
+    required this.title,
+    required this.scheme,
+    this.isShopMode = false,
+  });
+
+  final bool isShopMode;
   final String title;
   final ColorScheme scheme;
 
@@ -543,8 +603,14 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _CategoryPicker extends StatelessWidget {
-  const _CategoryPicker(
-      {required this.selected, required this.onChanged, required this.scheme, this.isShopMode = false}); final bool isShopMode;
+  const _CategoryPicker({
+    required this.selected,
+    required this.onChanged,
+    required this.scheme,
+    this.isShopMode = false,
+  });
+
+  final bool isShopMode;
   final InventoryCategory selected;
   final ValueChanged<InventoryCategory> onChanged;
   final ColorScheme scheme;
@@ -562,7 +628,10 @@ class _CategoryPicker extends StatelessWidget {
         Wrap(
           spacing: 6,
           runSpacing: 6,
-          children: (isShopMode ? InventoryCategoryX.shopCategories : InventoryCategoryX.repairCategories).map((c) {
+          children: (isShopMode
+                  ? InventoryCategoryX.shopCategories
+                  : InventoryCategoryX.repairCategories)
+              .map((c) {
             final isSelected = c == selected;
             return InkWell(
               onTap: () => onChanged(c),
@@ -614,9 +683,15 @@ class _CategoryPicker extends StatelessWidget {
 }
 
 class _VariantPicker extends StatelessWidget {
-  const _VariantPicker(
-      {required this.selected, required this.onChanged, required this.scheme, this.isShopMode = false}); final bool isShopMode;
+  const _VariantPicker({
+    required this.selected,
+    required this.variants,
+    required this.onChanged,
+    required this.scheme,
+  });
+
   final InventoryVariant selected;
+  final List<InventoryVariant> variants;
   final ValueChanged<InventoryVariant> onChanged;
   final ColorScheme scheme;
 
@@ -631,7 +706,7 @@ class _VariantPicker extends StatelessWidget {
               style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
         ),
         Row(
-          children: InventoryVariant.values.map((v) {
+          children: variants.map((v) {
             final isSelected = v == selected;
             final color = Color(v.colorValue);
             return Expanded(
@@ -681,10 +756,14 @@ class _VariantPicker extends StatelessWidget {
 }
 
 class _ProfitPreview extends StatelessWidget {
-  const _ProfitPreview(
-      {required this.costPrice,
-      required this.sellingPrice,
-      required this.scheme, this.isShopMode = false}); final bool isShopMode;
+  const _ProfitPreview({
+    required this.costPrice,
+    required this.sellingPrice,
+    required this.scheme,
+    this.isShopMode = false,
+  });
+
+  final bool isShopMode;
   final double costPrice;
   final double sellingPrice;
   final ColorScheme scheme;

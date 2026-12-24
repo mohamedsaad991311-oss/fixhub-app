@@ -6,9 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/supplier_service.dart';
 import '../../data/models/supplier.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierInvoicesState — حالة قائمة فواتير مورد
-/// ═══════════════════════════════════════════════════════════
 class SupplierInvoicesState {
   final String supplierId;
   final List<SupplierInvoice> invoices;
@@ -31,7 +28,6 @@ class SupplierInvoicesState {
   bool get isEmpty => !isLoading && invoices.isEmpty;
   bool get hasError => errorMessage != null && errorMessage!.isNotEmpty;
 
-  /// إحصائيات محلية
   double get totalAmount =>
       invoices.fold<double>(0, (sum, inv) => sum + inv.total);
   double get totalPaid =>
@@ -52,7 +48,6 @@ class SupplierInvoicesState {
           DateTime.now().isAfter(inv.dueDate!))
       .length;
 
-  /// الفواتير المفلترة
   List<SupplierInvoice> get filteredInvoices {
     var list = invoices;
 
@@ -97,9 +92,6 @@ class SupplierInvoicesState {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierInvoicesNotifier
-/// ═══════════════════════════════════════════════════════════
 class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
   SupplierInvoicesNotifier(this._ref, String supplierId)
       : super(SupplierInvoicesState(supplierId: supplierId)) {
@@ -109,10 +101,6 @@ class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
   final Ref _ref;
 
   SupplierService get _service => _ref.read(supplierServiceProvider);
-
-  // ─────────────────────────────────────────────────────────
-  //  LOAD
-  // ─────────────────────────────────────────────────────────
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -141,10 +129,6 @@ class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  FILTERS
-  // ─────────────────────────────────────────────────────────
-
   void filterByStatus(InvoiceStatus? status) {
     state = status == null
         ? state.copyWith(clearStatusFilter: true)
@@ -161,10 +145,6 @@ class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
   void clearFilters() {
     state = state.copyWith(clearStatusFilter: true, clearSearch: true);
   }
-
-  // ─────────────────────────────────────────────────────────
-  //  CREATE
-  // ─────────────────────────────────────────────────────────
 
   Future<bool> createInvoice(SupplierInvoice invoice) async {
     state = state.copyWith(isUpdating: true, clearError: true);
@@ -190,9 +170,29 @@ class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  DELETE
-  // ─────────────────────────────────────────────────────────
+  Future<bool> createQuickInvoice({
+    required double total,
+    String? invoiceNumber,
+    String? notes,
+  }) async {
+    final number = (invoiceNumber != null && invoiceNumber.trim().isNotEmpty)
+        ? invoiceNumber.trim()
+        : 'INV-${DateTime.now().millisecondsSinceEpoch}';
+
+    final invoice = SupplierInvoice(
+      id: '',
+      tenantId: '',
+      supplierId: state.supplierId,
+      invoiceNumber: number,
+      invoiceDate: DateTime.now(),
+      total: total,
+      paid: 0,
+      status: InvoiceStatus.pending,
+      notes: notes,
+    );
+
+    return createInvoice(invoice);
+  }
 
   Future<bool> deleteInvoice(String id) async {
     state = state.copyWith(isUpdating: true, clearError: true);
@@ -214,10 +214,6 @@ class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
       return false;
     }
   }
-
-  // ─────────────────────────────────────────────────────────
-  //  PAYMENT SHORTCUT (من الفاتورة)
-  // ─────────────────────────────────────────────────────────
 
   Future<bool> payInvoice({
     required SupplierInvoice invoice,
@@ -264,23 +260,17 @@ class SupplierInvoicesNotifier extends StateNotifier<SupplierInvoicesState> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  RIVERPOD PROVIDERS
-// ═══════════════════════════════════════════════════════════
-
-/// Family provider — كل مورد له قائمة فواتيره
 final supplierInvoicesListProvider = StateNotifierProvider.family<
     SupplierInvoicesNotifier, SupplierInvoicesState, String>((ref, id) {
   return SupplierInvoicesNotifier(ref, id);
 });
 
-/// الفواتير المفلترة
+
 final supplierInvoicesFilteredProvider =
     Provider.family<List<SupplierInvoice>, String>((ref, id) {
   return ref.watch(supplierInvoicesListProvider(id)).filteredInvoices;
 });
 
-/// إحصائيات الفواتير
 final supplierInvoicesStatsProvider =
     Provider.family<Map<String, dynamic>, String>((ref, id) {
   final s = ref.watch(supplierInvoicesListProvider(id));
@@ -291,10 +281,4 @@ final supplierInvoicesStatsProvider =
     'unpaid_count': s.unpaidCount,
     'overdue_count': s.overdueCount,
   };
-});
-
-/// فلتر الحالة الحالي
-final supplierInvoicesFilterProvider =
-    Provider.family<InvoiceStatus?, String>((ref, id) {
-  return ref.watch(supplierInvoicesListProvider(id)).statusFilter;
 });

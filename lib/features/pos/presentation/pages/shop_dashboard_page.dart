@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../daily_ledger/presentation/pages/daily_ledger_page.dart';
 import '../../../inventory/presentation/pages/inventory_list_page.dart';
 
 class ShopDashboardPage extends StatelessWidget {
@@ -53,38 +54,43 @@ class ShopDashboardPage extends StatelessWidget {
                   _buildMenuCard(
                     context,
                     title: 'إدارة المخزون',
-                    subtitle: 'إضافة وتعديل الأصناف',
+                    subtitle: 'إضافة وتعديل أصناف المبيعات',
                     icon: Icons.inventory_2,
                     color: Colors.blue,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const InventoryListPage(isShopMode: false)),
+                        builder: (_) =>
+                            const InventoryListPage(isShopMode: true),
+                      ),
                     ),
                   ),
                   _buildMenuCard(
                     context,
                     title: 'الجرد',
-                    subtitle: 'مراجعة الكميات',
+                    subtitle: 'مراجعة كميات المبيعات',
                     icon: Icons.assignment,
                     color: Colors.orange,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('شاشة الجرد قريباً...')),
-                      );
-                    },
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            const InventoryListPage(isShopMode: true),
+                      ),
+                    ),
                   ),
                   _buildMenuCard(
                     context,
                     title: 'سجل المبيعات',
-                    subtitle: 'فواتير اليوم',
+                    subtitle: 'فواتير وحركات اليوم',
                     icon: Icons.receipt_long,
                     color: Colors.purple,
-                    onTap: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('سجل المبيعات قريباً...')),
-                      );
-                    },
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const DailyLedgerPage(),
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-
 import '../../../../core/constants/app_sizes.dart';
+import '../../../daily_ledger/data/daily_ledger_service.dart';
 import '../../data/models/expense.dart';
 import '../providers/expense_form_provider.dart';
 import '../providers/expenses_list_provider.dart';
@@ -22,7 +22,6 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _descController;
   late final TextEditingController _amountController;
-  late final TextEditingController _vendorController;
   late final TextEditingController _notesController;
 
   @override
@@ -33,22 +32,28 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
     _amountController = TextEditingController(
       text: form.amount > 0 ? form.amount.toStringAsFixed(2) : '',
     );
-    _vendorController = TextEditingController(text: form.vendor ?? '');
     _notesController = TextEditingController(text: form.notes ?? '');
 
-    if (widget.expenseId != null) {
-      Future.microtask(() =>
-          ref.read(expenseFormProvider.notifier).loadForEdit(widget.expenseId!));
-    } else {
-      Future.microtask(() => ref.read(expenseFormProvider.notifier).reset());
-    }
+    Future.microtask(() {
+      final notifier = ref.read(expenseFormProvider.notifier);
+      if (widget.expenseId != null) {
+        notifier.loadForEdit(widget.expenseId!);
+      } else {
+        notifier.reset();
+        notifier.setPaymentMethod(ExpensePaymentMethod.cash);
+        final current = ref.read(expenseFormProvider);
+        if (current.description.trim().isEmpty) {
+          notifier.setDescription(current.category.labelAr);
+          _descController.text = current.category.labelAr;
+        }
+      }
+    });
   }
 
   @override
   void dispose() {
     _descController.dispose();
     _amountController.dispose();
-    _vendorController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -71,7 +76,7 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // ─── Category ───
-              _Label(text: 'الفئة', scheme: scheme),
+              _Label(text: 'نوع المصروف', scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
               Wrap(
                 spacing: AppSizes.spaceSm,
@@ -79,7 +84,11 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                 children: ExpenseCategory.values.map((c) {
                   final selected = form.category == c;
                   return InkWell(
-                    onTap: () => notifier.setCategory(c),
+                    onTap: () {
+                      notifier.setCategory(c);
+                      notifier.setDescription(c.labelAr);
+                      _descController.text = c.labelAr;
+                    },
                     borderRadius: BorderRadius.circular(AppSizes.radiusPill),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
@@ -119,31 +128,33 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               ),
               const SizedBox(height: AppSizes.spaceMd),
 
-              // ─── Description ───
-              _Label(text: 'الوصف *', scheme: scheme),
+              // ─── Custom Description (Optional) ───
+              _Label(
+                text: 'اسم المصروف (اختياري / للكتابة اليدوية)',
+                scheme: scheme,
+              ),
               const SizedBox(height: AppSizes.spaceSm),
               TextFormField(
                 controller: _descController,
                 onChanged: notifier.setDescription,
                 textInputAction: TextInputAction.next,
                 decoration: _inputDecoration(
-                  hint: 'مثال: فاتورة كهرباء شهر أكتوبر',
+                  hint: form.category.labelAr,
                   scheme: scheme,
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'أدخل الوصف' : null,
               ),
               const SizedBox(height: AppSizes.spaceMd),
 
               // ─── Amount ───
-              _Label(text: 'المبلغ *', scheme: scheme),
+              _Label(
+                  text: 'المبلغ * (يُخصم تلقائياً من درج الكاش)',
+                  scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
               TextFormField(
                 controller: _amountController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (v) =>
-                    notifier.setAmount(double.tryParse(v) ?? 0),
+                onChanged: (v) => notifier.setAmount(double.tryParse(v) ?? 0),
                 decoration: _inputDecoration(
                   hint: '0.00',
                   scheme: scheme,
@@ -154,64 +165,6 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                   if (d == null || d <= 0) return 'أدخل مبلغ صحيح';
                   return null;
                 },
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-
-              // ─── Payment Method ───
-              _Label(text: 'طريقة الدفع', scheme: scheme),
-              const SizedBox(height: AppSizes.spaceSm),
-              Wrap(
-                spacing: AppSizes.spaceSm,
-                runSpacing: AppSizes.spaceSm,
-                children: ExpensePaymentMethod.values.map((m) {
-                  final selected = form.paymentMethod == m;
-                  return InkWell(
-                    onTap: () => notifier.setPaymentMethod(m),
-                    borderRadius: BorderRadius.circular(AppSizes.radiusPill),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.spaceSmMd,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: selected
-                            ? scheme.primary.withValues(alpha: 0.15)
-                            : scheme.surfaceContainerLow,
-                        borderRadius:
-                            BorderRadius.circular(AppSizes.radiusPill),
-                        border: Border.all(
-                          color: selected
-                              ? scheme.primary
-                              : scheme.outlineVariant,
-                          width: selected ? 2 : 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(m.icon,
-                              size: 14,
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.onSurfaceVariant),
-                          const SizedBox(width: 4),
-                          Text(
-                            m.labelAr,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: selected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: selected
-                                  ? scheme.primary
-                                  : scheme.onSurface,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
               ),
               const SizedBox(height: AppSizes.spaceMd),
 
@@ -254,26 +207,13 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
               ),
               const SizedBox(height: AppSizes.spaceMd),
 
-              // ─── Vendor ───
-              _Label(text: 'المورد (اختياري)', scheme: scheme),
-              const SizedBox(height: AppSizes.spaceSm),
-              TextFormField(
-                controller: _vendorController,
-                onChanged: notifier.setVendor,
-                decoration: _inputDecoration(
-                  hint: 'مثال: شركة الكهرباء',
-                  scheme: scheme,
-                ),
-              ),
-              const SizedBox(height: AppSizes.spaceMd),
-
-              // ─── Notes ───
+              // ─── Notes (Optional) ───
               _Label(text: 'ملاحظات (اختياري)', scheme: scheme),
               const SizedBox(height: AppSizes.spaceSm),
               TextFormField(
                 controller: _notesController,
                 onChanged: notifier.setNotes,
-                maxLines: 3,
+                maxLines: 2,
                 decoration: _inputDecoration(
                   hint: 'أي تفاصيل إضافية',
                   scheme: scheme,
@@ -315,8 +255,27 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                     ? null
                     : () async {
                         if (!_formKey.currentState!.validate()) return;
+                        final desc = _descController.text.trim().isEmpty
+                            ? form.category.labelAr
+                            : _descController.text.trim();
+                        final amount =
+                            double.tryParse(_amountController.text.trim()) ?? 0;
+                        final notes = _notesController.text.trim();
+                        final isEditing = form.isEditing;
+
+                        notifier.setDescription(desc);
+                        notifier.setPaymentMethod(ExpensePaymentMethod.cash);
+                        notifier.setVendor('');
+
                         final saved = await notifier.save();
                         if (saved != null && context.mounted) {
+                          if (!isEditing && amount > 0) {
+                            await DailyLedgerService().recordCashExpense(
+                              title: desc,
+                              amount: amount,
+                              notes: notes.isEmpty ? null : notes,
+                            );
+                          }
                           await ref
                               .read(expensesListProvider.notifier)
                               .refresh();
@@ -324,9 +283,9 @@ class _ExpenseFormScreenState extends ConsumerState<ExpenseFormScreen> {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(form.isEditing
+                                content: Text(isEditing
                                     ? 'تم تحديث المصروف'
-                                    : 'تم إضافة المصروف'),
+                                    : 'تم إضافة المصروف وخصمه من درج الكاش'),
                               ),
                             );
                           }

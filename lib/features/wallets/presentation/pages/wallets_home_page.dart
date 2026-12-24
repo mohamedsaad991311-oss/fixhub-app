@@ -24,7 +24,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
   WalletViewMode _viewMode = WalletViewMode.largeCards;
   bool _showArchivedTab = false;
 
-  String _fmt(double value) => NumberFormat('#,##0', 'en_US').format(value);
   String _fmtBal(double value) =>
       NumberFormat('#,##0.00', 'en_US').format(value);
 
@@ -35,8 +34,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
   }
 
   bool _isArchived(WalletLine line) {
-    return line.monthlyLimitRemaining <= 0 ||
-        _manuallyArchivedIds.contains(line.id);
+    return _manuallyArchivedIds.contains(line.id);
   }
 
   void _togglePin(String lineId) {
@@ -386,7 +384,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
             final line = lines[index];
             return _WalletLineCard(
               line: line,
-              fmt: _fmt,
               fmtBal: _fmtBal,
               isPinned: _pinnedIds.contains(line.id),
               isArchived: _isArchived(line),
@@ -405,14 +402,13 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
             crossAxisCount: 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 0.85,
+            childAspectRatio: 0.95,
           ),
           itemCount: lines.length,
           itemBuilder: (context, index) {
             final line = lines[index];
             return _CompactWalletTile(
               line: line,
-              fmt: _fmt,
               fmtBal: _fmtBal,
               isPinned: _pinnedIds.contains(line.id),
               onTogglePin: () => _togglePin(line.id),
@@ -448,7 +444,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
 
 class _WalletLineCard extends StatelessWidget {
   final WalletLine line;
-  final String Function(double) fmt;
   final String Function(double) fmtBal;
   final bool isPinned;
   final bool isArchived;
@@ -460,7 +455,6 @@ class _WalletLineCard extends StatelessWidget {
 
   const _WalletLineCard({
     required this.line,
-    required this.fmt,
     required this.fmtBal,
     required this.isPinned,
     required this.isArchived,
@@ -527,7 +521,9 @@ class _WalletLineCard extends StatelessWidget {
                 ),
                 IconButton(
                   icon: Icon(
-                    isArchived ? Icons.unarchive_outlined : Icons.archive_outlined,
+                    isArchived
+                        ? Icons.unarchive_outlined
+                        : Icons.archive_outlined,
                     color: Colors.blueGrey,
                   ),
                   tooltip: isArchived ? 'إرجاع للنشطة' : 'أرشفة مؤقتة',
@@ -547,7 +543,7 @@ class _WalletLineCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: hasBalance
                     ? Colors.green.withValues(alpha: 0.08)
@@ -594,36 +590,23 @@ class _WalletLineCard extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 20),
-            _LimitBar(
-              label: 'الليمت اليومي المتاح',
-              remainingText:
-                  '${fmt(line.dailyLimitRemaining)} / ${fmt(line.dailyLimitMax)} ج',
-              progress: line.dailyProgress,
-              color: line.dailyProgress < 0.2 ? Colors.red : Colors.teal,
-            ),
-            const SizedBox(height: 10),
-            _LimitBar(
-              label: 'الليمت الشهري المتاح',
-              remainingText:
-                  '${fmt(line.monthlyLimitRemaining)} / ${fmt(line.monthlyLimitMax)} ج',
-              progress: line.monthlyProgress,
-              color: line.monthlyProgress < 0.2 ? Colors.orange : Colors.indigo,
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            const SizedBox(height: 12),
+            Row(
               children: [
-                FilledButton.icon(
-                  onPressed: () => onTx('withdraw'),
-                  icon: const Icon(Icons.arrow_downward, size: 18),
-                  label: const Text('سحب'),
+                Expanded(
+                  child: FilledButton.icon(
+                    onPressed: () => onTx('withdraw'),
+                    icon: const Icon(Icons.arrow_downward, size: 18),
+                    label: const Text('سحب'),
+                  ),
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => onTx('deposit'),
-                  icon: const Icon(Icons.arrow_upward, size: 18),
-                  label: const Text('إيداع'),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => onTx('deposit'),
+                    icon: const Icon(Icons.arrow_upward, size: 18),
+                    label: const Text('إيداع'),
+                  ),
                 ),
               ],
             ),
@@ -636,7 +619,6 @@ class _WalletLineCard extends StatelessWidget {
 
 class _CompactWalletTile extends StatelessWidget {
   final WalletLine line;
-  final String Function(double) fmt;
   final String Function(double) fmtBal;
   final bool isPinned;
   final VoidCallback onTogglePin;
@@ -646,7 +628,6 @@ class _CompactWalletTile extends StatelessWidget {
 
   const _CompactWalletTile({
     required this.line,
-    required this.fmt,
     required this.fmtBal,
     required this.isPinned,
     required this.onTogglePin,
@@ -726,12 +707,6 @@ class _CompactWalletTile extends StatelessWidget {
                 fontWeight: FontWeight.bold,
                 color: hasBalance ? Colors.green.shade800 : Colors.red.shade800,
               ),
-            ),
-            Text(
-              'يومي: ${fmt(line.dailyLimitRemaining)} | شهري: ${fmt(line.monthlyLimitRemaining)}',
-              style: const TextStyle(fontSize: 10),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
             Row(
               children: [
@@ -832,12 +807,14 @@ class _FastWalletRow extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_downward, color: Colors.teal, size: 20),
+              icon: const Icon(Icons.arrow_downward,
+                  color: Colors.teal, size: 20),
               tooltip: 'سحب',
               onPressed: () => onTx('withdraw'),
             ),
             IconButton(
-              icon: const Icon(Icons.arrow_upward, color: Colors.indigo, size: 20),
+              icon: const Icon(Icons.arrow_upward,
+                  color: Colors.indigo, size: 20),
               tooltip: 'إيداع',
               onPressed: () => onTx('deposit'),
             ),
@@ -894,49 +871,6 @@ class _FastWalletRow extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _LimitBar extends StatelessWidget {
-  final String label;
-  final String remainingText;
-  final double progress;
-  final Color color;
-
-  const _LimitBar({
-    required this.label,
-    required this.remainingText,
-    required this.progress,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: const TextStyle(fontSize: 13)),
-            Text(
-              remainingText,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: progress,
-            minHeight: 8,
-            backgroundColor: Colors.grey.shade200,
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-      ],
     );
   }
 }

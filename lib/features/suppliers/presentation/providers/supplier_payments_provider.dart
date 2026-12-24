@@ -6,9 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/supplier_service.dart';
 import '../../data/models/supplier.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierPaymentsState — حالة قائمة مدفوعات مورد
-/// ═══════════════════════════════════════════════════════════
 class SupplierPaymentsState {
   final String supplierId;
   final List<SupplierPayment> payments;
@@ -35,11 +32,9 @@ class SupplierPaymentsState {
   bool get isEmpty => !isLoading && payments.isEmpty;
   bool get hasError => errorMessage != null && errorMessage!.isNotEmpty;
 
-  /// الإجمالي
   double get totalAmount =>
       payments.fold<double>(0, (sum, p) => sum + p.amount);
 
-  /// حسب الطريقة
   Map<PaymentMethod, double> get byMethod {
     final map = <PaymentMethod, double>{};
     for (final p in payments) {
@@ -48,7 +43,6 @@ class SupplierPaymentsState {
     return map;
   }
 
-  /// المدفوعات المفلترة
   List<SupplierPayment> get filteredPayments {
     var list = payments;
 
@@ -113,9 +107,6 @@ class SupplierPaymentsState {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierPaymentsNotifier
-/// ═══════════════════════════════════════════════════════════
 class SupplierPaymentsNotifier extends StateNotifier<SupplierPaymentsState> {
   SupplierPaymentsNotifier(this._ref, String supplierId)
       : super(SupplierPaymentsState(supplierId: supplierId)) {
@@ -125,10 +116,6 @@ class SupplierPaymentsNotifier extends StateNotifier<SupplierPaymentsState> {
   final Ref _ref;
 
   SupplierService get _service => _ref.read(supplierServiceProvider);
-
-  // ─────────────────────────────────────────────────────────
-  //  LOAD
-  // ─────────────────────────────────────────────────────────
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -157,10 +144,6 @@ class SupplierPaymentsNotifier extends StateNotifier<SupplierPaymentsState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  RECORD PAYMENT
-  // ─────────────────────────────────────────────────────────
-
   Future<bool> recordPayment(SupplierPayment payment) async {
     state = state.copyWith(isUpdating: true, clearError: true);
     try {
@@ -185,9 +168,25 @@ class SupplierPaymentsNotifier extends StateNotifier<SupplierPaymentsState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  DELETE
-  // ─────────────────────────────────────────────────────────
+  Future<bool> createQuickPayment({
+    required double amount,
+    PaymentMethod method = PaymentMethod.cash,
+    String? notes,
+    String? invoiceId,
+  }) async {
+    final payment = SupplierPayment(
+      id: '',
+      tenantId: '',
+      supplierId: state.supplierId,
+      invoiceId: invoiceId,
+      amount: amount,
+      paymentMethod: method,
+      paymentDate: DateTime.now(),
+      notes: notes,
+    );
+
+    return recordPayment(payment);
+  }
 
   Future<bool> deletePayment(String id) async {
     state = state.copyWith(isUpdating: true, clearError: true);
@@ -209,10 +208,6 @@ class SupplierPaymentsNotifier extends StateNotifier<SupplierPaymentsState> {
       return false;
     }
   }
-
-  // ─────────────────────────────────────────────────────────
-  //  FILTERS
-  // ─────────────────────────────────────────────────────────
 
   void filterByMethod(PaymentMethod? method) {
     state = method == null
@@ -250,35 +245,23 @@ class SupplierPaymentsNotifier extends StateNotifier<SupplierPaymentsState> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  RIVERPOD PROVIDERS
-// ═══════════════════════════════════════════════════════════
-
 final supplierPaymentsListProvider = StateNotifierProvider.family<
     SupplierPaymentsNotifier, SupplierPaymentsState, String>((ref, id) {
   return SupplierPaymentsNotifier(ref, id);
 });
 
-/// المدفوعات المفلترة
+
 final supplierPaymentsFilteredProvider =
     Provider.family<List<SupplierPayment>, String>((ref, id) {
   return ref.watch(supplierPaymentsListProvider(id)).filteredPayments;
 });
 
-/// إجمالي المدفوعات
 final supplierPaymentsTotalProvider =
     Provider.family<double, String>((ref, id) {
   return ref.watch(supplierPaymentsListProvider(id)).totalAmount;
 });
 
-/// المدفوعات حسب الطريقة
 final supplierPaymentsByMethodProvider =
     Provider.family<Map<PaymentMethod, double>, String>((ref, id) {
   return ref.watch(supplierPaymentsListProvider(id)).byMethod;
-});
-
-/// فلتر الحالة الحالي
-final supplierPaymentsMethodFilterProvider =
-    Provider.family<PaymentMethod?, String>((ref, id) {
-  return ref.watch(supplierPaymentsListProvider(id)).methodFilter;
 });

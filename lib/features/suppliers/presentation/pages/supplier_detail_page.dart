@@ -1,22 +1,22 @@
 // lib/features/suppliers/presentation/pages/supplier_detail_page.dart
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
-
 import '../../../../core/utils/currency_formatter.dart';
 import '../../data/models/supplier.dart';
 import '../providers/supplier_detail_provider.dart';
+import '../providers/supplier_invoices_provider.dart';
+import '../providers/supplier_payments_provider.dart';
+import '../providers/supplier_returns_provider.dart';
 import '../widgets/supplier_invoice_card.dart';
 import '../widgets/supplier_payment_card.dart';
 import '../widgets/supplier_stats_bar.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierDetailPage — صفحة تفاصيل مورد
-/// ═══════════════════════════════════════════════════════════
 class SupplierDetailPage extends ConsumerStatefulWidget {
   const SupplierDetailPage({super.key, required this.supplierId});
 
@@ -34,6 +34,9 @@ class _SupplierDetailPageState extends ConsumerState<SupplierDetailPage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    _tabController.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   @override
@@ -95,7 +98,274 @@ class _SupplierDetailPageState extends ConsumerState<SupplierDetailPage>
           ],
         ),
       ),
+      floatingActionButton: state.supplier == null
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => _openAddSheet(context),
+              icon: const Icon(Icons.add),
+              label: Text(
+                _tabController.index == 0
+                    ? 'فاتورة جديدة'
+                    : _tabController.index == 1
+                        ? 'تسجيل دفعة'
+                        : 'مرتجع جديد',
+              ),
+            ),
       body: _buildBody(context, state),
+    );
+  }
+
+  void _openAddSheet(BuildContext context) {
+    if (_tabController.index == 0) {
+      _showAddInvoiceSheet(context);
+    } else if (_tabController.index == 1) {
+      _showAddPaymentSheet(context);
+    } else {
+      _showAddReturnSheet(context);
+    }
+  }
+
+  void _showAddInvoiceSheet(BuildContext context) {
+    final amountCtrl = TextEditingController();
+    final refCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('فاتورة جديدة (آجل)',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: amountCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'إجمالي الفاتورة *',
+                suffixText: 'ج.م',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: refCtrl,
+              decoration: const InputDecoration(
+                labelText: 'رقم الفاتورة / البيان (اختياري)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: notesCtrl,
+              decoration: const InputDecoration(
+                labelText: 'ملاحظات (اختياري)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              icon: const Icon(Icons.check),
+              label: const Text('حفظ الفاتورة'),
+              onPressed: () async {
+                final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
+                if (amount <= 0) return;
+                Navigator.pop(ctx);
+                await ref
+                    .read(supplierInvoicesListProvider(widget.supplierId).notifier)
+                    .createQuickInvoice(
+                      total: amount,
+                      invoiceNumber: refCtrl.text.trim().isEmpty
+                          ? null
+                          : refCtrl.text.trim(),
+                      notes: notesCtrl.text.trim().isEmpty
+                          ? null
+                          : notesCtrl.text.trim(),
+                    );
+                await ref
+                    .read(supplierDetailProvider(widget.supplierId).notifier)
+                    .refresh();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddPaymentSheet(BuildContext context) {
+    final amountCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 16,
+          bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text('تسجيل دفعة للمورد',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: amountCtrl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+              ],
+              decoration: const InputDecoration(
+                labelText: 'مبلغ الدفعة *',
+                suffixText: 'ج.م',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: notesCtrl,
+              decoration: const InputDecoration(
+                labelText: 'ملاحظات (اختياري)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 14),
+            FilledButton.icon(
+              icon: const Icon(Icons.check),
+              label: const Text('حفظ الدفعة'),
+              onPressed: () async {
+                final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
+                if (amount <= 0) return;
+                Navigator.pop(ctx);
+                await ref
+                    .read(supplierPaymentsListProvider(widget.supplierId).notifier)
+                    .createQuickPayment(
+                      amount: amount,
+                      notes: notesCtrl.text.trim().isEmpty
+                          ? null
+                          : notesCtrl.text.trim(),
+                    );
+                await ref
+                    .read(supplierDetailProvider(widget.supplierId).notifier)
+                    .refresh();
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showAddReturnSheet(BuildContext context) {
+    final amountCtrl = TextEditingController();
+    final notesCtrl = TextEditingController();
+    String reason = 'تالف';
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) => Padding(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            top: 16,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text('مرتجع جديد للمورد',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Text('تالف'),
+                      selected: reason == 'تالف',
+                      onSelected: (_) => setSheetState(() => reason = 'تالف'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: ChoiceChip(
+                      label: const Text('غير مرغوب'),
+                      selected: reason == 'غير مرغوب',
+                      onSelected: (_) =>
+                          setSheetState(() => reason = 'غير مرغوب'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: amountCtrl,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
+                ],
+                decoration: const InputDecoration(
+                  labelText: 'قيمة المرتجع *',
+                  suffixText: 'ج.م',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: notesCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'ملاحظات (اختياري)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                icon: const Icon(Icons.check),
+                label: const Text('حفظ المرتجع'),
+                onPressed: () async {
+                  final amount = double.tryParse(amountCtrl.text.trim()) ?? 0;
+                  if (amount <= 0) return;
+                  Navigator.pop(ctx);
+                  await ref
+                      .read(supplierReturnsListProvider(widget.supplierId).notifier)
+                      .createQuickReturn(
+                        total: amount,
+                        reason: reason,
+                        notes: notesCtrl.text.trim().isEmpty
+                            ? null
+                            : notesCtrl.text.trim(),
+                      );
+                  await ref
+                      .read(supplierDetailProvider(widget.supplierId).notifier)
+                      .refresh();
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -140,25 +410,24 @@ class _SupplierDetailPageState extends ConsumerState<SupplierDetailPage>
 
     return Column(
       children: [
-        // ─── Contact card ───
         _ContactCard(supplier: supplier, scheme: Theme.of(context).colorScheme),
-
-        // ─── Stats Bar ───
         SupplierStatsBar(state: state),
-
-        // ─── Tabs Content ───
         Expanded(
           child: TabBarView(
             controller: _tabController,
             children: [
-              // ═══ Tab 1: الفواتير ═══
-              _InvoicesTab(supplierId: widget.supplierId),
-
-              // ═══ Tab 2: المدفوعات ═══
-              _PaymentsTab(supplierId: widget.supplierId),
-
-              // ═══ Tab 3: المرتجعات ═══
-              _ReturnsTab(supplierId: widget.supplierId),
+              _InvoicesTab(
+                supplierId: widget.supplierId,
+                onAdd: () => _showAddInvoiceSheet(context),
+              ),
+              _PaymentsTab(
+                supplierId: widget.supplierId,
+                onAdd: () => _showAddPaymentSheet(context),
+              ),
+              _ReturnsTab(
+                supplierId: widget.supplierId,
+                onAdd: () => _showAddReturnSheet(context),
+              ),
             ],
           ),
         ),
@@ -166,10 +435,6 @@ class _SupplierDetailPageState extends ConsumerState<SupplierDetailPage>
     );
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  CONTACT CARD
-// ═══════════════════════════════════════════════════════════
 
 class _ContactCard extends StatelessWidget {
   const _ContactCard({required this.supplier, required this.scheme});
@@ -258,10 +523,7 @@ class _InfoChip extends StatelessWidget {
           Text(
             value,
             textDirection: ltr ? TextDirection.ltr : null,
-            style: TextStyle(
-              fontSize: 11,
-              color: scheme.onSurface,
-            ),
+            style: TextStyle(fontSize: 11, color: scheme.onSurface),
           ),
         ],
       ),
@@ -269,14 +531,11 @@ class _InfoChip extends StatelessWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  INVOICES TAB
-// ═══════════════════════════════════════════════════════════
-
 class _InvoicesTab extends ConsumerWidget {
-  const _InvoicesTab({required this.supplierId});
+  const _InvoicesTab({required this.supplierId, required this.onAdd});
 
   final String supplierId;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -289,10 +548,7 @@ class _InvoicesTab extends ConsumerWidget {
         title: 'مفيش فواتير',
         subtitle: 'ابدأ بإضافة فاتورة جديدة',
         actionLabel: 'فاتورة جديدة',
-        onAction: () => context.push(
-          '${RouteNames.supplierDetailOf(supplierId)}/invoices',
-          extra: {'create': true},
-        ),
+        onAction: onAdd,
         scheme: scheme,
       );
     }
@@ -301,7 +557,8 @@ class _InvoicesTab extends ConsumerWidget {
       onRefresh: () =>
           ref.read(supplierDetailProvider(supplierId).notifier).refresh(),
       child: ListView.separated(
-        padding: const EdgeInsets.all(AppSizes.spaceMd),
+        padding: const EdgeInsets.fromLTRB(
+            AppSizes.spaceMd, AppSizes.spaceMd, AppSizes.spaceMd, 88),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: state.invoices.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceSm),
@@ -309,10 +566,7 @@ class _InvoicesTab extends ConsumerWidget {
           final invoice = state.invoices[index];
           return SupplierInvoiceCard(
             invoice: invoice,
-            onTap: () => context.push(
-              '${RouteNames.supplierDetailOf(supplierId)}/invoices',
-              extra: invoice,
-            ),
+            onTap: () {},
           );
         },
       ),
@@ -320,14 +574,11 @@ class _InvoicesTab extends ConsumerWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  PAYMENTS TAB
-// ═══════════════════════════════════════════════════════════
-
 class _PaymentsTab extends ConsumerWidget {
-  const _PaymentsTab({required this.supplierId});
+  const _PaymentsTab({required this.supplierId, required this.onAdd});
 
   final String supplierId;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -340,9 +591,7 @@ class _PaymentsTab extends ConsumerWidget {
         title: 'مفيش مدفوعات',
         subtitle: 'ابدأ بتسجيل دفعة',
         actionLabel: 'تسجيل دفعة',
-        onAction: () => context.push(
-          '${RouteNames.supplierDetailOf(supplierId)}/payments',
-        ),
+        onAction: onAdd,
         scheme: scheme,
       );
     }
@@ -351,7 +600,8 @@ class _PaymentsTab extends ConsumerWidget {
       onRefresh: () =>
           ref.read(supplierDetailProvider(supplierId).notifier).refresh(),
       child: ListView.separated(
-        padding: const EdgeInsets.all(AppSizes.spaceMd),
+        padding: const EdgeInsets.fromLTRB(
+            AppSizes.spaceMd, AppSizes.spaceMd, AppSizes.spaceMd, 88),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: state.payments.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceSm),
@@ -364,14 +614,11 @@ class _PaymentsTab extends ConsumerWidget {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  RETURNS TAB
-// ═══════════════════════════════════════════════════════════
-
 class _ReturnsTab extends ConsumerWidget {
-  const _ReturnsTab({required this.supplierId});
+  const _ReturnsTab({required this.supplierId, required this.onAdd});
 
   final String supplierId;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -384,9 +631,7 @@ class _ReturnsTab extends ConsumerWidget {
         title: 'مفيش مرتجعات',
         subtitle: 'ابدأ بإنشاء مرتجع',
         actionLabel: 'مرتجع جديد',
-        onAction: () => context.push(
-          '${RouteNames.supplierDetailOf(supplierId)}/returns',
-        ),
+        onAction: onAdd,
         scheme: scheme,
       );
     }
@@ -395,7 +640,8 @@ class _ReturnsTab extends ConsumerWidget {
       onRefresh: () =>
           ref.read(supplierDetailProvider(supplierId).notifier).refresh(),
       child: ListView.separated(
-        padding: const EdgeInsets.all(AppSizes.spaceMd),
+        padding: const EdgeInsets.fromLTRB(
+            AppSizes.spaceMd, AppSizes.spaceMd, AppSizes.spaceMd, 88),
         physics: const AlwaysScrollableScrollPhysics(),
         itemCount: state.returns.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceSm),
@@ -461,10 +707,7 @@ class _ReturnTile extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   ret.status.labelAr,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: color,
-                  ),
+                  style: TextStyle(fontSize: 11, color: color),
                 ),
               ],
             ),
@@ -495,10 +738,6 @@ class _ReturnTile extends StatelessWidget {
     }
   }
 }
-
-// ═══════════════════════════════════════════════════════════
-//  EMPTY TAB
-// ═══════════════════════════════════════════════════════════
 
 class _EmptyTab extends StatelessWidget {
   const _EmptyTab({
@@ -542,10 +781,7 @@ class _EmptyTab extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceSm),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 13,
-                color: scheme.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSizes.spaceLg),
             FilledButton.icon(

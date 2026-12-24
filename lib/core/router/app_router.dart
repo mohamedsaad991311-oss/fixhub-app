@@ -164,6 +164,7 @@ class AppRouter {
             return RouteNames.home;
           }
           if ((location.startsWith('/shop') ||
+                  location.startsWith('/pos') ||
                   location.startsWith(RouteNames.salesInventory)) &&
               !hasSales) {
             return RouteNames.home;
@@ -242,6 +243,13 @@ class AppRouter {
               path: '/shop',
               name: 'shop',
               builder: (context, state) => const ShopDashboardPage(),
+              routes: [
+                GoRoute(
+                  path: 'pos',
+                  name: 'shopPos',
+                  builder: (context, state) => const PosScreen(),
+                ),
+              ],
             ),
           ],
         ),
@@ -451,6 +459,12 @@ class AppRouter {
     ),
 
     // Routes خارج الـ Shell
+    GoRoute(
+      path: '/pos',
+      name: 'pos',
+      builder: (context, state) => const PosScreen(),
+    ),
+
     GoRoute(
       path: RouteNames.suppliers,
       name: 'suppliers',

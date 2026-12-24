@@ -6,9 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/supplier_service.dart';
 import '../../data/models/supplier.dart';
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierReturnsState — حالة قائمة مرتجعات مورد
-/// ═══════════════════════════════════════════════════════════
 class SupplierReturnsState {
   final String supplierId;
   final List<SupplierReturn> returns;
@@ -31,10 +28,8 @@ class SupplierReturnsState {
   bool get isEmpty => !isLoading && returns.isEmpty;
   bool get hasError => errorMessage != null && errorMessage!.isNotEmpty;
 
-  /// إجمالي المرتجعات
   double get totalAmount => returns.fold<double>(0, (sum, r) => sum + r.total);
 
-  /// عدد المرتجعات حسب الحالة
   Map<ReturnStatus, int> get countByStatus {
     final map = <ReturnStatus, int>{};
     for (final r in returns) {
@@ -43,17 +38,14 @@ class SupplierReturnsState {
     return map;
   }
 
-  /// عدد المرتجعات المعلّقة
   int get pendingCount => returns
       .where((r) =>
           r.status == ReturnStatus.pending || r.status == ReturnStatus.approved)
       .length;
 
-  /// العدد المكتمل
   int get completedCount =>
       returns.where((r) => r.status == ReturnStatus.completed).length;
 
-  /// المرتجعات المفلترة
   List<SupplierReturn> get filteredReturns {
     var list = returns;
 
@@ -98,9 +90,6 @@ class SupplierReturnsState {
   }
 }
 
-/// ═══════════════════════════════════════════════════════════
-/// SupplierReturnsNotifier
-/// ═══════════════════════════════════════════════════════════
 class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
   SupplierReturnsNotifier(this._ref, String supplierId)
       : super(SupplierReturnsState(supplierId: supplierId)) {
@@ -110,10 +99,6 @@ class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
   final Ref _ref;
 
   SupplierService get _service => _ref.read(supplierServiceProvider);
-
-  // ─────────────────────────────────────────────────────────
-  //  LOAD
-  // ─────────────────────────────────────────────────────────
 
   Future<void> load() async {
     state = state.copyWith(isLoading: true, clearError: true);
@@ -142,10 +127,6 @@ class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  CREATE
-  // ─────────────────────────────────────────────────────────
-
   Future<bool> createReturn(SupplierReturn ret) async {
     state = state.copyWith(isUpdating: true, clearError: true);
     try {
@@ -170,9 +151,27 @@ class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
     }
   }
 
-  // ─────────────────────────────────────────────────────────
-  //  STATUS
-  // ─────────────────────────────────────────────────────────
+  Future<bool> createQuickReturn({
+    required double total,
+    required String reason,
+    String? notes,
+  }) async {
+    final combinedNotes = (notes != null && notes.trim().isNotEmpty)
+        ? '$reason — ${notes.trim()}'
+        : reason;
+
+    final ret = SupplierReturn(
+      id: '',
+      tenantId: '',
+      supplierId: state.supplierId,
+      returnNumber: 'RET-${DateTime.now().millisecondsSinceEpoch}',
+      total: total,
+      returnDate: DateTime.now(), status: ReturnStatus.completed,
+      notes: combinedNotes,
+    );
+
+    return createReturn(ret);
+  }
 
   Future<bool> changeStatus({
     required String returnId,
@@ -206,28 +205,21 @@ class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
     }
   }
 
-  /// الموافقة على المرتجع
   Future<bool> approve(String returnId) => changeStatus(
         returnId: returnId,
         newStatus: ReturnStatus.approved,
       );
 
-  /// إكمال المرتجع (يخصم من الرصيد)
   Future<bool> complete(String returnId) => changeStatus(
         returnId: returnId,
         newStatus: ReturnStatus.completed,
       );
 
-  /// رفض المرتجع
   Future<bool> reject(String returnId, {String? reason}) => changeStatus(
         returnId: returnId,
         newStatus: ReturnStatus.rejected,
         note: reason,
       );
-
-  // ─────────────────────────────────────────────────────────
-  //  DELETE
-  // ─────────────────────────────────────────────────────────
 
   Future<bool> deleteReturn(String id) async {
     state = state.copyWith(isUpdating: true, clearError: true);
@@ -249,10 +241,6 @@ class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
       return false;
     }
   }
-
-  // ─────────────────────────────────────────────────────────
-  //  FILTERS
-  // ─────────────────────────────────────────────────────────
 
   void filterByStatus(ReturnStatus? status) {
     state = status == null
@@ -276,39 +264,26 @@ class SupplierReturnsNotifier extends StateNotifier<SupplierReturnsState> {
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-//  RIVERPOD PROVIDERS
-// ═══════════════════════════════════════════════════════════
-
 final supplierReturnsListProvider = StateNotifierProvider.family<
     SupplierReturnsNotifier, SupplierReturnsState, String>((ref, id) {
   return SupplierReturnsNotifier(ref, id);
 });
 
-/// المرتجعات المفلترة
+
 final supplierReturnsFilteredProvider =
     Provider.family<List<SupplierReturn>, String>((ref, id) {
   return ref.watch(supplierReturnsListProvider(id)).filteredReturns;
 });
 
-/// إجمالي المرتجعات
 final supplierReturnsTotalProvider = Provider.family<double, String>((ref, id) {
   return ref.watch(supplierReturnsListProvider(id)).totalAmount;
 });
 
-/// عدد المرتجعات حسب الحالة
 final supplierReturnsCountsProvider =
     Provider.family<Map<ReturnStatus, int>, String>((ref, id) {
   return ref.watch(supplierReturnsListProvider(id)).countByStatus;
 });
 
-/// عدد المرتجعات المعلّقة
 final supplierReturnsPendingProvider = Provider.family<int, String>((ref, id) {
   return ref.watch(supplierReturnsListProvider(id)).pendingCount;
-});
-
-/// فلتر الحالة الحالي
-final supplierReturnsStatusFilterProvider =
-    Provider.family<ReturnStatus?, String>((ref, id) {
-  return ref.watch(supplierReturnsListProvider(id)).statusFilter;
 });
