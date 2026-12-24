@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -11,9 +13,9 @@ class UpdateChecker {
 
   static Future<void> checkForUpdate(BuildContext context) async {
     try {
-      // 1. رقم الإصدار الحالي على موبايل العميل
+      // 1. رقم الإصدار الحالي على جهاز العميل
       final info = await PackageInfo.fromPlatform();
-      final currentVersion = info.version; // مثال: 1.0.0
+      final currentVersion = info.version; // مثال: 1.0.2
 
       // 2. جلب آخر إصدار من GitHub
       final response = await http
@@ -23,20 +25,23 @@ class UpdateChecker {
       if (response.statusCode != 200) return;
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawTag = (data['tag_name'] ?? '').toString(); // مثال: v1.0.1
+      final rawTag = (data['tag_name'] ?? '').toString(); // مثال: v1.0.3
       final latestVersion = rawTag.replaceFirst(RegExp(r'^[vV]'), '').trim();
 
       if (latestVersion.isEmpty) return;
 
       // 3. مقارنة الإصدارين
       if (_isNewerVersion(latestVersion, currentVersion)) {
-        // رابط تحميل ملف الـ APK المباشر (أو صفحة التحميل كبديل)
         String downloadUrl =
             'https://mohamedsaad991311-oss.github.io/fixhub-app/';
         final assets = (data['assets'] as List<dynamic>?) ?? [];
+
+        // تحديد الامتداد المطلوب حسب النظام (Windows -> .exe | Android -> .apk)
+        final targetExt = (!kIsWeb && Platform.isWindows) ? '.exe' : '.apk';
+
         for (final asset in assets) {
           final name = (asset['name'] ?? '').toString().toLowerCase();
-          if (name.endsWith('.apk')) {
+          if (name.endsWith(targetExt)) {
             downloadUrl = asset['browser_download_url'].toString();
             break;
           }
