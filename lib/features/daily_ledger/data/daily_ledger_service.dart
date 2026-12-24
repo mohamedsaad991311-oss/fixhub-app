@@ -354,6 +354,8 @@ class DailyLedgerService {
     required String title,
     required double amount,
     String? notes,
+    String shiftPeriod = 'morning',
+    bool closeFullDay = false,
   }) async {
     if (amount <= 0) return;
     final accounts = await getAccounts();
@@ -374,6 +376,8 @@ class DailyLedgerService {
     required String technicianName,
     required double dailyWage,
     String? notes,
+    String shiftPeriod = 'morning',
+    bool closeFullDay = false,
   }) async {
     await recordCashExpense(
       title: 'يومية فني: $technicianName',
@@ -392,6 +396,8 @@ class DailyLedgerService {
     required double unitPrice,
     double costPrice = 0,
     String? notes,
+    String shiftPeriod = 'morning',
+    bool closeFullDay = false,
   }) async {
     final tid = await _getTenantId();
     final total = unitPrice * quantity;
@@ -410,14 +416,15 @@ class DailyLedgerService {
           'shift_id': shift.id,
           'entry_type': entryType,
           'title': title,
-          'inventory_item_id': inventoryItemId,
+          'inventory_item_id': (inventoryItemId == null || inventoryItemId.trim().isEmpty) ? null : inventoryItemId.trim(),
           'quantity': quantity,
           'unit_price': unitPrice,
           'cost_price': costPrice,
           'total_amount': total,
           'account_id': account.id,
-          'created_by': _db.auth.currentUser?.id,
-          'notes': notes,
+          if (_db.auth.currentUser?.id != null && _db.auth.currentUser!.id.isNotEmpty) 'created_by': _db.auth.currentUser!.id,
+          'notes': closeFullDay ? '' : notes,
+      'shift_period': shiftPeriod,
         })
         .select()
         .single();
@@ -434,6 +441,8 @@ class DailyLedgerService {
     return LedgerEntry.fromJson(ItemRow.from(inserted));
   }
 
+  Future<DailyShift> getOrCreateShiftByDate(String dateStr, List<PaymentAccount> accounts) async { final tid = await _getTenantId(); final ex = await _db.from('daily_shifts').select().eq('tenant_id', tid).eq('shift_date', dateStr).limit(1); if ((ex as List).isNotEmpty) return DailyShift.fromJson(ItemRow.from(ex.first as Map)); final ins = await _db.from('daily_shifts').insert({'tenant_id': tid, 'shift_date': dateStr, 'status': 'closed', 'opened_by': _db.auth.currentUser?.id, 'opening_balances': {for (final a in accounts) a.id: a.currentBalance}}).select().single(); return DailyShift.fromJson(ItemRow.from(ins)); }
+  Future<void> processRetroactiveReturn({required LedgerEntry oldEntry, required DailyShift currentShift, required PaymentAccount currentAccount, int? returnQty}) async { final qty = (returnQty ?? oldEntry.quantity).clamp(1, oldEntry.quantity); final refund = oldEntry.unitPrice * qty; if (oldEntry.inventoryItemId != null && oldEntry.inventoryItemId!.isNotEmpty) { await _adjustInventoryQty(oldEntry.inventoryItemId!, qty); } if (qty >= oldEntry.quantity) { await _db.from('daily_ledger_entries').delete().eq('id', oldEntry.id); } else { final rem = oldEntry.quantity - qty; await _db.from('daily_ledger_entries').update({'quantity': rem, 'total_amount': oldEntry.unitPrice * rem}).eq('id', oldEntry.id); } await addEntry(shift: currentShift, account: currentAccount, entryType: 'expense', title: 'مرتجع: ${oldEntry.title}', unitPrice: refund, notes: 'خصم مرتجع بأثر رجعي'); }
   Future<void> deleteEntry(LedgerEntry entry) async {
     await _revertEntryEffects(entry);
     await _db.from('daily_ledger_entries').delete().eq('id', entry.id);
@@ -537,6 +546,8 @@ class DailyLedgerService {
     required List<PaymentAccount> accounts,
     required Map<String, double> actualBalances,
     String? notes,
+    String shiftPeriod = 'morning',
+    bool closeFullDay = false,
   }) async {
     final tid = await _getTenantId();
     final expected = {for (final a in accounts) a.id: a.currentBalance};
@@ -558,7 +569,8 @@ class DailyLedgerService {
       'actual_balances': actualBalances,
       'discrepancy_total': diffTotal,
       'has_discrepancy': hasDiff,
-      'notes': notes,
+      'notes': closeFullDay ? '' : notes,
+      'shift_period': shiftPeriod,
     }).eq('id', shift.id);
 
     final today = DateTime.now().toIso8601String().split('T').first;
@@ -569,6 +581,7 @@ class DailyLedgerService {
       'status': 'open',
       'opened_by': _db.auth.currentUser?.id,
       'opening_balances': actualBalances,
+      'shift_period': shiftPeriod == 'morning' ? 'evening' : 'morning',
     });
   }
 
@@ -629,5 +642,13 @@ class DailyLedgerService {
     if (partInventoryId != null && partInventoryId.isNotEmpty) {
       await _adjustInventoryQty(partInventoryId, -1);
     }
+  }
+  RealtimeChannel subscribeLedgerRealtime(void Function() onChanged) {
+    final ch = _db.channel('fixhub_ledger_realtime_');
+    for (final tbl in ['daily_ledger_entries', 'payment_accounts', 'daily_shifts']) {
+      ch.onPostgresChanges(event: PostgresChangeEvent.all, schema: 'public', table: tbl, callback: (_) => onChanged());
+    }
+    ch.subscribe();
+    return ch;
   }
 }

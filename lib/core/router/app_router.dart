@@ -1,63 +1,60 @@
+import '../../features/daily_ledger/presentation/pages/daily_ledger_page.dart';
+import '../../features/inventory/presentation/pages/recycle_bin_page.dart';
 // lib/core/router/app_router.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/activity_log/presentation/pages/activity_log_page.dart';
-import '../../features/admin/presentation/pages/admin_dashboard_page.dart';
-import '../../features/admin/presentation/pages/device_reset_request_page.dart';
-import '../../features/auth/data/models/tenant.dart';
+import '../../features/inventory/data/models/inventory_item.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/pin_lock_page.dart';
 import '../../features/auth/presentation/pages/reset_password_page.dart';
 import '../../features/auth/presentation/pages/signup_page.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
-import '../../features/cloud_sync/presentation/pages/cloud_sync_page.dart';
-import '../../features/daily_ledger/presentation/pages/daily_ledger_page.dart';
-import '../../features/delivery/presentation/pages/delivery_detail_page.dart';
-import '../../features/delivery/presentation/pages/delivery_page.dart';
-import '../../features/devices/presentation/pages/devices_page.dart';
-import '../../features/expenses/presentation/screens/expense_form_screen.dart';
-import '../../features/expenses/presentation/screens/expenses_list_screen.dart';
-import '../../features/home/presentation/pages/home_dashboard_page.dart';
-import '../../features/inventory/data/models/inventory_item.dart';
+import '../../features/onboarding/presentation/pages/onboarding_page.dart';
+import '../../features/receiving/presentation/pages/receiving_wizard_page.dart';
+import '../../features/onboarding/presentation/pages/splash_page.dart';
+import '../../features/receipts/presentation/pages/receipt_detail_page.dart';
+import '../../features/receipts/presentation/pages/receipts_list_page.dart';
 import '../../features/inventory/presentation/pages/inventory_detail_page.dart';
 import '../../features/inventory/presentation/pages/inventory_form_page.dart';
 import '../../features/inventory/presentation/pages/inventory_list_page.dart';
-import '../../features/inventory/presentation/pages/recycle_bin_page.dart';
-import '../../features/invitations/presentation/pages/invitations_page.dart';
-import '../../features/onboarding/presentation/pages/onboarding_page.dart';
-import '../../features/onboarding/presentation/pages/splash_page.dart';
+import '../../features/suppliers/data/models/supplier.dart';
 import '../../features/pos/presentation/pages/pos_screen.dart';
 import '../../features/pos/presentation/pages/shop_dashboard_page.dart';
-import '../../features/receipts/presentation/pages/receipt_detail_page.dart';
-import '../../features/receipts/presentation/pages/receipts_list_page.dart';
-import '../../features/receiving/presentation/pages/receiving_wizard_page.dart';
-import '../../features/reports/presentation/pages/reports_page.dart';
-import '../../features/scanner/presentation/pages/scanner_page.dart';
-import '../../features/settings/presentation/pages/about_page.dart';
-import '../../features/settings/presentation/pages/backup_settings_page.dart';
-import '../../features/settings/presentation/pages/issue_templates_page.dart';
-import '../../features/settings/presentation/pages/language_settings_page.dart';
-import '../../features/settings/presentation/pages/security_settings_page.dart';
-import '../../features/settings/presentation/pages/settings_page.dart';
-import '../../features/settings/presentation/pages/shop_info_page.dart';
-import '../../features/settings/presentation/pages/subscription_settings_page.dart';
-import '../../features/settings/presentation/pages/theme_settings_page.dart';
-import '../../features/settings/presentation/pages/whatsapp_settings_page.dart';
+import '../../features/suppliers/presentation/pages/supplier_detail_page.dart';
+import '../../features/suppliers/presentation/pages/supplier_form_page.dart';
+import '../../features/suppliers/presentation/pages/suppliers_list_page.dart';
 import '../../features/staff/data/models/staff_member.dart';
 import '../../features/staff/presentation/pages/staff_detail_page.dart';
 import '../../features/staff/presentation/pages/staff_form_page.dart';
 import '../../features/staff/presentation/pages/staff_list_page.dart';
-import '../../features/suppliers/data/models/supplier.dart';
-import '../../features/suppliers/presentation/pages/supplier_detail_page.dart';
-import '../../features/suppliers/presentation/pages/supplier_form_page.dart';
-import '../../features/suppliers/presentation/pages/suppliers_list_page.dart';
-import '../../features/tracking/presentation/pages/tracking_detail_page.dart';
+import '../../features/expenses/presentation/screens/expenses_list_screen.dart';
+import '../../features/expenses/presentation/screens/expense_form_screen.dart';
+import '../../features/delivery/presentation/pages/delivery_page.dart';
+import '../../features/delivery/presentation/pages/delivery_detail_page.dart';
+import '../../features/reports/presentation/pages/reports_page.dart';
+import '../../features/scanner/presentation/pages/scanner_page.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/settings/presentation/pages/shop_info_page.dart';
+import '../../features/settings/presentation/pages/whatsapp_settings_page.dart';
+import '../../features/settings/presentation/pages/issue_templates_page.dart';
+import '../../features/settings/presentation/pages/language_settings_page.dart';
+import '../../features/settings/presentation/pages/theme_settings_page.dart';
+import '../../features/settings/presentation/pages/security_settings_page.dart';
+import '../../features/settings/presentation/pages/backup_settings_page.dart';
+import '../../features/settings/presentation/pages/subscription_settings_page.dart';
+import '../../features/settings/presentation/pages/about_page.dart';
+import '../../features/activity_log/presentation/pages/activity_log_page.dart';
+import '../../features/admin/presentation/pages/admin_dashboard_page.dart';
+import '../../features/admin/presentation/pages/device_reset_request_page.dart';
+import '../../features/devices/presentation/pages/devices_page.dart';
+import '../../features/invitations/presentation/pages/invitations_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
-import '../../features/wallets/presentation/pages/wallets_home_page.dart';
+import '../../features/tracking/presentation/pages/tracking_detail_page.dart';
+import '../../features/cloud_sync/presentation/pages/cloud_sync_page.dart';
 import '../providers/onboarding_provider.dart';
 import 'app_placeholder_pages.dart';
 import 'main_shell.dart';
@@ -86,10 +83,10 @@ class AppRouter {
         if (location == RouteNames.splash) return null;
 
         final onboardingDone = ref.read(onboardingProvider);
-        final authAsync = ref.read(authProvider);
-        final auth = authAsync.valueOrNull;
-        final isLoggedIn = auth?.isAuthenticated ?? false;
-        final isAuthLoading = authAsync.isLoading || (auth?.isLoading ?? false);
+        final authState = ref.read(authProvider);
+        final isLoggedIn = authState.valueOrNull?.isAuthenticated ?? false;
+        final isAuthLoading =
+            authState.isLoading || (authState.valueOrNull?.isLoading ?? false);
 
         if (!onboardingDone) {
           if (location != RouteNames.onboarding) {
@@ -105,7 +102,8 @@ class AppRouter {
         if (isAuthLoading) return null;
 
         if (location == RouteNames.home &&
-            (auth == null || auth.status == AuthStatus.unknown)) {
+            (authState.valueOrNull == null ||
+                authState.valueOrNull?.status == AuthStatus.unknown)) {
           return null;
         }
 
@@ -127,54 +125,6 @@ class AppRouter {
 
         if (isLoggedIn && isAuthRoute) {
           return RouteNames.home;
-        }
-
-        // ─── 1. حماية لوحة الأدمن على حساب الأدمن فقط ───
-        final isAdmin = auth?.user?.isAdmin ?? false;
-        if (location == '/admin' && !isAdmin) {
-          return RouteNames.home;
-        }
-
-        // ─── 2. قفل الدخول إذا انتهى الاشتراك أو تعطلت الورشة ───
-        final tenant = auth?.tenant;
-        const allowedWhenExpired = <String>{
-          RouteNames.subscription,
-          '/settings/subscription',
-          '/device-reset-request',
-        };
-
-        if (!isAdmin &&
-            tenant != null &&
-            !(auth?.isSubscriptionValid ?? true) &&
-            !allowedWhenExpired.contains(location)) {
-          return RouteNames.subscription;
-        }
-
-        // ─── 3. تقييد المسارات حسب الأوضاع الخمسة المفعّلة ───
-        if (!isAdmin && tenant != null) {
-          final hasWallets = tenant.hasMode(TenantModes.wallets);
-          final hasSales = tenant.hasMode(TenantModes.salesOnly) ||
-              tenant.hasMode(TenantModes.separated) ||
-              tenant.hasMode(TenantModes.integrated);
-          final hasMaintenance = tenant.hasMode(TenantModes.maintenanceOnly) ||
-              tenant.hasMode(TenantModes.separated) ||
-              tenant.hasMode(TenantModes.integrated);
-
-          if (location.startsWith(RouteNames.wallets) && !hasWallets) {
-            return RouteNames.home;
-          }
-          if ((location.startsWith('/shop') ||
-                  location.startsWith('/pos') ||
-                  location.startsWith(RouteNames.salesInventory)) &&
-              !hasSales) {
-            return RouteNames.home;
-          }
-          if ((location.startsWith(RouteNames.receipts) ||
-                  location.startsWith(RouteNames.inventory) ||
-                  location.startsWith(RouteNames.delivery)) &&
-              !hasMaintenance) {
-            return RouteNames.home;
-          }
         }
 
         return null;
@@ -243,13 +193,6 @@ class AppRouter {
               path: '/shop',
               name: 'shop',
               builder: (context, state) => const ShopDashboardPage(),
-              routes: [
-                GoRoute(
-                  path: 'pos',
-                  name: 'shopPos',
-                  builder: (context, state) => const PosScreen(),
-                ),
-              ],
             ),
           ],
         ),
@@ -300,10 +243,14 @@ class AppRouter {
         StatefulShellBranch(
           routes: [
             GoRoute(
+              path: RouteNames.pos,
+              name: 'pos',
+              builder: (context, state) => const PosScreen(),
+            ),
+            GoRoute(
               path: RouteNames.inventory,
               name: 'inventory',
-              builder: (context, state) =>
-                  const InventoryListPage(isShopMode: false),
+              builder: (context, state) => const InventoryListPage(isShopMode: false),
               routes: [
                 GoRoute(
                   path: 'edit',
@@ -334,12 +281,10 @@ class AppRouter {
             GoRoute(
               path: RouteNames.salesInventory,
               name: 'salesInventory',
-              builder: (context, state) =>
-                  const InventoryListPage(isShopMode: true),
+              builder: (context, state) => const InventoryListPage(isShopMode: true),
             ),
           ],
         ),
-
         // 5: Expenses
         StatefulShellBranch(
           routes: [
@@ -460,12 +405,6 @@ class AppRouter {
 
     // Routes خارج الـ Shell
     GoRoute(
-      path: '/pos',
-      name: 'pos',
-      builder: (context, state) => const PosScreen(),
-    ),
-
-    GoRoute(
       path: RouteNames.suppliers,
       name: 'suppliers',
       builder: (context, state) => const SuppliersListPage(),
@@ -575,19 +514,7 @@ class AppRouter {
     ),
 
     GoRoute(
-      path: RouteNames.wallets,
-      name: 'wallets',
-      builder: (context, state) => const WalletsHomePage(),
-    ),
-
-    GoRoute(
-      path: RouteNames.recycleBin,
-      name: 'recycleBin',
-      builder: (context, state) => const RecycleBinPage(),
-    ),
-
-    GoRoute(
-      path: RouteNames.backup,
+      path: RouteNames.recycleBin, name: 'recycleBin', builder: (context, state) => const RecycleBinPage()), GoRoute(path: RouteNames.backup,
       name: 'backup',
       builder: (context, state) => const BackupSettingsPage(),
     ),

@@ -1,271 +1,128 @@
-﻿// lib/core/router/main_shell.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/settings/presentation/pages/theme_settings_page.dart';
+import '../constants/app_breakpoints.dart';
 import '../localization/locale_provider.dart';
-import '../update_checker.dart';
-import 'route_names.dart';
+import '../services/settings_service.dart';
+import '../../features/settings/data/models/app_settings.dart';
+import '../../shared/widgets/adaptive_nav_bar.dart';
+import 'nav_tabs.dart';
 
-class MainShell extends ConsumerStatefulWidget {
+class MainShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
-
-  const MainShell({
-    super.key,
-    required this.navigationShell,
-  });
-
+  const MainShell({super.key, required this.navigationShell});
   @override
-  ConsumerState<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends ConsumerState<MainShell> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateChecker.checkForUpdate(context);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isMobile = AppBreakpoints.isMobile(context);
     return Scaffold(
-      appBar: _buildUnifiedAppBar(context, ref, widget.navigationShell),
-      drawer: _buildUnifiedDrawer(context, widget.navigationShell),
-      body: widget.navigationShell,
+      appBar: isMobile ? AppBar(title: const Text('FixHub'), centerTitle: true) : null,
+      drawer: isMobile ? _FixHubMobileDrawer(currentIndex: navigationShell.currentIndex, onSelectIndex: (index) => _onTabSelected(context, index)) : null,
+      body: navigationShell,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
   }
-}
-
-class MainShellRailWrapper extends ConsumerStatefulWidget {
-  final StatefulNavigationShell navigationShell;
-
-  const MainShellRailWrapper({
-    super.key,
-    required this.navigationShell,
-  });
-
-  @override
-  ConsumerState<MainShellRailWrapper> createState() =>
-      _MainShellRailWrapperState();
-}
-
-class _MainShellRailWrapperState extends ConsumerState<MainShellRailWrapper> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateChecker.checkForUpdate(context);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: _buildUnifiedAppBar(context, ref, widget.navigationShell),
-      drawer: _buildUnifiedDrawer(context, widget.navigationShell),
-      body: widget.navigationShell,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-    );
+  void _onTabSelected(BuildContext context, int index) {
+    Navigator.of(context).pop();
+    navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
   }
 }
 
-const _navTitles = [
-  'الرئيسية',
-  'المبيعات',
-  'الإيصالات',
-  'مخزن الصيانة',
-  'مخزن المبيعات',
-  'المصاريف',
-  'التسليم',
-  'التقارير',
-  'الإعدادات',
-];
-
-const _navIcons = [
-  Icons.dashboard_outlined,
-  Icons.point_of_sale_outlined,
-  Icons.receipt_long_outlined,
-  Icons.build_outlined,
-  Icons.inventory_2_outlined,
-  Icons.money_off_outlined,
-  Icons.local_shipping_outlined,
-  Icons.bar_chart_outlined,
-  Icons.settings_outlined,
-];
-
-PreferredSizeWidget _buildUnifiedAppBar(
-  BuildContext context,
-  WidgetRef ref,
-  StatefulNavigationShell navigationShell,
-) {
-  final scheme = Theme.of(context).colorScheme;
-  final currentIndex = navigationShell.currentIndex;
-  final title = currentIndex < _navTitles.length
-      ? _navTitles[currentIndex]
-      : 'تكة - TAKKA';
-
-  return AppBar(
-    leading: Builder(
-      builder: (ctx) => IconButton(
-        icon: const Icon(Icons.menu),
-        tooltip: 'القائمة',
-        onPressed: () => Scaffold.of(ctx).openDrawer(),
-      ),
-    ),
-    title: Text(title),
-    backgroundColor: scheme.surfaceContainer,
-    actions: [
-      IconButton(
-        icon: const Icon(Icons.palette_outlined),
-        tooltip: 'إعدادات المظهر',
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const ThemeSettingsPage(),
-            ),
-          );
-        },
-      ),
-      IconButton(
-        icon: const Icon(Icons.language),
-        tooltip: 'تغيير اللغة',
-        onPressed: () {
-          ref.read(localeProvider.notifier).toggleLocale();
-        },
-      ),
-    ],
-  );
-}
-
-Widget _buildUnifiedDrawer(
-  BuildContext context,
-  StatefulNavigationShell navigationShell,
-) {
-  final scheme = Theme.of(context).colorScheme;
-  final currentIndex = navigationShell.currentIndex;
-
-  return Drawer(
-    child: ListView(
-      padding: EdgeInsets.zero,
-      children: [
-        DrawerHeader(
-          decoration: BoxDecoration(color: scheme.primaryContainer),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.asset(
-                  'assets/icon/takka_logo.png',
-                  width: 48,
-                  height: 48,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'تكة - TAKKA',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: scheme.onPrimaryContainer,
-                    ),
-              ),
-              Text(
-                'إدارة المحل والصيانة',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onPrimaryContainer,
-                    ),
-              ),
-            ],
-          ),
-        ),
-        // كل الأقسام الأساسية (من 0 إلى 8)
-        ...List.generate(_navTitles.length, (index) {
-          final isSelected = currentIndex == index;
-          return ListTile(
-            leading: Icon(
-              _navIcons[index],
-              color: isSelected ? scheme.primary : null,
-            ),
-            title: Text(
-              _navTitles[index],
-              style: TextStyle(
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                color: isSelected ? scheme.primary : null,
-              ),
-            ),
-            selected: isSelected,
-            selectedTileColor: scheme.primaryContainer.withValues(alpha: 0.4),
-            onTap: () {
-              Navigator.pop(context);
-              navigationShell.goBranch(
-                index,
-                initialLocation: index == currentIndex,
-              );
-            },
-          );
-        }),
-        const Divider(),
-        // المحافظ الإلكترونية
-        ListTile(
-          leading: const Icon(Icons.account_balance_wallet_outlined),
-          title: const Text('المحافظ الإلكترونية'),
-          subtitle: const Text('فودافون كاش، إنستا باي، الليمت والعمولة'),
-          onTap: () {
-            Navigator.pop(context);
-            context.push(RouteNames.wallets);
-          },
-        ),
-        // سلة المهملات
-        ListTile(
-          leading: const Icon(Icons.delete_outline),
-          title: const Text('سلة المهملات'),
-          onTap: () {
-            Navigator.pop(context);
-            context.push(RouteNames.recycleBin);
-          },
-        ),
-      ],
-    ),
-  );
-}
-
-class AppBarBuilder {
-  AppBarBuilder._();
-
-  static PreferredSizeWidget? build(
-    BuildContext context, {
-    required String location,
-    List<Widget>? extraActions,
-  }) {
+class _FixHubMobileDrawer extends ConsumerWidget {
+  final int currentIndex;
+  final ValueChanged<int> onSelectIndex;
+  const _FixHubMobileDrawer({required this.currentIndex, required this.onSelectIndex});
+  static const Set<String> _salesKeys = {'shop', 'sales_inventory'};
+  static const Set<String> _maintenanceKeys = {'receipts', 'inventory', 'delivery'};
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(appSettingsNotifierProvider).valueOrNull ?? AppSettings.empty;
+    final langCode = ref.watch(localeProvider).languageCode;
     final scheme = Theme.of(context).colorScheme;
-    final title = _titleForLocation(location);
-
-    return AppBar(
-      title: Text(title),
-      backgroundColor: scheme.surfaceContainer,
-      actions: [
-        if (extraActions != null) ...extraActions,
-      ],
+    final entries = <MapEntry<int, NavTab>>[];
+    for (var i = 0; i < NavTabs.main.length; i++) {
+      final tab = NavTabs.main[i];
+      if (!settings.enableSales && _salesKeys.contains(tab.key)) continue;
+      if (!settings.enableMaintenance && _maintenanceKeys.contains(tab.key)) continue;
+      entries.add(MapEntry(i, tab));
+    }
+    return Drawer(
+      child: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              color: scheme.primaryContainer,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.build_circle_outlined, size: 34, color: scheme.onPrimaryContainer),
+                  const SizedBox(height: 10),
+                  Text('FixHub', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold, color: scheme.onPrimaryContainer)),
+                  const SizedBox(height: 4),
+                  Text(langCode == 'ar' ? 'إدارة المبيعات والصيانة' : 'Sales & Workshop Hub', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onPrimaryContainer)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            Expanded(
+              child: ListView.builder(
+                itemCount: entries.length,
+                itemBuilder: (context, idx) {
+                  final entry = entries[idx];
+                  final selected = entry.key == currentIndex;
+                  final label = entry.value.label(langCode);
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      selected: selected,
+                      selectedTileColor: scheme.secondaryContainer,
+                      leading: Icon(selected ? entry.value.activeIcon : entry.value.icon),
+                      title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: selected ? FontWeight.bold : FontWeight.w500)),
+                      onTap: () => onSelectIndex(entry.key),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
+}
 
-  static String _titleForLocation(String location) {
-    if (location.contains('/shop')) return 'المبيعات';
-    if (location.contains('/receipts')) return 'الإيصالات';
-    if (location.contains('/sales-inventory')) return 'مخزن المبيعات';
-    if (location.contains('/inventory')) return 'مخزن الصيانة';
-    if (location.contains('/expenses')) return 'المصاريف';
-    if (location.contains('/delivery')) return 'التسليم';
-    if (location.contains('/reports')) return 'التقارير';
-    if (location.contains('/settings')) return 'الإعدادات';
-    return 'تكة - TAKKA';
+class MainShellRailWrapper extends ConsumerWidget {
+  final StatefulNavigationShell navigationShell;
+  const MainShellRailWrapper({super.key, required this.navigationShell});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isMobile = AppBreakpoints.getDeviceType(context) == DeviceType.mobile;
+    if (isMobile) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('FixHub')),
+        drawer: _FixHubMobileDrawer(
+          currentIndex: navigationShell.currentIndex,
+          onSelectIndex: (index) {
+            Navigator.of(context).pop();
+            navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+          },
+        ),
+        body: navigationShell,
+      );
+    }
+    return Scaffold(
+      body: Row(
+        children: [
+          AdaptiveNavBar(
+            currentIndex: navigationShell.currentIndex,
+            onTabSelected: (index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex),
+          ),
+          Expanded(child: navigationShell),
+        ],
+      ),
+    );
   }
 }

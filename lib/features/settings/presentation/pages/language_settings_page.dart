@@ -27,7 +27,7 @@ class LanguageSettingsPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('اللغة'),
+        title: Text(currentLocale.languageCode == 'ar' ? 'اللغة' : 'Language'),
         centerTitle: false,
       ),
       body: LayoutBuilder(

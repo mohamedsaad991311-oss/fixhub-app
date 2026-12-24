@@ -1,25 +1,29 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="تكة - TAKKA | نظام إدارة محلات صيانة وبيع الموبايل والمحافظ">
+  <meta name="description" content="FixHub - Repair Shop Management System">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FixHub">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="تكة - TAKKA">
+  <meta name="apple-mobile-web-app-title" content="fixhub_app">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>تكة - TAKKA</title>
+  <title>FixHub</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="FixHub">
   <link rel="manifest" href="manifest.json">
 
-  <!-- âœ… Ø§Ù„ØªØ¹Ø¯ÙŠÙ„ Ø§Ù„Ø¨Ø³ÙŠØ· ÙˆØ§Ù„Ø¢Ù…Ù†: Ù…Ù†Ø¹ Ø£ÙŠ Ù‡ÙˆØ§Ù…Ø´ Ø§ÙØªØ±Ø§Ø¶ÙŠØ© -->
+  <!-- ✅ التعديل البسيط والآمن: منع أي هوامش افتراضية -->
   <style>
     body {
       margin: 0;
@@ -29,5 +33,8 @@
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
+<script>
+    window.addEventListener('beforeinstallprompt', (e) => { window.__fixhubInstallPrompt = e; });
+  </script>
 </body>
 </html>

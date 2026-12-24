@@ -1,8 +1,7 @@
-// lib/features/receipts/presentation/widgets/receipt_edit_sheet.dart
+﻿// lib/features/receipts/presentation/widgets/receipt_edit_sheet.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'receipt_edit_sheet.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/services/receipt_service.dart';
 import '../../data/models/receipt.dart';
