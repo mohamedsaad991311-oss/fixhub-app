@@ -5,9 +5,22 @@ echo ========================================
 echo    TAKKA Auto Release Builder
 echo ========================================
 echo.
-set /p VER=Enter new version (example: 1.0.3): 
+:ask_ver
+set VER=
+set /p VER=Enter new version (example: 1.0.4): 
+set VER=%VER: =%
+if "%VER%"=="" (
+    echo ERROR: Version cannot be empty! Please try again.
+    goto ask_ver
+)
+echo.
 set /p NOTES=Enter release notes (or press Enter): 
-if "%NOTES%"=="" set NOTES=TAKKA Update
+if "TAKKA Update"=="" set NOTES=TAKKA Update
+echo.
+echo [0/4] Pushing pubspec.yaml to GitHub...
+git add pubspec.yaml
+git commit -m "chore: release v%VER%"
+git push
 echo.
 echo [1/4] Building Android APK...
 call flutter build apk --release
@@ -22,7 +35,7 @@ echo [3/4] Compiling Inno Setup...
 if errorlevel 1 (echo ERROR: Inno Setup failed & pause & exit /b 1)
 echo.
 echo [4/4] Uploading Release v%VER% to GitHub...
-gh release create "v%VER%" "Output\TAKKA-Setup.exe" "build\app\outputs\flutter-apk\app-release.apk" --title "TAKKA v%VER%" --notes "%NOTES%"
+gh release create "v%VER%" "Output\TAKKA-Setup.exe" "build\app\outputs\flutter-apk\app-release.apk" --title "TAKKA v%VER%" --notes "TAKKA Update"
 if errorlevel 1 (echo ERROR: GitHub upload failed & pause & exit /b 1)
 echo.
 git checkout -- Output/TAKKA-Setup.exe >nul 2>&1
