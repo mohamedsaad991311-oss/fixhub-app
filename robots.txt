@@ -1,0 +1,3 @@
+User-agent: *  
+Allow: /  
+Sitemap: https://mohamedsaad991311-oss.github.io/fixhub-app/sitemap.xml 
