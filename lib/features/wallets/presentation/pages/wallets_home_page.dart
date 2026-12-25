@@ -7,8 +7,6 @@ import '../providers/wallet_provider.dart';
 import 'add_edit_line_page.dart';
 import 'new_transaction_page.dart';
 
-enum WalletViewMode { largeCards, compactGrid, fastList }
-
 class WalletsHomePage extends ConsumerStatefulWidget {
   const WalletsHomePage({super.key});
 
@@ -20,9 +18,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
   final _searchCtrl = TextEditingController();
   String _searchQuery = '';
   final Set<String> _pinnedIds = {};
-  final Set<String> _manuallyArchivedIds = {};
-  WalletViewMode _viewMode = WalletViewMode.largeCards;
-  bool _showArchivedTab = false;
 
   String _fmtBal(double value) =>
       NumberFormat('#,##0.00', 'en_US').format(value);
@@ -31,10 +26,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
-  }
-
-  bool _isArchived(WalletLine line) {
-    return _manuallyArchivedIds.contains(line.id);
   }
 
   void _togglePin(String lineId) {
@@ -47,60 +38,9 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
     });
   }
 
-  void _toggleArchive(WalletLine line) {
-    setState(() {
-      if (_manuallyArchivedIds.contains(line.id)) {
-        _manuallyArchivedIds.remove(line.id);
-      } else {
-        _manuallyArchivedIds.add(line.id);
-        _pinnedIds.remove(line.id);
-      }
-    });
-  }
-
-  void _cycleViewMode() {
-    setState(() {
-      switch (_viewMode) {
-        case WalletViewMode.largeCards:
-          _viewMode = WalletViewMode.compactGrid;
-          break;
-        case WalletViewMode.compactGrid:
-          _viewMode = WalletViewMode.fastList;
-          break;
-        case WalletViewMode.fastList:
-          _viewMode = WalletViewMode.largeCards;
-          break;
-      }
-    });
-  }
-
-  IconData _viewModeIcon() {
-    switch (_viewMode) {
-      case WalletViewMode.largeCards:
-        return Icons.view_agenda_outlined;
-      case WalletViewMode.compactGrid:
-        return Icons.grid_view_rounded;
-      case WalletViewMode.fastList:
-        return Icons.view_list_rounded;
-    }
-  }
-
-  String _viewModeTooltip() {
-    switch (_viewMode) {
-      case WalletViewMode.largeCards:
-        return 'تبديل العرض (حالي: كروت كبيرة)';
-      case WalletViewMode.compactGrid:
-        return 'تبديل العرض (حالي: كروت مصغرة)';
-      case WalletViewMode.fastList:
-        return 'تبديل العرض (حالي: قائمة سريعة)';
-    }
-  }
-
   List<WalletLine> _filterAndSort(List<WalletLine> allLines) {
     final q = _searchQuery.trim().toLowerCase();
     final filtered = allLines.where((line) {
-      final archived = _isArchived(line);
-      if (archived != _showArchivedTab) return false;
       if (q.isEmpty) return true;
       final name = (line.displayName ?? '').toLowerCase();
       final phone = line.phoneNumber.toLowerCase();
@@ -113,7 +53,8 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
       final bPinned = _pinnedIds.contains(b.id);
       if (aPinned && !bPinned) return -1;
       if (!aPinned && bPinned) return 1;
-      return a.providerName.compareTo(b.providerName);
+      return (a.displayName ?? a.providerName)
+          .compareTo(b.displayName ?? b.providerName);
     });
 
     return filtered;
@@ -127,22 +68,103 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
     ref.invalidate(walletLinesProvider);
   }
 
-  Future<void> _openTx(WalletLine line, String txType) async {
+  Future<void> _openTopUpDialog(WalletLine line) async {
+    final amountCtrl = TextEditingController();
+    String selectedSource = 'المندوب';
+
+    final sources = [
+      'المندوب',
+      'الكارت الأصفر (فوري)',
+      'فودافون كاش (سحب)',
+    ];
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: AlertDialog(
+            title: Text(
+              'زيادة رصيد: ${(line.displayName?.isNotEmpty ?? false) ? line.displayName : line.providerName}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: amountCtrl,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'المبلغ المضاف (ج.م)',
+                    border: OutlineInputBorder(),
+                    prefixIcon: Icon(Icons.payments_outlined),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'مصدر الرصيد:',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+                const SizedBox(height: 8),
+                ...sources.map(
+                  (src) => RadioListTile<String>(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(src, style: const TextStyle(fontSize: 14)),
+                    value: src,
+                    groupValue: selectedSource,
+                    onChanged: (v) {
+                      if (v != null) {
+                        setDialogState(() => selectedSource = v);
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('إلغاء'),
+              ),
+              FilledButton.icon(
+                icon: const Icon(Icons.add_circle_outline, size: 18),
+                label: const Text('متابعة الشحن'),
+                onPressed: () => Navigator.pop(ctx, true),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
     await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => NewTransactionPage(
           initialLine: line,
-          initialTxType: txType,
+          initialTxType: 'deposit',
         ),
       ),
     );
     ref.invalidate(walletLinesProvider);
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('تم فتح شحن المكنة (المصدر: $selectedSource)'),
+        ),
+      );
+    }
   }
 
   Future<void> _confirmAndDelete(WalletLine line) async {
     final name = (line.displayName != null && line.displayName!.isNotEmpty)
-        ? '${line.providerName} - ${line.displayName}'
+        ? line.displayName!
         : line.providerName;
 
     final confirmed = await showDialog<bool>(
@@ -150,10 +172,8 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          title: const Text('تأكيد حذف المحفظة'),
-          content: Text(
-            'هل أنت متأكد من حذف "$name" (${line.phoneNumber}) نهائياً؟\nسيتم حذف سجل العمليات المرتبط بها أيضاً.',
-          ),
+          title: const Text('تأكيد حذف المكنة'),
+          content: Text('هل أنت متأكد من حذف "$name" نهائياً؟'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
@@ -162,7 +182,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('حذف نهائياً'),
+              child: const Text('حذف'),
             ),
           ],
         ),
@@ -174,13 +194,12 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
     try {
       await ref.read(walletRepositoryProvider).deleteLine(line.id);
       _pinnedIds.remove(line.id);
-      _manuallyArchivedIds.remove(line.id);
       ref.invalidate(walletLinesProvider);
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('تم حذف المحفظة بنجاح'),
+            content: Text('تم حذف المكنة بنجاح'),
             backgroundColor: Colors.green,
           ),
         );
@@ -189,7 +208,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('فشل حذف المحفظة: $e'),
+            content: Text('فشل حذف المكنة: $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -206,14 +225,9 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
       child: Scaffold(
         backgroundColor: const Color(0xFFF6F7F9),
         appBar: AppBar(
-          title: const Text('محافظ تكة الإلكترونية'),
+          title: const Text('الماكينات'),
           centerTitle: false,
           actions: [
-            IconButton(
-              icon: Icon(_viewModeIcon()),
-              tooltip: _viewModeTooltip(),
-              onPressed: _cycleViewMode,
-            ),
             IconButton(
               icon: const Icon(Icons.refresh),
               tooltip: 'تحديث',
@@ -230,7 +244,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
             ref.invalidate(walletLinesProvider);
           },
           icon: const Icon(Icons.add),
-          label: const Text('إضافة خط'),
+          label: const Text('إضافة مكنة'),
         ),
         body: SafeArea(
           child: linesAsync.when(
@@ -242,7 +256,7 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'حصل خطأ في تحميل الخطوط:\n$err',
+                      'حصل خطأ في تحميل الماكينات:\n$err',
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 12),
@@ -256,9 +270,6 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
               ),
             ),
             data: (allLines) {
-              final activeCount = allLines.where((l) => !_isArchived(l)).length;
-              final archivedCount =
-                  allLines.where((l) => _isArchived(l)).length;
               final lines = _filterAndSort(allLines);
 
               return Column(
@@ -266,62 +277,32 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
                   Container(
                     color: Colors.white,
                     padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                    child: Column(
-                      children: [
-                        TextField(
-                          controller: _searchCtrl,
-                          onChanged: (v) => setState(() => _searchQuery = v),
-                          decoration: InputDecoration(
-                            hintText: 'ابحث بالاسم أو رقم الخط أو الشركة...',
-                            prefixIcon: const Icon(Icons.search),
-                            suffixIcon: _searchQuery.isNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.clear),
-                                    onPressed: () {
-                                      _searchCtrl.clear();
-                                      setState(() => _searchQuery = '');
-                                    },
-                                  )
-                                : null,
-                            filled: true,
-                            fillColor: const Color(0xFFF3F4F6),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
+                    child: TextField(
+                      controller: _searchCtrl,
+                      onChanged: (v) => setState(() => _searchQuery = v),
+                      decoration: InputDecoration(
+                        hintText: 'ابحث باسم المكنة...',
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: _searchQuery.isNotEmpty
+                            ? IconButton(
+                                icon: const Icon(Icons.clear),
+                                onPressed: () {
+                                  _searchCtrl.clear();
+                                  setState(() => _searchQuery = '');
+                                },
+                              )
+                            : null,
+                        filled: true,
+                        fillColor: const Color(0xFFF3F4F6),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: ChoiceChip(
-                                label: Center(
-                                  child: Text('النشطة ($activeCount)'),
-                                ),
-                                selected: !_showArchivedTab,
-                                onSelected: (_) =>
-                                    setState(() => _showArchivedTab = false),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: ChoiceChip(
-                                label: Center(
-                                  child: Text('مؤرشفة ($archivedCount)'),
-                                ),
-                                selected: _showArchivedTab,
-                                onSelected: (_) =>
-                                    setState(() => _showArchivedTab = true),
-                              ),
-                            ),
-                          ],
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
                         ),
-                      ],
+                      ),
                     ),
                   ),
                   const Divider(height: 1),
@@ -334,19 +315,15 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
-                                    _showArchivedTab
-                                        ? Icons.archive_outlined
-                                        : Icons.account_balance_wallet_outlined,
+                                    Icons.point_of_sale_outlined,
                                     size: 56,
                                     color: Colors.grey.shade500,
                                   ),
                                   const SizedBox(height: 12),
                                   Text(
                                     _searchQuery.isNotEmpty
-                                        ? 'لا توجد نتائج مطابقة للبحث'
-                                        : (_showArchivedTab
-                                            ? 'لا توجد محافظ مؤرشفة حالياً'
-                                            : 'مفيش خطوط محافظ مضافة لسه'),
+                                        ? 'لا توجد ماكينات مطابقة للبحث'
+                                        : 'مفيش ماكينات مضافة لسه',
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -361,514 +338,127 @@ class _WalletsHomePageState extends ConsumerState<WalletsHomePage> {
                               ref.invalidate(walletLinesProvider);
                               await ref.read(walletLinesProvider.future);
                             },
-                            child: _buildLinesView(lines),
+                            child: ListView.separated(
+                              padding:
+                                  const EdgeInsets.fromLTRB(12, 10, 12, 90),
+                              itemCount: lines.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 6),
+                              itemBuilder: (context, index) {
+                                final line = lines[index];
+                                final name = (line.displayName != null &&
+                                        line.displayName!.isNotEmpty)
+                                    ? line.displayName!
+                                    : line.providerName;
+                                final isPinned = _pinnedIds.contains(line.id);
+                                final hasBalance = line.currentBalance > 0;
+
+                                return Card(
+                                  elevation: 0,
+                                  color: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    side: BorderSide(
+                                      color: isPinned
+                                          ? Colors.amber.shade600
+                                          : Colors.grey.shade200,
+                                      width: isPinned ? 1.5 : 1,
+                                    ),
+                                  ),
+                                  child: ListTile(
+                                    dense: true,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    leading: IconButton(
+                                      icon: Icon(
+                                        isPinned
+                                            ? Icons.push_pin
+                                            : Icons.push_pin_outlined,
+                                        size: 20,
+                                        color: isPinned
+                                            ? Colors.amber.shade800
+                                            : Colors.grey,
+                                      ),
+                                      tooltip: isPinned
+                                          ? 'إلغاء التثبيت'
+                                          : 'تثبيت المكنة',
+                                      onPressed: () => _togglePin(line.id),
+                                    ),
+                                    title: Text(
+                                      name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      'الرصيد: ${_fmtBal(line.currentBalance)} ج.م',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13,
+                                        color: hasBalance
+                                            ? Colors.green.shade800
+                                            : Colors.red.shade800,
+                                      ),
+                                    ),
+                                    trailing: Wrap(
+                                      spacing: 2,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        FilledButton.tonalIcon(
+                                          style: FilledButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
+                                            minimumSize: Size.zero,
+                                          ),
+                                          onPressed: () =>
+                                              _openTopUpDialog(line),
+                                          icon: const Icon(
+                                            Icons.add_card_outlined,
+                                            size: 16,
+                                          ),
+                                          label: const Text(
+                                            'شحن',
+                                            style: TextStyle(fontSize: 12),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.edit_outlined,
+                                            size: 20,
+                                          ),
+                                          tooltip: 'تعديل المكنة',
+                                          onPressed: () => _openEdit(line),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                            color: Colors.red,
+                                            size: 20,
+                                          ),
+                                          tooltip: 'حذف المكنة',
+                                          onPressed: () =>
+                                              _confirmAndDelete(line),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                   ),
                 ],
               );
             },
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLinesView(List<WalletLine> lines) {
-    switch (_viewMode) {
-      case WalletViewMode.largeCards:
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-          itemCount: lines.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final line = lines[index];
-            return _WalletLineCard(
-              line: line,
-              fmtBal: _fmtBal,
-              isPinned: _pinnedIds.contains(line.id),
-              isArchived: _isArchived(line),
-              onTogglePin: () => _togglePin(line.id),
-              onToggleArchive: () => _toggleArchive(line),
-              onEdit: () => _openEdit(line),
-              onDelete: () => _confirmAndDelete(line),
-              onTx: (txType) => _openTx(line, txType),
-            );
-          },
-        );
-      case WalletViewMode.compactGrid:
-        return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            childAspectRatio: 0.95,
-          ),
-          itemCount: lines.length,
-          itemBuilder: (context, index) {
-            final line = lines[index];
-            return _CompactWalletTile(
-              line: line,
-              fmtBal: _fmtBal,
-              isPinned: _pinnedIds.contains(line.id),
-              onTogglePin: () => _togglePin(line.id),
-              onEdit: () => _openEdit(line),
-              onDelete: () => _confirmAndDelete(line),
-              onTx: (txType) => _openTx(line, txType),
-            );
-          },
-        );
-      case WalletViewMode.fastList:
-        return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-          itemCount: lines.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 6),
-          itemBuilder: (context, index) {
-            final line = lines[index];
-            return _FastWalletRow(
-              line: line,
-              fmtBal: _fmtBal,
-              isPinned: _pinnedIds.contains(line.id),
-              isArchived: _isArchived(line),
-              onTogglePin: () => _togglePin(line.id),
-              onToggleArchive: () => _toggleArchive(line),
-              onEdit: () => _openEdit(line),
-              onDelete: () => _confirmAndDelete(line),
-              onTx: (txType) => _openTx(line, txType),
-            );
-          },
-        );
-    }
-  }
-}
-
-class _WalletLineCard extends StatelessWidget {
-  final WalletLine line;
-  final String Function(double) fmtBal;
-  final bool isPinned;
-  final bool isArchived;
-  final VoidCallback onTogglePin;
-  final VoidCallback onToggleArchive;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-  final void Function(String txType) onTx;
-
-  const _WalletLineCard({
-    required this.line,
-    required this.fmtBal,
-    required this.isPinned,
-    required this.isArchived,
-    required this.onTogglePin,
-    required this.onToggleArchive,
-    required this.onEdit,
-    required this.onDelete,
-    required this.onTx,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final title = (line.displayName != null && line.displayName!.isNotEmpty)
-        ? '${line.providerName} - ${line.displayName}'
-        : line.providerName;
-    final hasBalance = line.currentBalance > 0;
-
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: isPinned ? Colors.amber.shade600 : Colors.grey.shade200,
-          width: isPinned ? 1.6 : 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${line.phoneNumber}  •  عمولة ${line.commissionRate}%',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey.shade700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: Icon(
-                    isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                    color: isPinned ? Colors.amber.shade800 : Colors.grey,
-                  ),
-                  tooltip: isPinned ? 'إلغاء التثبيت' : 'تثبيت في الأعلى',
-                  onPressed: onTogglePin,
-                ),
-                IconButton(
-                  icon: Icon(
-                    isArchived
-                        ? Icons.unarchive_outlined
-                        : Icons.archive_outlined,
-                    color: Colors.blueGrey,
-                  ),
-                  tooltip: isArchived ? 'إرجاع للنشطة' : 'أرشفة مؤقتة',
-                  onPressed: onToggleArchive,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.edit_outlined),
-                  tooltip: 'تعديل الاسم والرقم والإعدادات',
-                  onPressed: onEdit,
-                ),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  tooltip: 'حذف المحفظة',
-                  onPressed: onDelete,
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: hasBalance
-                    ? Colors.green.withValues(alpha: 0.08)
-                    : Colors.red.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: hasBalance
-                      ? Colors.green.withValues(alpha: 0.3)
-                      : Colors.red.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.account_balance_wallet,
-                        size: 18,
-                        color: hasBalance
-                            ? Colors.green.shade700
-                            : Colors.red.shade700,
-                      ),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'الرصيد الحالي:',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Text(
-                    '${fmtBal(line.currentBalance)} ج.م',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: hasBalance
-                          ? Colors.green.shade800
-                          : Colors.red.shade800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => onTx('withdraw'),
-                    icon: const Icon(Icons.arrow_downward, size: 18),
-                    label: const Text('سحب'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => onTx('deposit'),
-                    icon: const Icon(Icons.arrow_upward, size: 18),
-                    label: const Text('إيداع'),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CompactWalletTile extends StatelessWidget {
-  final WalletLine line;
-  final String Function(double) fmtBal;
-  final bool isPinned;
-  final VoidCallback onTogglePin;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-  final void Function(String txType) onTx;
-
-  const _CompactWalletTile({
-    required this.line,
-    required this.fmtBal,
-    required this.isPinned,
-    required this.onTogglePin,
-    required this.onEdit,
-    required this.onDelete,
-    required this.onTx,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final name = (line.displayName != null && line.displayName!.isNotEmpty)
-        ? line.displayName!
-        : line.providerName;
-    final hasBalance = line.currentBalance > 0;
-
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(
-          color: isPinned ? Colors.amber.shade600 : Colors.grey.shade200,
-          width: isPinned ? 1.6 : 1,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                InkWell(
-                  onTap: onTogglePin,
-                  child: Icon(
-                    isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                    size: 16,
-                    color: isPinned ? Colors.amber.shade800 : Colors.grey,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                InkWell(
-                  onTap: onEdit,
-                  child: const Icon(Icons.edit_outlined, size: 16),
-                ),
-                const SizedBox(width: 4),
-                InkWell(
-                  onTap: onDelete,
-                  child: const Icon(
-                    Icons.delete_outline,
-                    size: 16,
-                    color: Colors.red,
-                  ),
-                ),
-              ],
-            ),
-            Text(
-              line.phoneNumber,
-              style: TextStyle(fontSize: 11, color: Colors.grey.shade600),
-            ),
-            Text(
-              '${fmtBal(line.currentBalance)} ج.م',
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: hasBalance ? Colors.green.shade800 : Colors.red.shade800,
-              ),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      minimumSize: Size.zero,
-                    ),
-                    onPressed: () => onTx('withdraw'),
-                    child: const Text('سحب', style: TextStyle(fontSize: 12)),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: OutlinedButton(
-                    style: OutlinedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      minimumSize: Size.zero,
-                    ),
-                    onPressed: () => onTx('deposit'),
-                    child: const Text('إيداع', style: TextStyle(fontSize: 12)),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FastWalletRow extends StatelessWidget {
-  final WalletLine line;
-  final String Function(double) fmtBal;
-  final bool isPinned;
-  final bool isArchived;
-  final VoidCallback onTogglePin;
-  final VoidCallback onToggleArchive;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
-  final void Function(String txType) onTx;
-
-  const _FastWalletRow({
-    required this.line,
-    required this.fmtBal,
-    required this.isPinned,
-    required this.isArchived,
-    required this.onTogglePin,
-    required this.onToggleArchive,
-    required this.onEdit,
-    required this.onDelete,
-    required this.onTx,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final name = (line.displayName != null && line.displayName!.isNotEmpty)
-        ? line.displayName!
-        : line.providerName;
-    final hasBalance = line.currentBalance > 0;
-
-    return Card(
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-        side: BorderSide(
-          color: isPinned ? Colors.amber.shade600 : Colors.grey.shade200,
-        ),
-      ),
-      child: ListTile(
-        dense: true,
-        leading: IconButton(
-          icon: Icon(
-            isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-            size: 20,
-            color: isPinned ? Colors.amber.shade800 : Colors.grey,
-          ),
-          onPressed: onTogglePin,
-        ),
-        title: Text(
-          '$name (${line.phoneNumber})',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        subtitle: Text(
-          'الرصيد: ${fmtBal(line.currentBalance)} ج.م',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: hasBalance ? Colors.green.shade800 : Colors.red.shade800,
-          ),
-        ),
-        trailing: Wrap(
-          spacing: 0,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_downward,
-                  color: Colors.teal, size: 20),
-              tooltip: 'سحب',
-              onPressed: () => onTx('withdraw'),
-            ),
-            IconButton(
-              icon: const Icon(Icons.arrow_upward,
-                  color: Colors.indigo, size: 20),
-              tooltip: 'إيداع',
-              onPressed: () => onTx('deposit'),
-            ),
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.more_vert, size: 20),
-              tooltip: 'خيارات إضافية',
-              onSelected: (value) {
-                if (value == 'edit') {
-                  onEdit();
-                } else if (value == 'archive') {
-                  onToggleArchive();
-                } else if (value == 'delete') {
-                  onDelete();
-                }
-              },
-              itemBuilder: (_) => [
-                const PopupMenuItem(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(Icons.edit_outlined, size: 18),
-                      SizedBox(width: 8),
-                      Text('تعديل'),
-                    ],
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'archive',
-                  child: Row(
-                    children: [
-                      Icon(
-                        isArchived
-                            ? Icons.unarchive_outlined
-                            : Icons.archive_outlined,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(isArchived ? 'إرجاع للنشطة' : 'أرشفة مؤقتة'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem(
-                  value: 'delete',
-                  child: Row(
-                    children: [
-                      Icon(Icons.delete_outline, color: Colors.red, size: 18),
-                      SizedBox(width: 8),
-                      Text('حذف', style: TextStyle(color: Colors.red)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
         ),
       ),
     );

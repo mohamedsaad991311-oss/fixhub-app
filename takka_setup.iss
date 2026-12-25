@@ -1,6 +1,6 @@
 [Setup]
 AppName=تكة - TAKKA
-AppVersion=1.0.0
+AppVersion=1.0.6
 DefaultDirName={autopf}\TAKKA
 DefaultGroupName=TAKKA
 OutputBaseFilename=TAKKA-Setup

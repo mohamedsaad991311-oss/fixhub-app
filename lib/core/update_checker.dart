@@ -6,58 +6,106 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+class UpdateInfo {
+  final String currentVersion;
+  final String latestVersion;
+  final String notes;
+  final String downloadUrl;
+
+  const UpdateInfo({
+    required this.currentVersion,
+    required this.latestVersion,
+    required this.notes,
+    required this.downloadUrl,
+  });
+}
+
 class UpdateChecker {
   static const String _repo = 'mohamedsaad991311-oss/fixhub-app';
   static const String _apiUrl =
       'https://api.github.com/repos/$_repo/releases/latest';
 
-  static Future<void> checkForUpdate(BuildContext context) async {
+  /// يرجّع بيانات التحديث لو في نسخة أحدث، أو null لو التطبيق محدث أو مفيش إنترنت
+  static Future<UpdateInfo?> getAvailableUpdate() async {
     try {
-      // 1. رقم الإصدار الحالي على جهاز العميل
       final info = await PackageInfo.fromPlatform();
-      final currentVersion = info.version; // مثال: 1.0.2
+      final currentVersion = info.version;
 
-      // 2. جلب آخر إصدار من GitHub
       final response = await http
           .get(Uri.parse(_apiUrl))
           .timeout(const Duration(seconds: 6));
 
-      if (response.statusCode != 200) return;
+      if (response.statusCode != 200) return null;
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawTag = (data['tag_name'] ?? '').toString(); // مثال: v1.0.3
+      final rawTag = (data['tag_name'] ?? '').toString();
       final latestVersion = rawTag.replaceFirst(RegExp(r'^[vV]'), '').trim();
 
-      if (latestVersion.isEmpty) return;
+      if (latestVersion.isEmpty) return null;
+      if (!_isNewerVersion(latestVersion, currentVersion)) return null;
 
-      // 3. مقارنة الإصدارين
-      if (_isNewerVersion(latestVersion, currentVersion)) {
-        String downloadUrl =
-            'https://mohamedsaad991311-oss.github.io/fixhub-app/';
-        final assets = (data['assets'] as List<dynamic>?) ?? [];
+      String downloadUrl = 'https://github.com/$_repo/releases/latest';
+      final assets = (data['assets'] as List<dynamic>?) ?? [];
+      final targetExt = (!kIsWeb && Platform.isWindows) ? '.exe' : '.apk';
 
-        // تحديد الامتداد المطلوب حسب النظام (Windows -> .exe | Android -> .apk)
-        final targetExt = (!kIsWeb && Platform.isWindows) ? '.exe' : '.apk';
-
-        for (final asset in assets) {
-          final name = (asset['name'] ?? '').toString().toLowerCase();
-          if (name.endsWith(targetExt)) {
-            downloadUrl = asset['browser_download_url'].toString();
-            break;
-          }
+      for (final asset in assets) {
+        final name = (asset['name'] ?? '').toString().toLowerCase();
+        if (name.endsWith(targetExt)) {
+          downloadUrl = asset['browser_download_url'].toString();
+          break;
         }
-
-        if (!context.mounted) return;
-        _showUpdateDialog(
-          context,
-          latestVersion: latestVersion,
-          notes: (data['body'] ?? '').toString(),
-          downloadUrl: downloadUrl,
-        );
       }
+
+      return UpdateInfo(
+        currentVersion: currentVersion,
+        latestVersion: latestVersion,
+        notes: (data['body'] ?? '').toString().trim(),
+        downloadUrl: downloadUrl,
+      );
     } catch (_) {
-      // لو مفيش إنترنت أو حصل خطأ، نكمل عادي من غير ما نوقف التطبيق
+      return null;
     }
+  }
+
+  /// للاستخدام اليدوي من زر "تحديث البرنامج" داخل الإعدادات
+  static Future<void> checkForUpdate(BuildContext context) async {
+    final update = await getAvailableUpdate();
+    if (!context.mounted) return;
+
+    if (update == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('أنت على أحدث إصدار بالفعل.')),
+      );
+      return;
+    }
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('تحديث جديد متاح (${update.latestVersion})'),
+        content: Text(
+          update.notes.isNotEmpty
+              ? update.notes
+              : 'تم إصدار نسخة جديدة من تطبيق تكة - TAKKA بمميزات وتحسينات أحدث.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('لاحقاً'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await launchUrl(
+                Uri.parse(update.downloadUrl),
+                mode: LaunchMode.externalApplication,
+              );
+            },
+            child: const Text('تحميل التحديث'),
+          ),
+        ],
+      ),
+    );
   }
 
   static bool _isNewerVersion(String latest, String current) {
@@ -71,39 +119,5 @@ class UpdateChecker {
       if (l < c) return false;
     }
     return false;
-  }
-
-  static void _showUpdateDialog(
-    BuildContext context, {
-    required String latestVersion,
-    required String notes,
-    required String downloadUrl,
-  }) {
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (ctx) => AlertDialog(
-        title: Text('تحديث جديد متاح ($latestVersion)'),
-        content: Text(
-          notes.trim().isNotEmpty
-              ? notes.trim()
-              : 'تم إصدار نسخة جديدة من تطبيق تكة - TAKKA بمميزات وتحسينات أحدث.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('لاحقاً'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final uri = Uri.parse(downloadUrl);
-              await launchUrl(uri, mode: LaunchMode.externalApplication);
-            },
-            child: const Text('تحديث الآن'),
-          ),
-        ],
-      ),
-    );
   }
 }

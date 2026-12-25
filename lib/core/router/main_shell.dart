@@ -1,15 +1,22 @@
-﻿// lib/core/router/main_shell.dart
+// lib/core/router/main_shell.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/auth/data/models/tenant.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/settings/presentation/pages/theme_settings_page.dart';
 import '../localization/locale_provider.dart';
 import '../update_checker.dart';
 import 'route_names.dart';
 
-class MainShell extends ConsumerStatefulWidget {
+/// مزود يفحص وجود تحديث جديد مرة واحدة ويخزّنه ليظهر كإشعار علوي غير مزعج
+final availableUpdateProvider = FutureProvider<UpdateInfo?>((ref) async {
+  return UpdateChecker.getAvailableUpdate();
+});
+
+class MainShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainShell({
@@ -18,30 +25,17 @@ class MainShell extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<MainShell> createState() => _MainShellState();
-}
-
-class _MainShellState extends ConsumerState<MainShell> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateChecker.checkForUpdate(context);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: _buildUnifiedAppBar(context, ref, widget.navigationShell),
-      drawer: _buildUnifiedDrawer(context, widget.navigationShell),
-      body: widget.navigationShell,
+      appBar: _buildUnifiedAppBar(context, ref, navigationShell),
+      drawer: _buildUnifiedDrawer(context, ref, navigationShell),
+      body: navigationShell,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
   }
 }
 
-class MainShellRailWrapper extends ConsumerStatefulWidget {
+class MainShellRailWrapper extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   const MainShellRailWrapper({
@@ -50,25 +44,11 @@ class MainShellRailWrapper extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<MainShellRailWrapper> createState() =>
-      _MainShellRailWrapperState();
-}
-
-class _MainShellRailWrapperState extends ConsumerState<MainShellRailWrapper> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateChecker.checkForUpdate(context);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: _buildUnifiedAppBar(context, ref, widget.navigationShell),
-      drawer: _buildUnifiedDrawer(context, widget.navigationShell),
-      body: widget.navigationShell,
+      appBar: _buildUnifiedAppBar(context, ref, navigationShell),
+      drawer: _buildUnifiedDrawer(context, ref, navigationShell),
+      body: navigationShell,
       backgroundColor: Theme.of(context).colorScheme.surface,
     );
   }
@@ -109,6 +89,12 @@ PreferredSizeWidget _buildUnifiedAppBar(
       ? _navTitles[currentIndex]
       : 'تكة - TAKKA';
 
+  final auth = ref.watch(authProvider).valueOrNull;
+  final isAdmin = auth?.user?.isAdmin ?? false;
+  final daysLeft = auth?.subscriptionDaysLeft;
+  final isExpired = auth?.isSubscriptionExpired ?? false;
+  final updateInfo = ref.watch(availableUpdateProvider).valueOrNull;
+
   return AppBar(
     leading: Builder(
       builder: (ctx) => IconButton(
@@ -120,6 +106,81 @@ PreferredSizeWidget _buildUnifiedAppBar(
     title: Text(title),
     backgroundColor: scheme.surfaceContainer,
     actions: [
+      // ─── إشعار التحديث العلوي (يظهر فقط عند وجود إصدار أحدث) ───
+      if (updateInfo != null)
+        IconButton(
+          tooltip: 'تحديث جديد متاح (${updateInfo.latestVersion})',
+          onPressed: () => UpdateChecker.checkForUpdate(context),
+          icon: Badge(
+            label: const Text('جديد', style: TextStyle(fontSize: 9)),
+            backgroundColor: const Color(0xFF10B981),
+            child: Icon(
+              Icons.system_update_alt_rounded,
+              color: scheme.primary,
+            ),
+          ),
+        ),
+      // ─── عداد الأيام المتبقية للاشتراك / الفترة التجريبية ───
+      if (!isAdmin && daysLeft != null) ...[
+        Center(
+          child: InkWell(
+            onTap: () => context.push(RouteNames.subscription),
+            borderRadius: BorderRadius.circular(20),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: (isExpired
+                        ? const Color(0xFFEF4444)
+                        : (daysLeft <= 7
+                            ? const Color(0xFFF59E0B)
+                            : const Color(0xFF10B981)))
+                    .withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: isExpired
+                      ? const Color(0xFFEF4444)
+                      : (daysLeft <= 7
+                          ? const Color(0xFFF59E0B)
+                          : const Color(0xFF10B981)),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isExpired
+                        ? Icons.error_outline
+                        : Icons.hourglass_bottom_rounded,
+                    size: 14,
+                    color: isExpired
+                        ? const Color(0xFFEF4444)
+                        : (daysLeft <= 7
+                            ? const Color(0xFFF59E0B)
+                            : const Color(0xFF10B981)),
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    isExpired
+                        ? 'انتهى الاشتراك'
+                        : (daysLeft == 0 ? 'آخر يوم' : 'متبقي $daysLeft يوم'),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: isExpired
+                          ? const Color(0xFFEF4444)
+                          : (daysLeft <= 7
+                              ? const Color(0xFFF59E0B)
+                              : const Color(0xFF10B981)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+      ],
       IconButton(
         icon: const Icon(Icons.palette_outlined),
         tooltip: 'إعدادات المظهر',
@@ -145,10 +206,38 @@ PreferredSizeWidget _buildUnifiedAppBar(
 
 Widget _buildUnifiedDrawer(
   BuildContext context,
+  WidgetRef ref,
   StatefulNavigationShell navigationShell,
 ) {
   final scheme = Theme.of(context).colorScheme;
   final currentIndex = navigationShell.currentIndex;
+
+  final auth = ref.watch(authProvider).valueOrNull;
+  final isAdmin = auth?.user?.isAdmin ?? false;
+  final tenant = auth?.tenant;
+
+  // تحديد الأوضاع المفعّلة للورشة
+  final hasWallets =
+      isAdmin || tenant == null || tenant.hasMode(TenantModes.wallets);
+  final hasSales = isAdmin ||
+      tenant == null ||
+      tenant.hasMode(TenantModes.salesOnly) ||
+      tenant.hasMode(TenantModes.separated) ||
+      tenant.hasMode(TenantModes.integrated);
+  final hasMaintenance = isAdmin ||
+      tenant == null ||
+      tenant.hasMode(TenantModes.maintenanceOnly) ||
+      tenant.hasMode(TenantModes.separated) ||
+      tenant.hasMode(TenantModes.integrated);
+
+  bool isBranchVisible(int index) {
+    // 1: المبيعات، 4: مخزن المبيعات
+    if (index == 1 || index == 4) return hasSales;
+    // 2: الإيصالات، 3: مخزن الصيانة، 6: التسليم
+    if (index == 2 || index == 3 || index == 6) return hasMaintenance;
+    // 0: الرئيسية، 5: المصاريف، 7: التقارير، 8: الإعدادات
+    return true;
+  }
 
   return Drawer(
     child: ListView(
@@ -186,8 +275,9 @@ Widget _buildUnifiedDrawer(
             ],
           ),
         ),
-        // كل الأقسام الأساسية (من 0 إلى 8)
+        // الأقسام الأساسية حسب الأوضاع المفعّلة
         ...List.generate(_navTitles.length, (index) {
+          if (!isBranchVisible(index)) return const SizedBox.shrink();
           final isSelected = currentIndex == index;
           return ListTile(
             leading: Icon(
@@ -213,16 +303,27 @@ Widget _buildUnifiedDrawer(
           );
         }),
         const Divider(),
-        // المحافظ الإلكترونية
+        // الموردين (فواتير الشراء، الدفعات، المرتجعات)
         ListTile(
-          leading: const Icon(Icons.account_balance_wallet_outlined),
-          title: const Text('المحافظ الإلكترونية'),
-          subtitle: const Text('فودافون كاش، إنستا باي، الليمت والعمولة'),
+          leading: const Icon(Icons.groups_outlined),
+          title: const Text('الموردين'),
+          subtitle: const Text('فواتير الشراء، الدفعات، والمرتجعات'),
           onTap: () {
             Navigator.pop(context);
-            context.push(RouteNames.wallets);
+            context.push(RouteNames.suppliers);
           },
         ),
+        // المحافظ الإلكترونية والمكن (تظهر فقط لو الوضع مفعّل)
+        if (hasWallets)
+          ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: const Text('المحافظ الإلكترونية والمكن'),
+            subtitle: const Text('فودافون كاش، إنستا باي، فوري والعمولة'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push(RouteNames.wallets);
+            },
+          ),
         // سلة المهملات
         ListTile(
           leading: const Icon(Icons.delete_outline),
@@ -232,6 +333,28 @@ Widget _buildUnifiedDrawer(
             context.push(RouteNames.recycleBin);
           },
         ),
+        // لوحة الأدمن (حصرياً لحساب الأدمن فقط)
+        if (isAdmin) ...[
+          const Divider(),
+          ListTile(
+            leading: const Icon(
+              Icons.admin_panel_settings_outlined,
+              color: Color(0xFF8B5CF6),
+            ),
+            title: const Text(
+              'لوحة الأدمن',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF8B5CF6),
+              ),
+            ),
+            subtitle: const Text('إدارة الورش، الاشتراكات، والأوضاع'),
+            onTap: () {
+              Navigator.pop(context);
+              context.push('/admin');
+            },
+          ),
+        ],
       ],
     ),
   );
@@ -266,6 +389,7 @@ class AppBarBuilder {
     if (location.contains('/delivery')) return 'التسليم';
     if (location.contains('/reports')) return 'التقارير';
     if (location.contains('/settings')) return 'الإعدادات';
+    if (location.contains('/suppliers')) return 'الموردين';
     return 'تكة - TAKKA';
   }
 }

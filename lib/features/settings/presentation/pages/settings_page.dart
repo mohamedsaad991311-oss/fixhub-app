@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
+import '../../../../core/update_checker.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/app_settings.dart';
 import '../widgets/settings_section.dart';
@@ -117,6 +118,12 @@ class SettingsPage extends ConsumerWidget {
                           title: 'النسخ الاحتياطي والمزامنة',
                           subtitle: 'حفظ واستعادة بياناتك سحابياً',
                           onTap: () => context.push(RouteNames.backupSettings),
+                        ),
+                        SettingsTile(
+                          icon: Icons.system_update_alt_rounded,
+                          title: 'تحديث البرنامج',
+                          subtitle: 'التحقق من وجود إصدار جديد وتثبيته',
+                          onTap: () => UpdateChecker.checkForUpdate(context),
                         ),
                       ],
                     ),
