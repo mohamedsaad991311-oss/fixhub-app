@@ -57,7 +57,7 @@ import '../../features/suppliers/presentation/pages/supplier_form_page.dart';
 import '../../features/suppliers/presentation/pages/suppliers_list_page.dart';
 import '../../features/tracking/presentation/pages/tracking_detail_page.dart';
 import '../../features/tracking/presentation/pages/tracking_page.dart';
-import '../../features/wallets/presentation/pages/wallets_home_page.dart';
+import '../../features/wallets/presentation/pages/wallets_page.dart';
 import '../providers/onboarding_provider.dart';
 import 'app_placeholder_pages.dart';
 import 'main_shell.dart';
@@ -577,7 +577,7 @@ class AppRouter {
     GoRoute(
       path: RouteNames.wallets,
       name: 'wallets',
-      builder: (context, state) => const WalletsHomePage(),
+      builder: (context, state) => const WalletsPage(),
     ),
 
     GoRoute(
