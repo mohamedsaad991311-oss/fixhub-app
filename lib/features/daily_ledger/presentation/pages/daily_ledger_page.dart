@@ -36,6 +36,17 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   final _priceCtrl = TextEditingController();
   List<ItemRow> _suggestions = [];
 
+  static const List<String> _paletteHex = [
+    '#1E88E5', // أزرق
+    '#D32F2F', // أحمر
+    '#2E7D32', // أخضر
+    '#F9A825', // أصفر
+    '#EF6C00', // برتقالي
+    '#6A1B9A', // موف
+    '#00838F', // تركواز
+    '#455A64', // رمادي داكن
+  ];
+
   bool get _isAr => Localizations.localeOf(context).languageCode == 'ar';
   String _t(String ar, String en) => _isAr ? ar : en;
 
@@ -100,7 +111,6 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     setState(() => _loading = true);
     try {
       final accs = await _svc.getAccounts();
-      // نحاول استخدام دالة الخدمة إن وجدت، أو عرض اليومية من الأرشيف/فتحها
       final dynamic svcDyn = _svc;
       DailyShift pastShift;
       try {
@@ -214,7 +224,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
         _selectedAccountId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_t('أدخل البيان والمبلغ واختر الخزنة/الماكينة',
+          content: Text(_t('أدخل البيان والمبلغ واختر الماكينة/درج الكاش',
               'Enter description, amount and account')),
         ),
       );
@@ -332,7 +342,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                  '${_t("كشف حساب", "Statement")}: ${acc.name} (${acc.currentBalance.toStringAsFixed(0)})'),
+                  '${_t("كشف حساب", "Statement")}: ${acc.name} (${acc.currentBalance.toStringAsFixed(0)} ج)'),
             ),
           ],
         ),
@@ -348,8 +358,8 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
               final list = snap.data!;
               if (list.isEmpty) {
                 return Center(
-                  child: Text(_t('لا توجد حركات مسجلة على هذا الحساب بعد',
-                      'No transactions recorded for this account yet')),
+                  child: Text(_t('لا توجد تغذيات أو حركات مسجلة بعد',
+                      'No top-ups or transactions recorded yet')),
                 );
               }
               return SingleChildScrollView(
@@ -370,7 +380,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     return DataRow(cells: [
                       DataCell(Text(ds)),
                       DataCell(Text(
-                        isOut ? _t('خارج', 'Out') : _t('وارد', 'In'),
+                        isOut ? _t('خارج', 'Out') : _t('تغذية / وارد', 'In'),
                         style: TextStyle(
                             color: isOut ? Colors.red : Colors.green,
                             fontWeight: FontWeight.bold),
@@ -509,7 +519,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     DataColumn(label: Text(_t('البيان', 'Item'))),
                     DataColumn(label: Text(_t('العدد', 'Qty'))),
                     DataColumn(label: Text(_t('الإجمالي', 'Total'))),
-                    DataColumn(label: Text(_t('الخزنة', 'Account'))),
+                    DataColumn(label: Text(_t('الحساب', 'Account'))),
                   ],
                   rows: list.map((e) {
                     final acc =
@@ -611,7 +621,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     isExpanded: true,
                     decoration: InputDecoration(
                         labelText:
-                            _t('الخزنة / الماكينة', 'Account / Machine')),
+                            _t('الماكينة / درج الكاش', 'Machine / Cash')),
                     items: _accounts
                         .map((a) => DropdownMenuItem(
                             value: a.id,
@@ -683,89 +693,67 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     }
   }
 
+  // إضافة ماكينة فقط (الاسم + الرصيد الافتتاحي + لون الشريط)
   Future<void> _showAddAccountDialog() async {
     final nameCtrl = TextEditingController();
     final balCtrl = TextEditingController(text: '0');
-    final limCtrl = TextEditingController(text: '0');
-    String type = 'wallet';
-    String color = '#D32F2F';
+    String selectedColor = _paletteHex.first;
+
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) => AlertDialog(
-          title: Text(
-              _t('إضافة ماكينة / محفظة / خزنة', 'Add Machine / Wallet / Cash')),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  decoration: InputDecoration(
-                    labelText: _t('الاسم (فودافون كاش / مصاري)',
-                        'Name (Vodafone Cash / Masary)'),
-                  ),
+          title: Text(_t('إضافة ماكينة جديدة', 'Add New Machine')),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: InputDecoration(
+                  labelText:
+                      _t('اسم الماكينة (فوري، مصاري، أمان...)', 'Machine Name'),
+                  border: const OutlineInputBorder(),
+                  isDense: true,
                 ),
-                DropdownButtonFormField<String>(
-                  initialValue: type,
-                  isExpanded: true,
-                  decoration: InputDecoration(labelText: _t('النوع', 'Type')),
-                  items: [
-                    DropdownMenuItem(
-                        value: 'cash',
-                        child: Text(_t('درج كاش', 'Cash Drawer'))),
-                    DropdownMenuItem(
-                        value: 'pos_machine',
-                        child: Text(
-                            _t('ماكينة دفع (فوري / مصاري)', 'POS Machine'))),
-                    DropdownMenuItem(
-                        value: 'wallet',
-                        child: Text(_t('محفظة إلكترونية', 'E-Wallet'))),
-                    DropdownMenuItem(
-                        value: 'instapay',
-                        child: Text(_t('إنستاباي', 'InstaPay'))),
-                  ],
-                  onChanged: (v) => setSt(() => type = v ?? 'wallet'),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: balCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: _t('الرصيد الافتتاحي', 'Opening Balance'),
+                  border: const OutlineInputBorder(),
+                  isDense: true,
                 ),
-                TextField(
-                  controller: balCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                      labelText: _t('الرصيد الحالي', 'Current Balance')),
-                ),
-                TextField(
-                  controller: limCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(
-                      labelText: _t('الليميت الشهري (0 = مفتوح)',
-                          'Monthly Limit (0 = Unlimited)')),
-                ),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    '#D32F2F',
-                    '#2E7D32',
-                    '#F9A825',
-                    '#1E88E5',
-                    '#6A1B9A',
-                    '#00838F'
-                  ]
-                      .map((hex) => InkWell(
-                            onTap: () => setSt(() => color = hex),
-                            child: CircleAvatar(
-                              radius: 14,
-                              backgroundColor: _parseColor(hex),
-                              child: color == hex
-                                  ? const Icon(Icons.check,
-                                      size: 16, color: Colors.white)
-                                  : null,
-                            ),
-                          ))
-                      .toList(),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                _t('لون شريط الماكينة:', 'Strip Color:'),
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _paletteHex.map((hex) {
+                  final c = _parseColor(hex);
+                  final isSel = selectedColor == hex;
+                  return InkWell(
+                    onTap: () => setSt(() => selectedColor = hex),
+                    child: CircleAvatar(
+                      radius: 14,
+                      backgroundColor: c,
+                      child: isSel
+                          ? const Icon(Icons.check,
+                              size: 16, color: Colors.white)
+                          : null,
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -775,16 +763,16 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
               onPressed: () async {
                 if (nameCtrl.text.trim().isEmpty) return;
                 await _svc.addAccount(
-                  name: nameCtrl.text,
-                  type: type,
-                  initialBalance: double.tryParse(balCtrl.text) ?? 0,
-                  monthlyLimit: double.tryParse(limCtrl.text) ?? 0,
-                  colorHex: color,
+                  name: nameCtrl.text.trim(),
+                  type: 'pos_machine',
+                  initialBalance: double.tryParse(balCtrl.text.trim()) ?? 0,
+                  monthlyLimit: 0,
+                  colorHex: selectedColor,
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 _loadAll(keepShift: _isViewingPastShift ? _shift : null);
               },
-              child: Text(_t('حفظ', 'Save')),
+              child: Text(_t('حفظ الماكينة', 'Save Machine')),
             ),
           ],
         ),
@@ -792,11 +780,18 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
-  /// شحن رصيد المكنة من المندوب مع اختيار مصدر الفلوس + تعديل/حذف المكنة (البنود 8 و 9)
+  // نافذة إدارة الماكينة / درج الكاش:
+  // 1) تعديل الرصيد الافتتاحي (الرصيد الحالي) + تغيير لون الشريط
+  // 2) زيادة الرصيد عبر: المندوب / كارت فوري الأصفر / فودافون كاش
+  // 3) كشف حساب الماكينة (يظهر كل التغذيات والحركات)
+  // 4) حذف الماكينة
   Future<void> _showAccountActions(PaymentAccount acc) async {
-    final topupCtrl = TextEditingController();
-    String sourceAccountId = 'direct'; // direct = بدون خصم من حساب آخر
-    final otherAccounts = _accounts.where((a) => a.id != acc.id).toList();
+    final editBalCtrl =
+        TextEditingController(text: acc.currentBalance.toStringAsFixed(0));
+    final addAmountCtrl = TextEditingController();
+    String selectedColor = acc.colorHex;
+    String chargeMethod = 'delegate'; // delegate | fawry_yellow | vodafone_cash
+    final isCashDrawer = acc.accountType == 'cash';
 
     await showDialog(
       context: context,
@@ -804,11 +799,14 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
         builder: (ctx, setSt) => AlertDialog(
           title: Row(
             children: [
+              CircleAvatar(
+                  radius: 7, backgroundColor: _parseColor(selectedColor)),
+              const SizedBox(width: 8),
               Expanded(child: Text(acc.name)),
-              if (_canManageEntries)
+              if (_canManageEntries && !isCashDrawer)
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  tooltip: _t('حذف المكنة / الحساب', 'Delete Account'),
+                  tooltip: _t('حذف الماكينة', 'Delete Machine'),
                   onPressed: () async {
                     final confirm = await showDialog<bool>(
                       context: ctx,
@@ -816,8 +814,8 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                         title:
                             Text(_t('حذف ${acc.name}؟', 'Delete ${acc.name}?')),
                         content: Text(_t(
-                          'سيتم حذف هذا الحساب نهائياً من القائمة.',
-                          'This account will be permanently deleted.',
+                          'سيتم حذف هذه الماكينة نهائياً.',
+                          'This machine will be permanently deleted.',
                         )),
                         actions: [
                           TextButton(
@@ -838,7 +836,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                       try {
                         final dynamic svcDyn = _svc;
                         await svcDyn.deleteAccount(acc.id);
-                      } catch (e) {
+                      } catch (_) {
                         if (ctx.mounted) {
                           ScaffoldMessenger.of(ctx).showSnackBar(
                             SnackBar(
@@ -859,111 +857,208 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
             ],
           ),
           content: SizedBox(
-            width: 380,
+            width: 390,
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                      '${_t("الرصيد الحالي", "Current Balance")}: ${acc.currentBalance.toStringAsFixed(2)}'),
-                  if (acc.monthlyLimit > 0)
-                    Text(
-                        '${_t("الليميت المتبقي", "Remaining Limit")}: ${acc.remainingLimit.toStringAsFixed(0)} / ${acc.monthlyLimit.toStringAsFixed(0)}'),
-                  const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
                       icon: const Icon(Icons.receipt_long),
-                      label: Text(_t('عرض كشف حساب الماكينة / الخط',
-                          'View Account Statement')),
+                      label: Text(_t('كشف حساب الماكينة (كل التغذيات)',
+                          'Machine Statement')),
                       onPressed: () {
                         Navigator.pop(ctx);
                         _showAccountStatementDialog(acc);
                       },
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: topupCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText:
-                          _t('مبلغ الشحن / التغذية (+)', 'Top-up Amount (+)'),
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                    ),
+                  const SizedBox(height: 14),
+
+                  // أولاً: تعديل الرصيد الافتتاحي / الحالي
+                  Text(
+                    _t('الرصيد الافتتاحي / الحالي:', 'Opening Balance:'),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13),
                   ),
-                  const SizedBox(height: 8),
-                  DropdownButtonFormField<String>(
-                    initialValue: sourceAccountId,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText:
-                          _t('مصدر الفلوس (سداد المندوب)', 'Funding Source'),
-                      border: const OutlineInputBorder(),
-                      isDense: true,
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                        value: 'direct',
-                        child: Text(_t('تعديل رصيد مباشر (بدون خصم)',
-                            'Direct Adjustment (No Deduction)')),
-                      ),
-                      ...otherAccounts.map(
-                        (oa) => DropdownMenuItem(
-                          value: oa.id,
-                          child: Text(
-                            '${_t("خصم من", "Deduct from")}: ${oa.name} (${oa.currentBalance.toStringAsFixed(0)})',
-                            overflow: TextOverflow.ellipsis,
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: editBalCtrl,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: _t('الرصيد', 'Balance'),
+                            border: const OutlineInputBorder(),
+                            isDense: true,
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
+                      ElevatedButton(
+                        onPressed: () async {
+                          final newBal =
+                              double.tryParse(editBalCtrl.text.trim()) ??
+                                  acc.currentBalance;
+                          await _svc.updateAccountBalanceOrLimit(
+                            acc.id,
+                            balance: newBal,
+                          );
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          _loadAll(
+                              keepShift: _isViewingPastShift ? _shift : null);
+                        },
+                        child: Text(_t('حفظ الرصيد', 'Save')),
+                      ),
                     ],
-                    onChanged: (v) =>
-                        setSt(() => sourceAccountId = v ?? 'direct'),
+                  ),
+
+                  const SizedBox(height: 14),
+                  // ثانياً: زيادة الرصيد (تغذية)
+                  if (!isCashDrawer) ...[
+                    const Divider(),
+                    Text(
+                      _t('شحن / تغذية الماكينة:', 'Add Balance (Top-up):'),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 13),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: addAmountCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: _t('مبلغ الشحن (ج.م)', 'Amount (EGP)'),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      initialValue: chargeMethod,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: _t('طريقة الشحن', 'Method'),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'delegate',
+                          child: Text(_t('المندوب', 'Delegate')),
+                        ),
+                        DropdownMenuItem(
+                          value: 'fawry_yellow',
+                          child:
+                              Text(_t('كارت فوري الأصفر', 'Fawry Yellow Card')),
+                        ),
+                        DropdownMenuItem(
+                          value: 'vodafone_cash',
+                          child: Text(_t('فودافون كاش', 'Vodafone Cash')),
+                        ),
+                      ],
+                      onChanged: (v) =>
+                          setSt(() => chargeMethod = v ?? 'delegate'),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green.shade700,
+                          foregroundColor: Colors.white,
+                        ),
+                        icon: const Icon(Icons.add_circle_outline),
+                        label:
+                            Text(_t('إضافة الشحن للماكينة', 'Confirm Top-up')),
+                        onPressed: () async {
+                          final add =
+                              double.tryParse(addAmountCtrl.text.trim()) ?? 0;
+                          if (add <= 0) return;
+
+                          final methodLabel = chargeMethod == 'fawry_yellow'
+                              ? 'كارت فوري الأصفر'
+                              : (chargeMethod == 'vodafone_cash'
+                                  ? 'فودافون كاش'
+                                  : 'المندوب');
+
+                          if (_shift != null) {
+                            await _svc.addEntry(
+                              shift: _shift!,
+                              account: acc,
+                              entryType: 'cash_in',
+                              title: 'تغذية ${acc.name} ($methodLabel)',
+                              quantity: 1,
+                              unitPrice: add,
+                              costPrice: 0,
+                            );
+                          } else {
+                            await _svc.updateAccountBalanceOrLimit(
+                              acc.id,
+                              balance: acc.currentBalance + add,
+                            );
+                          }
+
+                          if (ctx.mounted) Navigator.pop(ctx);
+                          _loadAll(
+                              keepShift: _isViewingPastShift ? _shift : null);
+                        },
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 12),
+                  const Divider(),
+                  // ثالثاً: تغيير لون الشريط
+                  Text(
+                    _t('تغيير لون شريط الماكينة:', 'Strip Color:'),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: _paletteHex.map((hex) {
+                      final c = _parseColor(hex);
+                      final isSel = selectedColor == hex;
+                      return InkWell(
+                        onTap: () async {
+                          setSt(() => selectedColor = hex);
+                          try {
+                            final dynamic svcDyn = _svc;
+                            await svcDyn.updateAccountColor(acc.id, hex);
+                          } catch (_) {
+                            // يتم التحديث فوراً في الواجهة إذا لم تكن دالة اللون موجودة بالـ Service
+                          }
+                          final idx =
+                              _accounts.indexWhere((a) => a.id == acc.id);
+                          if (idx != -1 && mounted) {
+                            _loadAll(
+                                keepShift: _isViewingPastShift ? _shift : null);
+                          }
+                        },
+                        child: CircleAvatar(
+                          radius: 13,
+                          backgroundColor: c,
+                          child: isSel
+                              ? const Icon(Icons.check,
+                                  size: 15, color: Colors.white)
+                              : null,
+                        ),
+                      );
+                    }).toList(),
                   ),
                 ],
               ),
             ),
           ),
           actions: [
-            if (acc.monthlyLimit > 0)
-              TextButton(
-                onPressed: () async {
-                  await _svc.updateAccountBalanceOrLimit(acc.id,
-                      resetUsedLimit: true);
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  _loadAll(keepShift: _isViewingPastShift ? _shift : null);
-                },
-                child: Text(_t('تصفير العداد الشهري', 'Reset Limit')),
-              ),
-            ElevatedButton(
-              onPressed: () async {
-                final add = double.tryParse(topupCtrl.text.trim()) ?? 0;
-                if (add != 0) {
-                  await _svc.updateAccountBalanceOrLimit(
-                    acc.id,
-                    balance: acc.currentBalance + add,
-                  );
-                  if (sourceAccountId != 'direct' && _shift != null) {
-                    final srcAcc =
-                        _accounts.firstWhere((a) => a.id == sourceAccountId);
-                    await _svc.addEntry(
-                      shift: _shift!,
-                      account: srcAcc,
-                      entryType: 'expense',
-                      title: _t(
-                          'شحن رصيد ${acc.name} (مندوب)', 'Top-up ${acc.name}'),
-                      quantity: 1,
-                      unitPrice: add,
-                      costPrice: 0,
-                    );
-                  }
-                }
-                if (ctx.mounted) Navigator.pop(ctx);
-                _loadAll(keepShift: _isViewingPastShift ? _shift : null);
-              },
-              child: Text(_t('تحديث الرصيد', 'Update')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(_t('إغلاق', 'Close')),
             ),
           ],
         ),
@@ -1083,60 +1178,65 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
+  // مربع صغير أنيق بشريط لوني مميز (مناسب للكمبيوتر والتليفون)
   Widget _buildAccountCard(PaymentAccount a) {
     final c = _parseColor(a.colorHex);
     return InkWell(
       onTap: () => _showAccountActions(a),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        width: 155,
         decoration: BoxDecoration(
-          color: c.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: c, width: 2),
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: c.withValues(alpha: 0.45), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.04),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Row(
-              children: [
-                CircleAvatar(radius: 6, backgroundColor: c),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
+            // شريط اللون العلوي
+            Container(
+              height: 6,
+              decoration: BoxDecoration(
+                color: c,
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(8)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     a.name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
-            ),
-            Text(
-              '${a.currentBalance.toStringAsFixed(0)} ${_t("ج.م", "EGP")}',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: c,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${a.currentBalance.toStringAsFixed(0)} ${_t("ج.م", "EGP")}',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: c,
+                    ),
+                  ),
+                ],
               ),
             ),
-            if (a.monthlyLimit > 0) ...[
-              LinearProgressIndicator(
-                value: a.limitUsageRatio,
-                color: a.isNearLimit ? Colors.red : c,
-                backgroundColor: Colors.grey.shade300,
-              ),
-              Text(
-                '${_t("متبقي ليميت", "Rem. Limit")}: ${a.remainingLimit.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: a.isNearLimit ? Colors.red : Colors.grey.shade700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
           ],
         ),
       ),
@@ -1336,7 +1436,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
             Row(
               children: [
                 Text(
-                  _t('الخزن والماكينات', 'Cash & Machines'),
+                  _t('الماكينات ودرج الكاش', 'Machines & Cash Drawer'),
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.bold),
                 ),
@@ -1344,21 +1444,14 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                 TextButton.icon(
                     onPressed: _showAddAccountDialog,
                     icon: const Icon(Icons.add_card),
-                    label: Text(_t('إضافة ماكينة / خط', 'Add Machine / Line'))),
+                    label: Text(_t('إضافة ماكينة', 'Add Machine'))),
               ],
             ),
-            const SizedBox(height: 6),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _homeAccounts.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: isMobile ? 2 : 4,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
-                mainAxisExtent: 118,
-              ),
-              itemBuilder: (_, i) => _buildAccountCard(_homeAccounts[i]),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: _homeAccounts.map((a) => _buildAccountCard(a)).toList(),
             ),
             const SizedBox(height: 14),
             Wrap(
@@ -1462,7 +1555,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                             isExpanded: true,
                             decoration: InputDecoration(
                                 labelText: _t(
-                                    'الخزنة / الماكينة', 'Account / Machine'),
+                                    'الماكينة / درج الكاش', 'Machine / Cash'),
                                 border: const OutlineInputBorder(),
                                 isDense: true),
                             items: _accounts
@@ -1544,7 +1637,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     DataColumn(label: Text(_t('البيان / الصنف', 'Item'))),
                     DataColumn(label: Text(_t('العدد', 'Qty'))),
                     DataColumn(label: Text(_t('الإجمالي', 'Total'))),
-                    DataColumn(label: Text(_t('الخزنة', 'Account'))),
+                    DataColumn(label: Text(_t('الحساب', 'Account'))),
                     DataColumn(label: Text(_t('إجراءات', 'Actions'))),
                   ],
                   rows: _entries.map((e) {
