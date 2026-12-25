@@ -1,8 +1,7 @@
 name: fixhub_app
 description: TAKKA - Mobile Shop Management System by Mohamed Saad
 publish_to: 'none'
-version: 1.0.11+1+1
-
+version: 1.0.12+1
 environment:
   sdk: ^3.5.0
 
