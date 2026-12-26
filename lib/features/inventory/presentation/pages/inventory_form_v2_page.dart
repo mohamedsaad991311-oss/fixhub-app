@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/l10n/tr.dart';
 import '../../../pos/data/services/receipt_service.dart';
 
 class InventoryFormV2Page extends StatefulWidget {
@@ -112,8 +113,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
     if (_nameController.text.trim().isEmpty &&
         _nameArController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('يجب كتابة اسم الصنف أو موديل الموبايل'),
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              'يجب كتابة اسم الصنف أو موديل الموبايل',
+              'Please enter the item name or phone model',
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -122,8 +129,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
 
     if (_isPhone && _serialController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('يجب إدخال رقم IMEI أو السيريال للموبايل'),
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              'يجب إدخال رقم IMEI أو السيريال للموبايل',
+              'Please enter the phone IMEI or serial number',
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -134,9 +147,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
         (_sellerNameController.text.trim().isEmpty ||
             _sellerNationalIdController.text.trim().isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content:
-              Text('يجب إدخال اسم البائع والرقم القومي لحماية المركز قانونياً'),
+        SnackBar(
+          content: Text(
+            tr(
+              context,
+              'يجب إدخال اسم البائع والرقم القومي لحماية المركز قانونياً',
+              'Seller name and national ID are required for legal protection',
+            ),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -147,7 +165,11 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
 
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw 'المستخدم غير مسجل دخول';
+      if (user == null) {
+        throw mounted
+            ? tr(context, 'المستخدم غير مسجل دخول', 'User not logged in')
+            : 'User not logged in';
+      }
 
       final staff = await _client
           .from('staff')
@@ -251,8 +273,16 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
         SnackBar(
           content: Text(
             _isUsedPhone
-                ? 'تم تسجيل شراء الموبايل المستعمل وإضافته للمخزن بنجاح'
-                : 'تم حفظ الصنف في المخزن بنجاح',
+                ? tr(
+                    context,
+                    'تم تسجيل شراء الموبايل المستعمل وإضافته للمخزن بنجاح',
+                    'Used phone purchase recorded and added to stock successfully',
+                  )
+                : tr(
+                    context,
+                    'تم حفظ الصنف في المخزن بنجاح',
+                    'Item saved to inventory successfully',
+                  ),
           ),
           backgroundColor: const Color(0xFF10B981),
         ),
@@ -262,7 +292,7 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('خطأ أثناء الحفظ: $e'),
+          content: Text(tr(context, 'خطأ أثناء الحفظ: $e', 'Save error: $e')),
           backgroundColor: Colors.red,
         ),
       );
@@ -274,17 +304,26 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final currency = tr(context, 'ج.م', 'EGP');
 
     return Scaffold(
       appBar: AppBar(
         title: Text(
           widget.itemToEdit != null
-              ? 'تعديل بيانات الصنف'
+              ? tr(context, 'تعديل بيانات الصنف', 'Edit Item')
               : _isUsedPhone
-                  ? 'شراء موبايل مستعمل (عقد + مخزن)'
+                  ? tr(
+                      context,
+                      'شراء موبايل مستعمل (عقد + مخزن)',
+                      'Buy Used Phone (Contract + Stock)',
+                    )
                   : _isPhone
-                      ? 'إضافة موبايل جديد للمخزن'
-                      : 'إضافة صنف للمخزن',
+                      ? tr(
+                          context,
+                          'إضافة موبايل جديد للمخزن',
+                          'Add New Phone to Stock',
+                        )
+                      : tr(context, 'إضافة صنف للمخزن', 'Add Item to Stock'),
         ),
       ),
       body: Form(
@@ -293,21 +332,22 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
           padding: const EdgeInsets.all(16),
           children: [
             SegmentedButton<String>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: 'accessory',
-                  icon: Icon(Icons.inventory_2_outlined),
-                  label: Text('إكسسوار / قطعة'),
+                  icon: const Icon(Icons.inventory_2_outlined),
+                  label:
+                      Text(tr(context, 'إكسسوار / قطعة', 'Accessory / Part')),
                 ),
                 ButtonSegment(
                   value: 'phone_new',
-                  icon: Icon(Icons.phone_iphone),
-                  label: Text('موبايل جديد'),
+                  icon: const Icon(Icons.phone_iphone),
+                  label: Text(tr(context, 'موبايل جديد', 'New Phone')),
                 ),
                 ButtonSegment(
                   value: 'phone_used',
-                  icon: Icon(Icons.handshake_outlined),
-                  label: Text('شراء مستعمل'),
+                  icon: const Icon(Icons.handshake_outlined),
+                  label: Text(tr(context, 'شراء مستعمل', 'Buy Used')),
                 ),
               ],
               selected: {_itemType},
@@ -318,24 +358,34 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
               controller: _nameArController,
               decoration: InputDecoration(
                 labelText: _isPhone
-                    ? 'اسم وموديل الموبايل (مثال: iPhone 13 Pro 256GB أزرق) *'
-                    : 'اسم الصنف بالعربي *',
+                    ? tr(
+                        context,
+                        'اسم وموديل الموبايل (مثال: iPhone 13 Pro 256GB أزرق) *',
+                        'Phone name & model (e.g. iPhone 13 Pro 256GB Blue) *',
+                      )
+                    : tr(
+                        context, 'اسم الصنف بالعربي *', 'Item name (Arabic) *'),
                 prefixIcon: Icon(
                   _isPhone ? Icons.smartphone : Icons.label_outline,
                 ),
                 border: const OutlineInputBorder(),
               ),
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'هذا الحقل مطلوب' : null,
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? tr(context, 'هذا الحقل مطلوب', 'This field is required')
+                  : null,
             ),
             const SizedBox(height: 12),
             if (!_isPhone) ...[
               TextFormField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'الاسم بالإنجليزي / الكود (اختياري)',
-                  prefixIcon: Icon(Icons.translate),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: tr(
+                    context,
+                    'الاسم بالإنجليزي / الكود (اختياري)',
+                    'English name / code (optional)',
+                  ),
+                  prefixIcon: const Icon(Icons.translate),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -344,14 +394,23 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
               TextFormField(
                 controller: _serialController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'رقم IMEI / السيريال (15 رقم) *',
-                  hintText: 'اطلب *#06# على الجهاز لإظهاره',
-                  prefixIcon: Icon(Icons.qr_code_2),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText: tr(
+                    context,
+                    'رقم IMEI / السيريال (15 رقم) *',
+                    'IMEI / Serial Number (15 digits) *',
+                  ),
+                  hintText: tr(
+                    context,
+                    'اطلب *#06# على الجهاز لإظهاره',
+                    'Dial *#06# on the device to view it',
+                  ),
+                  prefixIcon: const Icon(Icons.qr_code_2),
+                  border: const OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'أدخل رقم IMEI' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? tr(context, 'أدخل رقم IMEI', 'Enter IMEI number')
+                    : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -360,11 +419,12 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                     child: TextFormField(
                       controller: _batteryHealthController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'نسبة البطارية %',
-                        hintText: 'مثال: 89',
-                        prefixIcon: Icon(Icons.battery_charging_full),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText:
+                            tr(context, 'نسبة البطارية %', 'Battery Health %'),
+                        hintText: tr(context, 'مثال: 89', 'e.g. 89'),
+                        prefixIcon: const Icon(Icons.battery_charging_full),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -373,19 +433,28 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         initialValue: _condition,
-                        decoration: const InputDecoration(
-                          labelText: 'حالة الجهاز',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: tr(context, 'حالة الجهاز', 'Condition'),
+                          border: const OutlineInputBorder(),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
-                              value: 'كسر زيرو / ممتاز',
-                              child: Text('كسر زيرو / ممتاز')),
+                            value: 'كسر زيرو / ممتاز',
+                            child: Text(
+                              tr(context, 'كسر زيرو / ممتاز',
+                                  'Like New / Excellent'),
+                            ),
+                          ),
                           DropdownMenuItem(
-                              value: 'جيد جداً', child: Text('جيد جداً')),
+                            value: 'جيد جداً',
+                            child: Text(tr(context, 'جيد جداً', 'Very Good')),
+                          ),
                           DropdownMenuItem(
-                              value: 'مستعمل بحالة مقبولة',
-                              child: Text('حالة مقبولة')),
+                            value: 'مستعمل بحالة مقبولة',
+                            child: Text(
+                              tr(context, 'حالة مقبولة', 'Fair Condition'),
+                            ),
+                          ),
                         ],
                         onChanged: (v) {
                           if (v != null) setState(() => _condition = v);
@@ -397,11 +466,16 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _accessoriesController,
-                decoration: const InputDecoration(
-                  labelText: 'الملحقات المرفقة',
-                  hintText: 'مثال: بالعلبة الأصلية + كابل الشحن / جهاز فقط',
-                  prefixIcon: Icon(Icons.inventory_outlined),
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  labelText:
+                      tr(context, 'الملحقات المرفقة', 'Included Accessories'),
+                  hintText: tr(
+                    context,
+                    'مثال: بالعلبة الأصلية + كابل الشحن / جهاز فقط',
+                    'e.g. Original box + cable / device only',
+                  ),
+                  prefixIcon: const Icon(Icons.inventory_outlined),
+                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
@@ -411,10 +485,10 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                   Expanded(
                     child: TextFormField(
                       controller: _barcodeController,
-                      decoration: const InputDecoration(
-                        labelText: 'الباركود',
-                        prefixIcon: Icon(Icons.qr_code_scanner),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: tr(context, 'الباركود', 'Barcode'),
+                        prefixIcon: const Icon(Icons.qr_code_scanner),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -423,13 +497,15 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                     child: TextFormField(
                       controller: _quantityController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'الكمية المتاحة *',
-                        prefixIcon: Icon(Icons.numbers),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText:
+                            tr(context, 'الكمية المتاحة *', 'Available Qty *'),
+                        prefixIcon: const Icon(Icons.numbers),
+                        border: const OutlineInputBorder(),
                       ),
-                      validator: (v) =>
-                          (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                      validator: (v) => (v == null || v.trim().isEmpty)
+                          ? tr(context, 'مطلوب', 'Required')
+                          : null,
                     ),
                   ),
                 ],
@@ -445,14 +521,17 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
                       labelText: _isUsedPhone
-                          ? 'سعر الشراء من البائع *'
-                          : 'سعر التكلفة / الشراء *',
-                      suffixText: 'ج.م',
+                          ? tr(context, 'سعر الشراء من البائع *',
+                              'Purchase Price *')
+                          : tr(context, 'سعر التكلفة / الشراء *',
+                              'Cost Price *'),
+                      suffixText: currency,
                       prefixIcon: const Icon(Icons.payments_outlined),
                       border: const OutlineInputBorder(),
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? tr(context, 'مطلوب', 'Required')
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -461,14 +540,16 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                     controller: _sellPriceController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(
-                      labelText: 'سعر البيع المقترح *',
-                      suffixText: 'ج.م',
-                      prefixIcon: Icon(Icons.sell_outlined),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText:
+                          tr(context, 'سعر البيع المقترح *', 'Selling Price *'),
+                      suffixText: currency,
+                      prefixIcon: const Icon(Icons.sell_outlined),
+                      border: const OutlineInputBorder(),
                     ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? tr(context, 'مطلوب', 'Required')
+                        : null,
                   ),
                 ),
               ],
@@ -491,10 +572,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                         Icon(Icons.verified_user_outlined,
                             color: scheme.primary),
                         const SizedBox(width: 8),
-                        const Expanded(
+                        Expanded(
                           child: Text(
-                            'بيانات البائع وعقد الشراء القانوني',
-                            style: TextStyle(
+                            tr(
+                              context,
+                              'بيانات البائع وعقد الشراء القانوني',
+                              'Seller Info & Legal Purchase Contract',
+                            ),
+                            style: const TextStyle(
                               fontWeight: FontWeight.w800,
                               fontSize: 14,
                             ),
@@ -505,10 +590,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                     const SizedBox(height: 10),
                     TextFormField(
                       controller: _sellerNameController,
-                      decoration: const InputDecoration(
-                        labelText: 'اسم البائع رباعي (من واقع البطاقة) *',
-                        prefixIcon: Icon(Icons.person_outline),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: tr(
+                          context,
+                          'اسم البائع رباعي (من واقع البطاقة) *',
+                          'Seller full name (as on ID) *',
+                        ),
+                        prefixIcon: const Icon(Icons.person_outline),
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -517,10 +606,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                       controller: _sellerNationalIdController,
                       keyboardType: TextInputType.number,
                       maxLength: 14,
-                      decoration: const InputDecoration(
-                        labelText: 'الرقم القومي للبائع (14 رقم) *',
-                        prefixIcon: Icon(Icons.badge_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: tr(
+                          context,
+                          'الرقم القومي للبائع (14 رقم) *',
+                          'Seller National ID (14 digits) *',
+                        ),
+                        prefixIcon: const Icon(Icons.badge_outlined),
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -528,10 +621,11 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                     TextFormField(
                       controller: _sellerPhoneController,
                       keyboardType: TextInputType.phone,
-                      decoration: const InputDecoration(
-                        labelText: 'رقم هاتف البائع *',
-                        prefixIcon: Icon(Icons.phone_outlined),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText:
+                            tr(context, 'رقم هاتف البائع *', 'Seller phone *'),
+                        prefixIcon: const Icon(Icons.phone_outlined),
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                     ),
@@ -542,9 +636,13 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                         value: _printContractOnSave,
                         onChanged: (v) =>
                             setState(() => _printContractOnSave = v),
-                        title: const Text(
-                          'طباعة عقد شراء مستعمل 80mm فوراً عند الحفظ',
-                          style: TextStyle(
+                        title: Text(
+                          tr(
+                            context,
+                            'طباعة عقد شراء مستعمل 80mm فوراً عند الحفظ',
+                            'Print 80mm used-phone purchase contract on save',
+                          ),
+                          style: const TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -561,17 +659,28 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                 contentPadding: EdgeInsets.zero,
                 value: _isShopItem,
                 onChanged: (v) => setState(() => _isShopItem = v),
-                title: const Text('صنف مبيعات محل (يظهر في الكاشير)'),
-                subtitle: const Text(
-                  'أوقفه إذا كان قطعة غيار خاصة بورشة الصيانة',
+                title: Text(
+                  tr(
+                    context,
+                    'صنف مبيعات محل (يظهر في الكاشير)',
+                    'Shop sales item (shown in POS)',
+                  ),
+                ),
+                subtitle: Text(
+                  tr(
+                    context,
+                    'أوقفه إذا كان قطعة غيار خاصة بورشة الصيانة',
+                    'Turn off if this is a repair-workshop spare part',
+                  ),
                 ),
               ),
             TextFormField(
               controller: _notesController,
               maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'ملاحظات إضافية (اختياري)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: tr(context, 'ملاحظات إضافية (اختياري)',
+                    'Additional notes (optional)'),
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 20),
@@ -595,10 +704,14 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
                       ),
                 label: Text(
                   _isLoading
-                      ? 'جاري الحفظ...'
+                      ? tr(context, 'جاري الحفظ...', 'Saving...')
                       : _isUsedPhone && _printContractOnSave
-                          ? 'حفظ الموبايل وطباعة عقد الشراء 80mm'
-                          : 'حفظ في المخزن',
+                          ? tr(
+                              context,
+                              'حفظ الموبايل وطباعة عقد الشراء 80mm',
+                              'Save Phone & Print 80mm Contract',
+                            )
+                          : tr(context, 'حفظ في المخزن', 'Save to Stock'),
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFF10B981),

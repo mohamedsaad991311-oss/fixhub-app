@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/l10n/tr.dart';
 import '../../../../core/router/route_names.dart';
 import '../../data/models/receipt.dart';
 import '../providers/receipts_list_provider.dart';
@@ -44,13 +45,13 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
         backgroundColor: scheme.surface,
         elevation: 0,
         scrolledUnderElevation: 1,
-        title: const Text(
-          'الإيصالات',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        title: Text(
+          tr(context, 'الإيصالات', 'Receipts'),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
-            tooltip: 'تحديث',
+            tooltip: tr(context, 'تحديث', 'Refresh'),
             icon: const Icon(Icons.refresh),
             onPressed: () => ref.read(receiptsListProvider.notifier).refresh(),
           ),
@@ -94,7 +95,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(RouteNames.receivingWizard),
         icon: const Icon(Icons.add),
-        label: const Text('إيصال جديد'),
+        label: Text(tr(context, 'إيصال جديد', 'New Receipt')),
       ),
     );
   }
@@ -164,12 +165,12 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.visibility_outlined),
-              title: const Text('عرض التفاصيل'),
+              title: Text(tr(ctx, 'عرض التفاصيل', 'View Details')),
               onTap: () => Navigator.pop(ctx, 'view'),
             ),
             ListTile(
               leading: const Icon(Icons.delete_outline),
-              title: const Text('حذف'),
+              title: Text(tr(ctx, 'حذف', 'Delete')),
               onTap: () => Navigator.pop(ctx, 'delete'),
             ),
           ],
@@ -191,20 +192,23 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف الإيصال؟'),
+        title: Text(tr(ctx, 'حذف الإيصال؟', 'Delete Receipt?')),
         content: Text(
-          'هل أنت متأكد من حذف الإيصال ${receipt.receiptNumber}؟ '
-          'لا يمكن التراجع عن هذا الإجراء.',
+          tr(
+            ctx,
+            'هل أنت متأكد من حذف الإيصال ${receipt.receiptNumber}؟ لا يمكن التراجع عن هذا الإجراء.',
+            'Are you sure you want to delete receipt ${receipt.receiptNumber}? This action cannot be undone.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('إلغاء'),
+            child: Text(tr(ctx, 'إلغاء', 'Cancel')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: scheme.error),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('حذف'),
+            child: Text(tr(ctx, 'حذف', 'Delete')),
           ),
         ],
       ),
@@ -218,7 +222,11 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(ok ? 'تم الحذف' : 'فشل الحذف'),
+        content: Text(
+          ok
+              ? tr(context, 'تم الحذف', 'Deleted successfully')
+              : tr(context, 'فشل الحذف', 'Delete failed'),
+        ),
         backgroundColor: ok ? null : scheme.error,
         behavior: SnackBarBehavior.floating,
       ),
@@ -258,7 +266,10 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: AppSizes.spaceMd),
             Text(
-              hasFilters ? 'مفيش نتائج للفلتر الحالي' : 'مفيش إيصالات لسه',
+              hasFilters
+                  ? tr(context, 'مفيش نتائج للفلتر الحالي',
+                      'No results for the current filter')
+                  : tr(context, 'مفيش إيصالات لسه', 'No receipts yet'),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -269,8 +280,10 @@ class _EmptyState extends StatelessWidget {
             const SizedBox(height: AppSizes.spaceSm),
             Text(
               hasFilters
-                  ? 'جرب تغير الفلتر أو امسحه'
-                  : 'ابدأ باستلام أول جهاز من زرار "إيصال جديد"',
+                  ? tr(context, 'جرب تغير الفلتر أو امسحه',
+                      'Try changing or clearing the filter')
+                  : tr(context, 'ابدأ باستلام أول جهاز من زرار "إيصال جديد"',
+                      'Start by receiving the first device using "New Receipt"'),
               style: TextStyle(
                 fontSize: 13,
                 color: scheme.onSurfaceVariant,
@@ -283,13 +296,13 @@ class _EmptyState extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onClearFilters,
                 icon: const Icon(Icons.clear_all),
-                label: const Text('مسح الفلاتر'),
+                label: Text(tr(context, 'مسح الفلاتر', 'Clear Filters')),
               )
             else
               FilledButton.icon(
                 onPressed: onNewReceipt,
                 icon: const Icon(Icons.add),
-                label: const Text('إيصال جديد'),
+                label: Text(tr(context, 'إيصال جديد', 'New Receipt')),
               ),
           ],
         ),
@@ -336,7 +349,7 @@ class _ErrorState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('حاول تاني'),
+              label: Text(tr(context, 'حاول تاني', 'Try Again')),
             ),
           ],
         ),
