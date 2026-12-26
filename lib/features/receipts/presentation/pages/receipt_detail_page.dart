@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/l10n/tr.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../data/models/receipt.dart';
 import '../providers/receipt_detail_provider.dart';
@@ -25,9 +24,7 @@ class ReceiptDetailPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          receipt != null
-              ? '#${receipt.receiptNumber}'
-              : tr(context, 'تفاصيل الإيصال', 'Receipt Details'),
+          receipt != null ? '#${receipt.receiptNumber}' : 'تفاصيل الإيصال',
           textDirection: TextDirection.ltr,
           style: const TextStyle(
             fontSize: 16,
@@ -36,7 +33,7 @@ class ReceiptDetailPage extends ConsumerWidget {
         ),
         actions: [
           IconButton(
-            tooltip: tr(context, 'تحديث', 'Refresh'),
+            tooltip: 'تحديث',
             icon: const Icon(Icons.refresh),
             onPressed: () =>
                 ref.read(receiptDetailProvider(receiptId).notifier).refresh(),
@@ -72,9 +69,7 @@ class ReceiptDetailPage extends ConsumerWidget {
               ),
               const SizedBox(height: AppSizes.spaceMd),
               Text(
-                state.errorMessage ??
-                    tr(context, 'تعذر تحميل بيانات الإيصال',
-                        'Failed to load receipt details'),
+                state.errorMessage ?? 'تعذر تحميل بيانات الإيصال',
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: AppSizes.spaceMd),
@@ -82,7 +77,7 @@ class ReceiptDetailPage extends ConsumerWidget {
                 onPressed: () =>
                     ref.read(receiptDetailProvider(receiptId).notifier).load(),
                 icon: const Icon(Icons.refresh),
-                label: Text(tr(context, 'إعادة المحاولة', 'Try Again')),
+                label: const Text('إعادة المحاولة'),
               ),
             ],
           ),
@@ -92,8 +87,7 @@ class ReceiptDetailPage extends ConsumerWidget {
 
     final receipt = state.receipt;
     if (receipt == null) {
-      return Center(
-          child: Text(tr(context, 'الإيصال غير موجود', 'Receipt not found')));
+      return const Center(child: Text('الإيصال غير موجود'));
     }
 
     return RefreshIndicator(
@@ -118,29 +112,23 @@ class ReceiptDetailPage extends ConsumerWidget {
             // العميل
             _Section(
               icon: Icons.person_outline,
-              title: tr(context, 'العميل', 'Customer'),
+              title: 'العميل',
               rows: [
-                _Row(
-                  label: tr(context, 'الاسم', 'Name'),
-                  value: receipt.customerName,
-                ),
+                _Row(label: 'الاسم', value: receipt.customerName),
                 if (receipt.customerPhone != null)
                   _Row(
-                    label: tr(context, 'التليفون', 'Phone'),
+                    label: 'التليفون',
                     value: receipt.customerPhone!,
                     ltr: true,
                   ),
                 if (receipt.customerEmail != null)
                   _Row(
-                    label: tr(context, 'الإيميل', 'Email'),
+                    label: 'الإيميل',
                     value: receipt.customerEmail!,
                     ltr: true,
                   ),
                 if (receipt.customerNotes != null)
-                  _Row(
-                    label: tr(context, 'ملاحظات', 'Notes'),
-                    value: receipt.customerNotes!,
-                  ),
+                  _Row(label: 'ملاحظات', value: receipt.customerNotes!),
               ],
             ),
 
@@ -149,52 +137,33 @@ class ReceiptDetailPage extends ConsumerWidget {
             // الجهاز
             _Section(
               icon: Icons.smartphone_outlined,
-              title: tr(context, 'الجهاز', 'Device'),
+              title: 'الجهاز',
               rows: [
                 if (receipt.deviceType != null)
-                  _Row(
-                    label: tr(context, 'النوع', 'Type'),
-                    value: receipt.deviceType!,
-                  ),
+                  _Row(label: 'النوع', value: receipt.deviceType!),
                 if (receipt.deviceBrand != null)
-                  _Row(
-                    label: tr(context, 'الماركة', 'Brand'),
-                    value: receipt.deviceBrand!,
-                  ),
+                  _Row(label: 'الماركة', value: receipt.deviceBrand!),
                 if (receipt.deviceModel != null)
-                  _Row(
-                    label: tr(context, 'الموديل', 'Model'),
-                    value: receipt.deviceModel!,
-                  ),
+                  _Row(label: 'الموديل', value: receipt.deviceModel!),
                 if (receipt.deviceImei != null)
-                  _Row(
-                    label: 'IMEI',
-                    value: receipt.deviceImei!,
-                    ltr: true,
-                  ),
+                  _Row(label: 'IMEI', value: receipt.deviceImei!, ltr: true),
                 if (receipt.deviceSerial != null)
                   _Row(
-                    label: tr(context, 'السيريال', 'Serial'),
+                    label: 'السيريال',
                     value: receipt.deviceSerial!,
                     ltr: true,
                   ),
                 if (receipt.deviceColor != null)
-                  _Row(
-                    label: tr(context, 'اللون', 'Color'),
-                    value: receipt.deviceColor!,
-                  ),
+                  _Row(label: 'اللون', value: receipt.deviceColor!),
                 if (state.devicePassword != null &&
                     state.devicePassword!.isNotEmpty)
                   _Row(
-                    label: tr(context, 'كلمة السر', 'Password'),
+                    label: 'كلمة السر',
                     value: state.devicePassword!,
                     ltr: true,
                   ),
                 if (receipt.conditionNotes != null)
-                  _Row(
-                    label: tr(context, 'حالة الجهاز', 'Condition'),
-                    value: receipt.conditionNotes!,
-                  ),
+                  _Row(label: 'حالة الجهاز', value: receipt.conditionNotes!),
               ],
             ),
 
@@ -225,34 +194,30 @@ class ReceiptDetailPage extends ConsumerWidget {
             // معلومات إضافية
             _Section(
               icon: Icons.schedule_outlined,
-              title: tr(context, 'معلومات إضافية', 'Additional Info'),
+              title: 'معلومات إضافية',
               rows: [
                 if (receipt.createdAt != null)
                   _Row(
-                    label: tr(context, 'تاريخ الاستلام', 'Received Date'),
+                    label: 'تاريخ الاستلام',
                     value: _fmtDateTime(receipt.createdAt!),
                   ),
                 if (receipt.expectedDeliveryDate != null)
                   _Row(
-                    label: tr(context, 'التسليم المتوقع', 'Expected Delivery'),
+                    label: 'التسليم المتوقع',
                     value: _fmtDate(receipt.expectedDeliveryDate!),
                   ),
                 if (receipt.deliveredAt != null)
                   _Row(
-                    label: tr(context, 'تاريخ التسليم', 'Delivered Date'),
+                    label: 'تاريخ التسليم',
                     value: _fmtDateTime(receipt.deliveredAt!),
                   ),
                 if (receipt.warrantyDays > 0)
                   _Row(
-                    label: tr(context, 'الضمان', 'Warranty'),
-                    value: tr(
-                      context,
-                      '${receipt.warrantyDays} يوم',
-                      '${receipt.warrantyDays} days',
-                    ),
+                    label: 'الضمان',
+                    value: '${receipt.warrantyDays} يوم',
                   ),
                 _Row(
-                  label: tr(context, 'الأولوية', 'Priority'),
+                  label: 'الأولوية',
                   value: receipt.priority.labelAr,
                 ),
               ],
@@ -335,9 +300,9 @@ class _StatusHeader extends StatelessWidget {
                           borderRadius:
                               BorderRadius.circular(AppSizes.radiusSm),
                         ),
-                        child: Text(
-                          tr(context, 'متأخر', 'Delayed'),
-                          style: const TextStyle(
+                        child: const Text(
+                          'متأخر',
+                          style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: Color(0xFFEF4444),
@@ -483,11 +448,7 @@ class _IssuesSection extends StatelessWidget {
               Icon(Icons.build_outlined, size: 18, color: scheme.primary),
               const SizedBox(width: AppSizes.spaceSm),
               Text(
-                tr(
-                  context,
-                  'الأعطال (${issues.length})',
-                  'Issues (${issues.length})',
-                ),
+                'الأعطال (${issues.length})',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -592,11 +553,7 @@ class _AccessoriesSection extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.spaceSm),
               Text(
-                tr(
-                  context,
-                  'الملحقات (${included.length})',
-                  'Accessories (${included.length})',
-                ),
+                'الملحقات (${included.length})',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -661,7 +618,7 @@ class _PricingSection extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.spaceSm),
               Text(
-                tr(context, 'التسعير', 'Pricing'),
+                'التسعير',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
@@ -673,34 +630,34 @@ class _PricingSection extends StatelessWidget {
           const SizedBox(height: AppSizes.spaceSmMd),
           if (receipt.discount > 0)
             _PriceRow(
-              label: tr(context, 'الخصم', 'Discount'),
+              label: 'الخصم',
               value: '-${CurrencyFormatter.format(receipt.discount)}',
               scheme: scheme,
               color: const Color(0xFFEF4444),
             ),
           if (receipt.tax > 0)
             _PriceRow(
-              label: tr(context, 'الضريبة', 'Tax'),
+              label: 'الضريبة',
               value: CurrencyFormatter.format(receipt.tax),
               scheme: scheme,
             ),
           Divider(height: 12, color: scheme.outlineVariant),
           _PriceRow(
-            label: tr(context, 'الإجمالي', 'Total'),
+            label: 'الإجمالي',
             value: CurrencyFormatter.format(receipt.total),
             scheme: scheme,
             bold: true,
           ),
           if (receipt.deposit > 0)
             _PriceRow(
-              label: tr(context, 'المدفوع', 'Paid'),
+              label: 'المدفوع',
               value: CurrencyFormatter.format(receipt.deposit),
               scheme: scheme,
               color: const Color(0xFF10B981),
             ),
           if (receipt.remainingAmount > 0)
             _PriceRow(
-              label: tr(context, 'المتبقي', 'Remaining'),
+              label: 'المتبقي',
               value: CurrencyFormatter.format(receipt.remainingAmount),
               scheme: scheme,
               color: scheme.error,
@@ -787,7 +744,7 @@ class _HistorySection extends StatelessWidget {
               ),
               const SizedBox(width: AppSizes.spaceSm),
               Text(
-                tr(context, 'سجل الحالة', 'Status History'),
+                'سجل الحالة',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,

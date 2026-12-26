@@ -4,7 +4,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/utils/currency_formatter.dart';
 
 /// ═══════════════════════════════════════════════════════════
@@ -19,16 +18,15 @@ class RevenueChartCard extends StatelessWidget {
   const RevenueChartCard({
     super.key,
     required this.dailyRevenue, // [6 days ago ... today] = 7 entries
-    this.title,
+    this.title = 'إيرادات آخر 7 أيام',
   });
 
-  /// قائمة بـ 7 قيم (الأقدم ← الأحدث)
+  /// قائمة بـ 7 قيم (الأقدم → الأحدث)
   final List<double> dailyRevenue;
-  final String? title;
+  final String title;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -72,7 +70,7 @@ class RevenueChartCard extends StatelessWidget {
               const SizedBox(width: AppSizes.spaceSm),
               Expanded(
                 child: Text(
-                  title ?? l10n.revenueChartTitle,
+                  title,
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -89,13 +87,13 @@ class RevenueChartCard extends StatelessWidget {
           Row(
             children: [
               _MiniStat(
-                label: l10n.total,
+                label: 'الإجمالي',
                 value: CurrencyFormatter.format(total),
                 color: scheme.primary,
               ),
               const SizedBox(width: AppSizes.spaceLg),
               _MiniStat(
-                label: l10n.revenueChartAverage,
+                label: 'المتوسط',
                 value: CurrencyFormatter.format(average),
                 color: scheme.secondary,
               ),
@@ -108,7 +106,7 @@ class RevenueChartCard extends StatelessWidget {
           SizedBox(
             height: 180,
             child: maxVal == 0
-                ? _emptyState(context, scheme)
+                ? _emptyState(scheme)
                 : BarChart(
                     BarChartData(
                       alignment: BarChartAlignment.spaceAround,
@@ -158,7 +156,7 @@ class RevenueChartCard extends StatelessWidget {
                               return Padding(
                                 padding: const EdgeInsets.only(top: 6),
                                 child: Text(
-                                  _dayLabel(context, index),
+                                  _dayLabel(index),
                                   style: TextStyle(
                                     fontSize: 10,
                                     color: scheme.onSurfaceVariant,
@@ -206,7 +204,7 @@ class RevenueChartCard extends StatelessWidget {
     );
   }
 
-  Widget _emptyState(BuildContext context, ColorScheme scheme) {
+  Widget _emptyState(ColorScheme scheme) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -218,7 +216,7 @@ class RevenueChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            context.l10n.revenueChartEmpty,
+            'لا توجد إيرادات مسجّلة',
             style: TextStyle(
               fontSize: 12,
               color: scheme.onSurfaceVariant,
@@ -230,23 +228,22 @@ class RevenueChartCard extends StatelessWidget {
   }
 
   /// اسم اليوم من المؤشر (0 = أقدم، 6 = اليوم)
-  String _dayLabel(BuildContext context, int index) {
-    final l10n = context.l10n;
+  String _dayLabel(int index) {
     final now = DateTime.now();
     final daysAgo = (dailyRevenue.length - 1) - index;
     final date = now.subtract(Duration(days: daysAgo));
 
-    if (daysAgo == 0) return l10n.today;
-    if (daysAgo == 1) return l10n.yesterday;
+    if (daysAgo == 0) return 'اليوم';
+    if (daysAgo == 1) return 'أمس';
 
-    final days = [
-      l10n.dayMon,
-      l10n.dayTue,
-      l10n.dayWed,
-      l10n.dayThu,
-      l10n.dayFri,
-      l10n.daySat,
-      l10n.daySun,
+    const days = [
+      'الاثنين',
+      'الثلاثاء',
+      'الأربعاء',
+      'الخميس',
+      'الجمعة',
+      'السبت',
+      'الأحد',
     ];
     return days[date.weekday - 1];
   }

@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../core/l10n/tr.dart';
 import 'inventory_form_v2_page.dart';
 import '../../../pos/presentation/pages/pos_screen.dart';
 import '../../../suppliers/presentation/pages/suppliers_list_page.dart';
@@ -53,11 +52,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
   Future<void> _fetchItems() async {
     try {
       final user = _client.auth.currentUser;
-      if (user == null) {
-        throw mounted
-            ? tr(context, 'غير مسجل دخول', 'Not logged in')
-            : 'Not logged in';
-      }
+      if (user == null) throw 'غير مسجل دخول';
 
       final staff = await _client
           .from('staff')
@@ -65,11 +60,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
           .eq('user_id', user.id)
           .maybeSingle();
       final tenantId = staff?['tenant_id'];
-      if (tenantId == null) {
-        throw mounted
-            ? tr(context, 'لا يوجد tenant_id', 'Missing tenant_id')
-            : 'Missing tenant_id';
-      }
+      if (tenantId == null) throw 'لا يوجد tenant_id';
 
       final res = await _client
           .from('inventory')
@@ -87,9 +78,8 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr(context, 'خطأ: $e', 'Error: $e'))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('خطأ: $e')));
     }
   }
 
@@ -127,32 +117,17 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
     if (lows.isEmpty) return;
 
     final lines = <String>[
-      tr(context, 'السلام عليكم، مطلوب طلبية نواقص للمركز:',
-          'Hello, low-stock restock order needed:'),
+      'السلام عليكم، مطلوب طلبية نواقص للمركز:',
       '',
     ];
     for (var i = 0; i < lows.length; i++) {
       final item = lows[i] as Map;
-      final name =
-          (item['name_ar'] ?? item['name'] ?? tr(context, 'صنف', 'Item'))
-              .toString();
+      final name = (item['name_ar'] ?? item['name'] ?? 'صنف').toString();
       final qty = (item['quantity'] as num?)?.toInt() ?? 0;
-      lines.add(
-        tr(
-          context,
-          '${i + 1}. $name (المتبقي: $qty)',
-          '${i + 1}. $name (Remaining: $qty)',
-        ),
-      );
+      lines.add('${i + 1}. $name (المتبقي: $qty)');
     }
     lines.add('');
-    lines.add(
-      tr(
-        context,
-        'برجاء تأكيد التوافر والأسعار.',
-        'Please confirm availability and prices.',
-      ),
-    );
+    lines.add('برجاء تأكيد التوافر والأسعار.');
 
     final text = Uri.encodeComponent(lines.join('\n'));
     final uri = Uri.parse('https://wa.me/?text=$text');
@@ -214,20 +189,16 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(tr(ctx, 'تأكيد الحذف', 'Confirm Delete')),
-        content: Text(tr(ctx, 'هل أنت متأكد من حذف هذا الصنف؟',
-            'Are you sure you want to delete this item?')),
+        title: const Text('تأكيد الحذف'),
+        content: const Text('هل أنت متأكد من حذف هذا الصنف؟'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(tr(ctx, 'إلغاء', 'Cancel')),
+            child: const Text('إلغاء'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              tr(ctx, 'حذف', 'Delete'),
-              style: const TextStyle(color: Colors.red),
-            ),
+            child: const Text('حذف', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -240,9 +211,8 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
           {'deleted_at': DateTime.now().toIso8601String()}).eq('id', id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                tr(context, 'تم حذف الصنف بنجاح', 'Item deleted successfully')),
+          const SnackBar(
+            content: Text('تم حذف الصنف بنجاح'),
             backgroundColor: Colors.green,
           ),
         );
@@ -250,11 +220,8 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
       _fetchItems();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(tr(context, 'خطأ في الحذف: $e', 'Delete error: $e')),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('خطأ في الحذف: $e')));
       }
     }
   }
@@ -270,18 +237,13 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
   @override
   Widget build(BuildContext context) {
     final lowCount = _lowStockItems.length;
-    final currency = tr(context, 'ج.م', 'EGP');
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          tr(context, 'المخزن والموبايلات والنواقص',
-              'Inventory, Phones & Low Stock'),
-        ),
+        title: const Text('المخزن والموبايلات والنواقص'),
         actions: [
           IconButton(
-            tooltip: tr(context, 'الموردين وفواتير المشتريات',
-                'Suppliers & Purchase Invoices'),
+            tooltip: 'الموردين وفواتير المشتريات',
             icon: const Icon(Icons.local_shipping_outlined),
             onPressed: () {
               Navigator.push(
@@ -291,7 +253,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
             },
           ),
           IconButton(
-            tooltip: tr(context, 'كاشير المبيعات', 'Sales POS'),
+            tooltip: 'كاشير المبيعات',
             icon: const Icon(Icons.point_of_sale),
             onPressed: () {
               Navigator.push(
@@ -302,7 +264,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
             },
           ),
           IconButton(
-            tooltip: tr(context, 'تحديث', 'Refresh'),
+            tooltip: 'تحديث',
             icon: const Icon(Icons.refresh),
             onPressed: _fetchItems,
           ),
@@ -327,11 +289,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      tr(
-                        context,
-                        'تنبيه: يوجد $lowCount صنف وصل للحد الأدنى أو نفد',
-                        'Alert: $lowCount item(s) are low or out of stock',
-                      ),
+                      'تنبيه: يوجد $lowCount صنف وصل للحد الأدنى أو نفد',
                       style: const TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 12.5,
@@ -341,7 +299,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                   TextButton.icon(
                     onPressed: _sendLowStockWhatsApp,
                     icon: const Icon(Icons.send, size: 16),
-                    label: Text(tr(context, 'طلبية واتساب', 'WhatsApp Order')),
+                    label: const Text('طلبية واتساب'),
                   ),
                 ],
               ),
@@ -353,11 +311,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
-                hintText: tr(
-                  context,
-                  'ابحث بالاسم أو الباركود أو IMEI...',
-                  'Search by name, barcode, or IMEI...',
-                ),
+                hintText: 'ابحث بالاسم أو الباركود أو IMEI...',
                 prefixIcon: const Icon(Icons.search),
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -372,27 +326,15 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                _buildFilterChip(tr(context, 'الكل', 'All'), 'all'),
+                _buildFilterChip('الكل', 'all'),
                 const SizedBox(width: 8),
-                _buildFilterChip(
-                  tr(context, 'نواقص ($lowCount)', 'Low Stock ($lowCount)'),
-                  'low_stock',
-                ),
+                _buildFilterChip('نواقص ($lowCount)', 'low_stock'),
                 const SizedBox(width: 8),
-                _buildFilterChip(
-                  tr(context, 'إكسسوارات وقطع', 'Accessories & Parts'),
-                  'accessory',
-                ),
+                _buildFilterChip('إكسسوارات وقطع', 'accessory'),
                 const SizedBox(width: 8),
-                _buildFilterChip(
-                  tr(context, 'موبايلات جديدة', 'New Phones'),
-                  'phone_new',
-                ),
+                _buildFilterChip('موبايلات جديدة', 'phone_new'),
                 const SizedBox(width: 8),
-                _buildFilterChip(
-                  tr(context, 'موبايلات مستعملة', 'Used Phones'),
-                  'phone_used',
-                ),
+                _buildFilterChip('موبايلات مستعملة', 'phone_used'),
               ],
             ),
           ),
@@ -403,15 +345,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _filteredItems.isEmpty
-                    ? Center(
-                        child: Text(
-                          tr(
-                            context,
-                            'لا توجد أصناف مطابقة للبحث',
-                            'No matching items found',
-                          ),
-                        ),
-                      )
+                    ? const Center(child: Text('لا توجد أصناف مطابقة للبحث'))
                     : ListView.builder(
                         padding: const EdgeInsets.all(12),
                         itemCount: _filteredItems.length,
@@ -444,9 +378,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                                 ),
                               ),
                               title: Text(
-                                (item['name_ar'] ??
-                                        item['name'] ??
-                                        tr(context, 'بدون اسم', 'Unnamed'))
+                                (item['name_ar'] ?? item['name'] ?? 'بدون اسم')
                                     .toString(),
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w700),
@@ -455,26 +387,14 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    tr(
-                                      context,
-                                      'بيع: ${item['selling_price']} $currency | شراء: ${item['cost_price'] ?? 0} $currency',
-                                      'Sell: ${item['selling_price']} $currency | Cost: ${item['cost_price'] ?? 0} $currency',
-                                    ),
+                                    'بيع: ${item['selling_price']} ج.م | شراء: ${item['cost_price'] ?? 0} ج.م',
                                   ),
                                   Row(
                                     children: [
                                       Text(
                                         isLowStock
-                                            ? tr(
-                                                context,
-                                                'الكمية: $qty (نواقص!)',
-                                                'Qty: $qty (Low!)',
-                                              )
-                                            : tr(
-                                                context,
-                                                'الكمية: $qty',
-                                                'Qty: $qty',
-                                              ),
+                                            ? 'الكمية: $qty (نواقص!)'
+                                            : 'الكمية: $qty',
                                         style: TextStyle(
                                           color: isLowStock
                                               ? Colors.red
@@ -502,11 +422,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                                               .isNotEmpty) ...[
                                         const SizedBox(width: 8),
                                         Text(
-                                          tr(
-                                            context,
-                                            'باركود: ${item['barcode']}',
-                                            'Barcode: ${item['barcode']}',
-                                          ),
+                                          'باركود: ${item['barcode']}',
                                           style: const TextStyle(
                                             fontSize: 11,
                                             color: Colors.grey,
@@ -521,13 +437,13 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    tooltip: tr(context, 'تعديل', 'Edit'),
+                                    tooltip: 'تعديل',
                                     icon: const Icon(Icons.edit,
                                         color: Colors.blue),
                                     onPressed: () => _openForm(item),
                                   ),
                                   IconButton(
-                                    tooltip: tr(context, 'حذف', 'Delete'),
+                                    tooltip: 'حذف',
                                     icon: const Icon(Icons.delete,
                                         color: Colors.red),
                                     onPressed: () =>
@@ -545,9 +461,7 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         icon: const Icon(Icons.add),
-        label: Text(
-          tr(context, 'إضافة صنف / شراء موبايل', 'Add Item / Buy Phone'),
-        ),
+        label: const Text('إضافة صنف / شراء موبايل'),
       ),
     );
   }

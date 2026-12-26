@@ -1,8 +1,7 @@
-﻿// lib/features/pos/presentation/pages/pos_screen.dart
+// lib/features/pos/presentation/pages/pos_screen.dart
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../../../core/l10n/tr.dart';
 import '../../data/models/cart_item.dart';
 import '../../data/services/sales_service.dart';
 import '../../data/services/receipt_service.dart';
@@ -33,8 +32,9 @@ class _PosScreenState extends State<PosScreen> {
   final List<CartItem> _cart = [];
   final Map<String, int> _availableQtyById = {};
   final Map<String, Map<String, dynamic>> _productById = {};
-  final _products = <Map<String, dynamic>>[];
-  var _filteredProducts = <Map<String, dynamic>>[];
+  final List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _filteredProducts = [];
+
   PosViewMode _viewMode = PosViewMode.list;
   bool _loading = true;
   bool _processing = false;
@@ -63,21 +63,6 @@ class _PosScreenState extends State<PosScreen> {
     _addressController.dispose();
     _paidAmountController.dispose();
     super.dispose();
-  }
-
-  String _paymentLabel(BuildContext context, String method) {
-    switch (method) {
-      case 'نقدي':
-        return tr(context, 'نقدي', 'Cash');
-      case 'فودافون كاش':
-        return tr(context, 'فودافون كاش', 'Vodafone Cash');
-      case 'إنستاباي':
-        return tr(context, 'إنستاباي', 'InstaPay');
-      case 'آجل':
-        return tr(context, 'آجل', 'Credit / Deferred');
-      default:
-        return method;
-    }
   }
 
   Future<void> _bootstrap() async {
@@ -237,8 +222,8 @@ class _PosScreenState extends State<PosScreen> {
     final maxQty = _availableQtyById[productId] ?? ((p['qty'] as int?) ?? 0);
     if (maxQty <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tr(context, 'الكمية غير متوفرة في المخزون', 'Out of stock')),
+        const SnackBar(
+          content: Text('الكمية غير متوفرة في المخزون'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -250,11 +235,7 @@ class _PosScreenState extends State<PosScreen> {
     if (currentQty >= maxQty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr(
-            context,
-            'الحد الأقصى المتاح في المخزون هو $maxQty',
-            'Maximum available stock is $maxQty',
-          )),
+          content: Text('الحد الأقصى المتاح في المخزون هو $maxQty'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -284,11 +265,7 @@ class _PosScreenState extends State<PosScreen> {
     if (item.qty >= maxQty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr(
-            context,
-            'الحد الأقصى المتاح في المخزون هو $maxQty',
-            'Maximum available stock is $maxQty',
-          )),
+          content: Text('الحد الأقصى المتاح في المخزون هو $maxQty'),
           backgroundColor: Colors.orange,
         ),
       );
@@ -318,7 +295,7 @@ class _PosScreenState extends State<PosScreen> {
       shopName: _shopName,
       shopPhone: _shopPhone,
       shopAddress: _shopAddress,
-      items: (inv['items'] as List).cast<Map<String, dynamic>>(),
+      items: List<Map<String, dynamic>>.from(inv['items'] as List),
       totalAmount: (inv['totalAmount'] as num).toDouble(),
       paymentMethod: inv['paymentMethod'] as String,
       customerName: inv['customerName'] as String?,
@@ -365,7 +342,7 @@ class _PosScreenState extends State<PosScreen> {
       for (final c in _cart) {
         final available = _availableQtyById[c.productId];
         if (available == null || c.qty > available) {
-          throw Exception(tr(context, 'الكمية المطلوبة غير متوفرة في المخزون', 'Requested quantity is out of stock'));
+          throw Exception('الكمية المطلوبة غير متوفرة في المخزون');
         }
       }
 
@@ -447,13 +424,9 @@ class _PosScreenState extends State<PosScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tr(
-            context,
-            'تم إتمام البيع وطباعة الفاتورة بنجاح',
-            'Sale completed & receipt printed successfully',
-          )),
-          backgroundColor: const Color(0xFF10B981),
+        const SnackBar(
+          content: Text('تم إتمام البيع وطباعة الفاتورة بنجاح'),
+          backgroundColor: Color(0xFF10B981),
         ),
       );
 
@@ -473,7 +446,7 @@ class _PosScreenState extends State<PosScreen> {
       setState(() => _processing = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(tr(context, 'خطأ في البيع: $e', 'Sale error: $e')),
+          content: Text('خطأ في البيع: $e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -487,7 +460,7 @@ class _PosScreenState extends State<PosScreen> {
     }
     if (_error != null) {
       return Scaffold(
-        appBar: AppBar(title: Text(tr(context, 'نقطة البيع', 'Point of Sale'))),
+        appBar: AppBar(title: const Text('نقطة البيع')),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
@@ -505,11 +478,7 @@ class _PosScreenState extends State<PosScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.isShopMode
-              ? tr(context, 'كاشير المبيعات', 'Sales POS')
-              : tr(context, 'كاشير الصيانة', 'Repair POS'),
-        ),
+        title: Text(widget.isShopMode ? 'كاشير المبيعات' : 'كاشير الصيانة'),
         actions: [
           PopupMenuButton<PosViewMode>(
             icon: Icon(
@@ -519,7 +488,7 @@ class _PosScreenState extends State<PosScreen> {
                       ? Icons.apps
                       : Icons.grid_view),
             ),
-            tooltip: tr(context, 'تغيير شكل العرض', 'Change view mode'),
+            tooltip: 'تغيير شكل العرض',
             onSelected: (mode) => setState(() => _viewMode = mode),
             itemBuilder: (_) => [
               PopupMenuItem(
@@ -531,7 +500,7 @@ class _PosScreenState extends State<PosScreen> {
                             ? theme.colorScheme.primary
                             : null),
                     const SizedBox(width: 10),
-                    Text(tr(context, 'قائمة سريعة (سطور)', 'Quick List (Rows)')),
+                    const Text('قائمة سريعة (سطور)'),
                   ],
                 ),
               ),
@@ -544,7 +513,7 @@ class _PosScreenState extends State<PosScreen> {
                             ? theme.colorScheme.primary
                             : null),
                     const SizedBox(width: 10),
-                    Text(tr(context, 'مربعات صغيرة', 'Compact Grid')),
+                    const Text('مربعات صغيرة'),
                   ],
                 ),
               ),
@@ -557,7 +526,7 @@ class _PosScreenState extends State<PosScreen> {
                             ? theme.colorScheme.primary
                             : null),
                     const SizedBox(width: 10),
-                    Text(tr(context, 'مربعات كبيرة', 'Large Grid')),
+                    const Text('مربعات كبيرة'),
                   ],
                 ),
               ),
@@ -566,12 +535,12 @@ class _PosScreenState extends State<PosScreen> {
           if (_lastPrintedInvoice != null)
             IconButton(
               icon: const Icon(Icons.print_outlined),
-              tooltip: tr(context, 'إعادة طباعة آخر فاتورة 80mm', 'Reprint last 80mm receipt'),
+              tooltip: 'إعادة طباعة آخر فاتورة 80mm',
               onPressed: _reprintLastInvoice,
             ),
           IconButton(
             icon: const Icon(Icons.inventory, color: Colors.blue),
-            tooltip: tr(context, 'إدارة المخزون', 'Manage inventory'),
+            tooltip: 'إدارة المخزون',
             onPressed: () async {
               await Navigator.push(
                 context,
@@ -590,7 +559,7 @@ class _PosScreenState extends State<PosScreen> {
           ),
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: tr(context, 'تحديث', 'Refresh'),
+            tooltip: 'تحديث',
             onPressed: () {
               setState(() {
                 _loading = true;
@@ -642,11 +611,7 @@ class _PosScreenState extends State<PosScreen> {
                 child: TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: tr(
-                      context,
-                      'ابحث بالاسم أو الباركود أو IMEI...',
-                      'Search by name, barcode or IMEI...',
-                    ),
+                    hintText: 'ابحث بالاسم أو الباركود أو IMEI...',
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -660,21 +625,21 @@ class _PosScreenState extends State<PosScreen> {
               const SizedBox(width: 8),
               SegmentedButton<PosViewMode>(
                 showSelectedIcon: false,
-                segments: [
+                segments: const [
                   ButtonSegment(
                     value: PosViewMode.list,
-                    icon: const Icon(Icons.view_list, size: 18),
-                    tooltip: tr(context, 'قائمة', 'List'),
+                    icon: Icon(Icons.view_list, size: 18),
+                    tooltip: 'قائمة',
                   ),
                   ButtonSegment(
                     value: PosViewMode.gridCompact,
-                    icon: const Icon(Icons.apps, size: 18),
-                    tooltip: tr(context, 'مربعات صغيرة', 'Compact Grid'),
+                    icon: Icon(Icons.apps, size: 18),
+                    tooltip: 'مربعات صغيرة',
                   ),
                   ButtonSegment(
                     value: PosViewMode.gridLarge,
-                    icon: const Icon(Icons.grid_view, size: 18),
-                    tooltip: tr(context, 'مربعات كبيرة', 'Large Grid'),
+                    icon: Icon(Icons.grid_view, size: 18),
+                    tooltip: 'مربعات كبيرة',
                   ),
                 ],
                 selected: {_viewMode},
@@ -685,11 +650,7 @@ class _PosScreenState extends State<PosScreen> {
         ),
         Expanded(
           child: _filteredProducts.isEmpty
-              ? Center(
-                  child: Text(
-                    tr(context, 'لا توجد منتجات مطابقة', 'No matching products'),
-                  ),
-                )
+              ? const Center(child: Text('لا توجد منتجات مطابقة'))
               : _viewMode == PosViewMode.list
                   ? _buildProductsListView(theme)
                   : _buildProductsGridView(
@@ -702,7 +663,6 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   Widget _buildProductsListView(ThemeData theme) {
-    final currency = tr(context, 'ج.م', 'EGP');
     return ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       itemCount: _filteredProducts.length,
@@ -734,8 +694,8 @@ class _PosScreenState extends State<PosScreen> {
           ),
           subtitle: Text(
             imei.isNotEmpty
-                ? 'IMEI: $imei • ${tr(context, 'متاح: $qty', 'Available: $qty')}'
-                : tr(context, 'متاح في المخزن: $qty', 'In stock: $qty'),
+                ? 'IMEI: $imei • متاح: $qty'
+                : 'متاح في المخزن: $qty',
             style: TextStyle(
               fontSize: 12,
               color: outOfStock
@@ -747,7 +707,7 @@ class _PosScreenState extends State<PosScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                '${(p['price'] as num).toStringAsFixed(0)} $currency',
+                '${(p['price'] as num).toStringAsFixed(0)} ج.م',
                 style: TextStyle(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.w800,
@@ -758,7 +718,7 @@ class _PosScreenState extends State<PosScreen> {
               IconButton.filledTonal(
                 onPressed: outOfStock ? null : () => _addToCart(p),
                 icon: const Icon(Icons.add, size: 18),
-                tooltip: tr(context, 'إضافة للسلة', 'Add to cart'),
+                tooltip: 'إضافة للسلة',
               ),
             ],
           ),
@@ -768,7 +728,6 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   Widget _buildProductsGridView(ThemeData theme, {required bool compact}) {
-    final currency = tr(context, 'ج.م', 'EGP');
     return GridView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
@@ -781,7 +740,6 @@ class _PosScreenState extends State<PosScreen> {
       itemBuilder: (context, i) {
         final p = _filteredProducts[i];
         final imei = (p['imei'] ?? '').toString();
-        final qty = (p['qty'] as int?) ?? 0;
         return InkWell(
           onTap: () => _addToCart(p),
           borderRadius: BorderRadius.circular(12),
@@ -823,7 +781,7 @@ class _PosScreenState extends State<PosScreen> {
                   ],
                   const SizedBox(height: 4),
                   Text(
-                    '${(p['price'] as num).toStringAsFixed(0)} $currency',
+                    '${(p['price'] as num).toStringAsFixed(0)} ج.م',
                     style: TextStyle(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w800,
@@ -832,7 +790,7 @@ class _PosScreenState extends State<PosScreen> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    tr(context, 'متاح: $qty', 'Available: $qty'),
+                    'متاح: ${p['qty']}',
                     style: TextStyle(
                       fontSize: compact ? 10 : 11,
                       color: theme.colorScheme.onSurfaceVariant,
@@ -848,7 +806,6 @@ class _PosScreenState extends State<PosScreen> {
   }
 
   Widget _buildCartSection(ThemeData theme, {required double width}) {
-    final currency = tr(context, 'ج.م', 'EGP');
     const paymentMethods = ['نقدي', 'فودافون كاش', 'إنستاباي', 'آجل'];
 
     return Container(
@@ -856,17 +813,17 @@ class _PosScreenState extends State<PosScreen> {
       color: theme.colorScheme.surfaceContainerLow,
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12.0),
+          const Padding(
+            padding: EdgeInsets.all(12.0),
             child: Text(
-              tr(context, 'سلة المشتريات', 'Shopping Cart'),
-              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+              'سلة المشتريات',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ),
           const Divider(height: 1),
           Expanded(
             child: _cart.isEmpty
-                ? Center(child: Text(tr(context, 'السلة فارغة', 'Cart is empty')))
+                ? const Center(child: Text('السلة فارغة'))
                 : ListView.separated(
                     itemCount: _cart.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
@@ -879,12 +836,12 @@ class _PosScreenState extends State<PosScreen> {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
-                            '${c.price.toStringAsFixed(0)} $currency × ${c.qty}'),
+                            '${c.price.toStringAsFixed(0)} ج.م × ${c.qty}'),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             IconButton(
-                              tooltip: tr(context, 'تقليل الكمية', 'Decrease quantity'),
+                              tooltip: 'تقليل الكمية',
                               icon: const Icon(Icons.remove_circle_outline),
                               onPressed:
                                   _processing ? null : () => _removeFromCart(i),
@@ -899,7 +856,7 @@ class _PosScreenState extends State<PosScreen> {
                               ),
                             ),
                             IconButton(
-                              tooltip: tr(context, 'زيادة الكمية', 'Increase quantity'),
+                              tooltip: 'زيادة الكمية',
                               icon: const Icon(Icons.add_circle_outline),
                               onPressed: _processing
                                   ? null
@@ -926,7 +883,7 @@ class _PosScreenState extends State<PosScreen> {
                     final selected = _selectedPaymentMethod == method;
                     return ChoiceChip(
                       label: Text(
-                        _paymentLabel(context, method),
+                        method,
                         style: const TextStyle(fontSize: 12),
                       ),
                       selected: selected,
@@ -964,8 +921,8 @@ class _PosScreenState extends State<PosScreen> {
                     ),
                     label: Text(
                       _showExtraDetails
-                          ? tr(context, 'إخفاء التفاصيل الإضافية', 'Hide extra details')
-                          : tr(context, '+ تفاصيل إضافية / عميل', '+ Extra details / customer'),
+                          ? 'إخفاء التفاصيل الإضافية'
+                          : '+ تفاصيل إضافية / عميل',
                       style: const TextStyle(fontSize: 12),
                     ),
                     style: TextButton.styleFrom(
@@ -980,9 +937,9 @@ class _PosScreenState extends State<PosScreen> {
                   const SizedBox(height: 6),
                   TextField(
                     controller: _customerNameController,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'اسم العميل (اختياري)', 'Customer name (optional)'),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'اسم العميل (اختياري)',
+                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
@@ -990,18 +947,18 @@ class _PosScreenState extends State<PosScreen> {
                   TextField(
                     controller: _customerPhoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'رقم تليفون العميل (اختياري)', 'Customer phone (optional)'),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'رقم تليفون العميل (اختياري)',
+                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
                   const SizedBox(height: 6),
                   TextField(
                     controller: _addressController,
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'العنوان / ملاحظات الضمان (اختياري)', 'Address / warranty notes (optional)'),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'العنوان / ملاحظات الضمان (اختياري)',
+                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
@@ -1010,10 +967,10 @@ class _PosScreenState extends State<PosScreen> {
                     controller: _paidAmountController,
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: tr(context, 'المبلغ المدفوع', 'Paid amount'),
-                      suffixText: currency,
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'المبلغ المدفوع',
+                      suffixText: 'ج.م',
+                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
@@ -1023,13 +980,13 @@ class _PosScreenState extends State<PosScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      tr(context, 'الإجمالي', 'Total'),
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.bold),
+                    const Text(
+                      'الإجمالي',
+                      style:
+                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                     ),
                     Text(
-                      '${_total.toStringAsFixed(0)} $currency',
+                      '${_total.toStringAsFixed(0)} ج.م',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w900,
@@ -1053,8 +1010,8 @@ class _PosScreenState extends State<PosScreen> {
                         : const Icon(Icons.print_outlined),
                     label: Text(
                       _processing
-                          ? tr(context, 'جاري الحفظ والطباعة...', 'Saving & printing...')
-                          : tr(context, 'إتمام البيع وطباعة 80mm', 'Complete sale & print 80mm'),
+                          ? 'جاري الحفظ والطباعة...'
+                          : 'إتمام البيع وطباعة 80mm',
                     ),
                     style: FilledButton.styleFrom(
                       backgroundColor: const Color(0xFF10B981),
@@ -1069,4 +1026,3 @@ class _PosScreenState extends State<PosScreen> {
     );
   }
 }
-

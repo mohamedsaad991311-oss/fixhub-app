@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/localization/locale_provider.dart';
 
 /// ═══════════════════════════════════════════════════════════════
@@ -22,14 +21,13 @@ class LanguageSettingsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
     final currentLocale = ref.watch(localeProvider);
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.language),
+        title: const Text('اللغة'),
         centerTitle: false,
       ),
       body: LayoutBuilder(
@@ -217,7 +215,6 @@ class LanguageSettingsPage extends ConsumerWidget {
   // ═══════════════════════════════════════════════════════════════
 
   Widget _buildPreview(BuildContext context, Locale locale) {
-    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final isArabic = locale.languageCode == 'ar';
 
@@ -243,7 +240,7 @@ class LanguageSettingsPage extends ConsumerWidget {
               ),
               const SizedBox(width: AppSizes.spaceXs),
               Text(
-                l10n.languagePreviewTitle,
+                'معاينة',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
@@ -287,7 +284,7 @@ class LanguageSettingsPage extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.languagePreviewWelcome,
+                  isArabic ? 'مرحباً بك في TAKKA' : 'Welcome to TAKKA',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
@@ -296,7 +293,9 @@ class LanguageSettingsPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.languagePreviewSubtitle,
+                  isArabic
+                      ? 'نظام إدارة ورش صيانة الموبايل'
+                      : 'Repair shop management system',
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurfaceVariant,
@@ -314,7 +313,7 @@ class LanguageSettingsPage extends ConsumerWidget {
                         ),
                         textStyle: const TextStyle(fontSize: 11),
                       ),
-                      child: Text(l10n.save),
+                      child: Text(isArabic ? 'حفظ' : 'Save'),
                     ),
                     const SizedBox(width: AppSizes.spaceXs),
                     OutlinedButton(
@@ -326,7 +325,7 @@ class LanguageSettingsPage extends ConsumerWidget {
                         ),
                         textStyle: const TextStyle(fontSize: 11),
                       ),
-                      child: Text(l10n.cancel),
+                      child: Text(isArabic ? 'إلغاء' : 'Cancel'),
                     ),
                   ],
                 ),
@@ -364,7 +363,7 @@ class LanguageSettingsPage extends ConsumerWidget {
           const SizedBox(width: AppSizes.spaceSm),
           Expanded(
             child: Text(
-              context.l10n.languageInfoBanner,
+              'التغيير يتم فوراً — بدون الحاجة لإعادة تشغيل التطبيق',
               style: TextStyle(
                 fontSize: 12,
                 color: scheme.onSurface,

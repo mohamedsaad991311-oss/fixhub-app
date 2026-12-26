@@ -3,7 +3,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../data/models/dashboard_stats.dart';
 
@@ -35,8 +34,6 @@ class StatsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
-
     return LayoutBuilder(
       builder: (context, constraints) {
         // عدد الأعمدة حسب العرض
@@ -60,21 +57,21 @@ class StatsGrid extends StatelessWidget {
           childAspectRatio: aspectRatio,
           children: [
             _StatCard(
-              label: l10n.statsTodayReceipts,
+              label: 'إيصالات اليوم',
               value: '${stats.todayReceivedReceipts}',
               icon: Icons.receipt_long_outlined,
               color: _cardColors(context)[0],
               onTap: null,
             ),
             _StatCard(
-              label: l10n.receiptStatusInProgress,
+              label: 'قيد الإصلاح',
               value: '${stats.activeReceipts}',
               icon: Icons.build_outlined,
               color: _cardColors(context)[1],
               onTap: onTapActive,
             ),
             _StatCard(
-              label: l10n.receiptStatusReady,
+              label: 'جاهز للتسليم',
               value: '${stats.readyReceipts}',
               icon: Icons.check_circle_outline,
               color: _cardColors(context)[2],
@@ -82,7 +79,7 @@ class StatsGrid extends StatelessWidget {
               highlight: stats.readyReceipts > 0,
             ),
             _StatCard(
-              label: l10n.statsTodaySales,
+              label: 'مبيعات اليوم',
               value: CurrencyFormatter.format(stats.todayRevenue),
               icon: Icons.payments_outlined,
               color: _cardColors(context)[3],

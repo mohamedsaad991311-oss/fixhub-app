@@ -6,7 +6,6 @@ class WalletService {
 
   Future<String> _tid() async {
     final uid = _db.auth.currentUser?.id;
-    try { final acc = await _db.from('payment_accounts').select('tenant_id').order('created_at', ascending: false).limit(1).maybeSingle(); if (acc != null && acc['tenant_id'] != null) return acc['tenant_id'].toString(); } catch (_) {}
     try {
       final inv = await _db
           .from('inventory')

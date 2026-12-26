@@ -9,7 +9,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-import '../../../../core/l10n/tr.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
@@ -53,22 +52,12 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   String _lockType = 'password';
 
   static const _deviceTypes = [
-    {
-      'id': 'smartphone',
-      'ar': 'موبايل',
-      'en': 'Phone',
-      'icon': Icons.smartphone
-    },
-    {'id': 'tablet', 'ar': 'تابلت', 'en': 'Tablet', 'icon': Icons.tablet_mac},
-    {'id': 'laptop', 'ar': 'لابتوب', 'en': 'Laptop', 'icon': Icons.laptop_mac},
-    {'id': 'smartwatch', 'ar': 'ساعة', 'en': 'Watch', 'icon': Icons.watch},
-    {
-      'id': 'accessory',
-      'ar': 'ملحق',
-      'en': 'Accessory',
-      'icon': Icons.headphones
-    },
-    {'id': 'other', 'ar': 'أخرى', 'en': 'Other', 'icon': Icons.devices_other},
+    {'id': 'smartphone', 'label': 'موبايل', 'icon': Icons.smartphone},
+    {'id': 'tablet', 'label': 'تابلت', 'icon': Icons.tablet_mac},
+    {'id': 'laptop', 'label': 'لابتوب', 'icon': Icons.laptop_mac},
+    {'id': 'smartwatch', 'label': 'ساعة', 'icon': Icons.watch},
+    {'id': 'accessory', 'label': 'ملحق', 'icon': Icons.headphones},
+    {'id': 'other', 'label': 'أخرى', 'icon': Icons.devices_other},
   ];
 
   static const _brands = [
@@ -176,95 +165,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
     'خطين',
   ];
 
-  String _colorLabel(BuildContext context, String c) {
-    const map = {
-      'أسود': 'Black',
-      'أبيض': 'White',
-      'أزرق': 'Blue',
-      'فضي': 'Silver',
-      'ذهبي': 'Gold',
-      'رمادي / جرافيت': 'Gray / Graphite',
-      'أخضر': 'Green',
-      'بنفسجي': 'Purple',
-      'أحمر': 'Red',
-      'برونزي / تيتانيوم': 'Bronze / Titanium',
-      'أخرى': 'Other',
-    };
-    return tr(context, c, map[c] ?? c);
-  }
-
-  String _categoryLabel(BuildContext context, String cat) {
-    const map = {
-      'الشاشة': 'Screen',
-      'الشحن والبطارية': 'Charging & Battery',
-      'الصوت والمايك': 'Audio & Mic',
-      'الباور واللوحة': 'Power & Board',
-      'الكاميرات': 'Cameras',
-      'الشبكة والاتصال': 'Network & Connectivity',
-      'الهيكل والأزرار': 'Body & Buttons',
-      'سوفت وير': 'Software',
-    };
-    return tr(context, cat, map[cat] ?? cat);
-  }
-
-  String _issueLabel(BuildContext context, String issue) {
-    const map = {
-      'باغة (زجاج خارجي)': 'Outer Glass',
-      'تاتش لا يعمل': 'Touch Not Working',
-      'إضاءة شاشة': 'Backlight Issue',
-      'بيانات شاشة': 'Display Issue',
-      'شاشة كاملة مكسورة': 'Cracked Full Screen',
-      'خطوط / بقع بالشاشة': 'Lines / Spots on Screen',
-      'فلاتة شاشة': 'Display Flex Cable',
-      'سوكيت شحن': 'Charging Port',
-      'لا يشحن نهائياً': 'Not Charging',
-      'شحن وهمي / بطيء': 'Slow / Fake Charging',
-      'تغيير بطارية': 'Battery Replacement',
-      'بطارية منفوخة': 'Swollen Battery',
-      'آيسي شحن': 'Charging IC',
-      'سماعة مكالمات': 'Earpiece Speaker',
-      'جرس (سماعة خارجية)': 'Loudspeaker',
-      'مايك مكالمات': 'Call Microphone',
-      'مايك فيديو': 'Video Microphone',
-      'آيسي صوت': 'Audio IC',
-      'فاصل باور نهائياً': 'Dead / No Power',
-      'واقع في سوائل / مياه': 'Liquid / Water Damage',
-      'تهنيج / ريستارت مستمر': 'Freeze / Boot Loop',
-      'سخونة عالية': 'Overheating',
-      'شورت في البوردة': 'Motherboard Short',
-      'معالج / ذاكرة داخلية': 'CPU / Storage',
-      'كاميرا خلفية': 'Rear Camera',
-      'كاميرا أمامية': 'Front Camera',
-      'زجاج عدسة كاميرا': 'Camera Lens Glass',
-      'فلاش الكاميرا': 'Camera Flash',
-      'لا توجد خدمة / شبكة': 'No Service / Signal',
-      'واي فاي / بلوتوث': 'Wi-Fi / Bluetooth',
-      'بيت خط (SIM)': 'SIM Tray / Reader',
-      'بصمة / Face ID': 'Fingerprint / Face ID',
-      'باغة ظهر مكسورة': 'Cracked Back Glass',
-      'فريم / هاوسينج كامل': 'Full Frame / Housing',
-      'زرار باور': 'Power Button',
-      'أزرار الصوت': 'Volume Buttons',
-      'سوفت وير / فلاشة': 'Software / Flashing',
-      'تخطي حساب (FRP / iCloud)': 'Account Bypass (FRP / iCloud)',
-      'استعادة بيانات': 'Data Recovery',
-      'تحديث نظام': 'System Update',
-    };
-    return tr(context, issue, map[issue] ?? issue);
-  }
-
-  String _accessoryLabel(BuildContext context, String acc) {
-    const map = {
-      'جراب': 'Case',
-      'كابل شاحن': 'Charging Cable',
-      'شاحن كامل': 'Full Charger',
-      'كارت ميموري': 'Memory Card',
-      'خط': '1 SIM Card',
-      'خطين': '2 SIM Cards',
-    };
-    return tr(context, acc, map[acc] ?? acc);
-  }
-
   @override
   void initState() {
     super.initState();
@@ -327,12 +227,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            tr(context, 'تعذر فتح الكاميرا أو الملف: $e',
-                'Failed to open camera or file: $e'),
-          ),
-        ),
+        SnackBar(content: Text('تعذر فتح الكاميرا أو الملف: $e')),
       );
     }
   }
@@ -362,31 +257,29 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   Future<void> _openCustomIssueDialog() async {
     final titleCtrl = TextEditingController();
     final costCtrl = TextEditingController();
-    final currency = tr(context, 'ج.م', 'EGP');
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(tr(ctx, 'إضافة عطل مخصص', 'Add Custom Issue')),
+        title: const Text('إضافة عطل مخصص'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleCtrl,
               autofocus: true,
-              decoration: InputDecoration(
-                labelText: tr(ctx, 'وصف العطل', 'Issue description'),
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                labelText: 'وصف العطل',
+                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: costCtrl,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: tr(ctx, 'التكلفة التقديرية (اختياري)',
-                    'Estimated cost (optional)'),
-                suffixText: currency,
-                border: const OutlineInputBorder(),
+              decoration: const InputDecoration(
+                labelText: 'التكلفة التقديرية (اختياري)',
+                suffixText: 'ج.م',
+                border: OutlineInputBorder(),
               ),
             ),
           ],
@@ -394,13 +287,13 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(tr(ctx, 'إلغاء', 'Cancel')),
+            child: const Text('إلغاء'),
           ),
           FilledButton(
             onPressed: () {
               if (titleCtrl.text.trim().isNotEmpty) Navigator.pop(ctx, true);
             },
-            child: Text(tr(ctx, 'إضافة', 'Add')),
+            child: const Text('إضافة'),
           ),
         ],
       ),
@@ -448,8 +341,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                 }).toList();
 
           return AlertDialog(
-            title: Text(tr(ctx, 'اختيار قطعة غيار من مخزن الصيانة',
-                'Select Spare Part from Inventory')),
+            title: const Text('اختيار قطعة غيار من مخزن الصيانة'),
             content: SizedBox(
               width: 440,
               height: 360,
@@ -459,11 +351,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                     controller: searchCtrl,
                     autofocus: true,
                     onChanged: (_) => setSt(() {}),
-                    decoration: InputDecoration(
-                      hintText: tr(ctx, 'ابحث باسم قطعة الغيار...',
-                          'Search spare part name...'),
-                      prefixIcon: const Icon(Icons.search),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      hintText: 'ابحث باسم قطعة الغيار...',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
@@ -472,11 +363,8 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                     child: loading
                         ? const Center(child: CircularProgressIndicator())
                         : filtered.isEmpty
-                            ? Center(
-                                child: Text(tr(
-                                    ctx,
-                                    'لا توجد قطع غيار متاحة بالمخزن',
-                                    'No spare parts available in inventory')),
+                            ? const Center(
+                                child: Text('لا توجد قطع غيار متاحة بالمخزن'),
                               )
                             : ListView.separated(
                                 itemCount: filtered.length,
@@ -505,11 +393,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                           fontWeight: FontWeight.w700),
                                     ),
                                     subtitle: Text(
-                                      tr(
-                                        ctx,
-                                        'المتاح بالمخزن: $qty | السعر: ${CurrencyFormatter.format(sell)}',
-                                        'In stock: $qty | Price: ${CurrencyFormatter.format(sell)}',
-                                      ),
+                                      'المتاح بالمخزن: $qty | السعر: ${CurrencyFormatter.format(sell)}',
                                     ),
                                     trailing: FilledButton.tonal(
                                       onPressed: () {
@@ -528,7 +412,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                             );
                                         Navigator.pop(ctx);
                                       },
-                                      child: Text(tr(ctx, 'إضافة', 'Add')),
+                                      child: const Text('إضافة'),
                                     ),
                                   );
                                 },
@@ -540,7 +424,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(tr(ctx, 'إغلاق', 'Close')),
+                child: const Text('إغلاق'),
               ),
             ],
           );
@@ -561,13 +445,11 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   Future<void> _handleSubmit() async {
     final form = ref.read(receivingFormProvider);
     if (!form.isStep1Valid) {
-      _showErr(tr(context, 'اكتب اسم العميل ورقم التليفون أولاً',
-          'Enter customer name and phone first'));
+      _showErr('اكتب اسم العميل ورقم التليفون أولاً');
       return;
     }
     if (!form.isStep2Valid) {
-      _showErr(tr(context, 'اختر نوع الجهاز وعطل واحد على الأقل',
-          'Select device type and at least one issue'));
+      _showErr('اختر نوع الجهاز وعطل واحد على الأقل');
       return;
     }
 
@@ -581,8 +463,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
       }
     } else {
       _showErr(
-        ref.read(receivingWizardProvider).errorMessage ??
-            tr(context, 'فشل حفظ الإيصال', 'Failed to save receipt'),
+        ref.read(receivingWizardProvider).errorMessage ?? 'فشل حفظ الإيصال',
       );
     }
   }
@@ -604,7 +485,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
     final wizard = ref.watch(receivingWizardProvider);
     final form = ref.watch(receivingFormProvider);
     final notifier = ref.read(receivingFormProvider.notifier);
-    final currency = tr(context, 'ج.م', 'EGP');
 
     if (wizard.isSuccess && wizard.createdReceipt != null) {
       final created = wizard.createdReceipt!;
@@ -645,15 +525,15 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
             }
           },
         ),
-        title: Text(
-          tr(context, 'استلام صيانة سريع', 'Quick Repair Receiving'),
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+        title: const Text(
+          'استلام صيانة سريع',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
         ),
         actions: [
           TextButton.icon(
             onPressed: _resetAllControllers,
             icon: const Icon(Icons.refresh, size: 18),
-            label: Text(tr(context, 'تفريغ', 'Clear')),
+            label: const Text('تفريغ'),
           ),
         ],
       ),
@@ -671,8 +551,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       // 1. بيانات العميل السريعة
                       _SectionCard(
                         icon: Icons.person_outline,
-                        title: tr(
-                            context, '1. بيانات العميل', '1. Customer Details'),
+                        title: '1. بيانات العميل',
                         trailing: TextButton.icon(
                           onPressed: () => setState(
                               () => _showExtraCustomer = !_showExtraCustomer),
@@ -682,8 +561,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                 : Icons.expand_more,
                             size: 18,
                           ),
-                          label: Text(
-                              tr(context, 'إيميل وملاحظات', 'Email & Notes')),
+                          label: const Text('إيميل وملاحظات'),
                         ),
                         child: Column(
                           children: [
@@ -693,11 +571,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                   child: TextField(
                                     controller: _nameCtrl,
                                     onChanged: notifier.setCustomerName,
-                                    decoration: InputDecoration(
-                                      labelText: tr(context, 'اسم العميل *',
-                                          'Customer Name *'),
-                                      prefixIcon: const Icon(Icons.person),
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'اسم العميل *',
+                                      prefixIcon: Icon(Icons.person),
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -708,11 +585,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     controller: _phoneCtrl,
                                     keyboardType: TextInputType.phone,
                                     onChanged: notifier.setCustomerPhone,
-                                    decoration: InputDecoration(
-                                      labelText: tr(context, 'رقم التليفون *',
-                                          'Phone Number *'),
-                                      prefixIcon: const Icon(Icons.phone),
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'رقم التليفون *',
+                                      prefixIcon: Icon(Icons.phone),
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -730,14 +606,11 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       onChanged: (v) =>
                                           notifier.setCustomerEmail(
                                               v.isEmpty ? null : v),
-                                      decoration: InputDecoration(
-                                        labelText: tr(
-                                            context,
+                                      decoration: const InputDecoration(
+                                        labelText:
                                             'البريد الإلكتروني (اختياري)',
-                                            'Email (optional)'),
-                                        prefixIcon:
-                                            const Icon(Icons.email_outlined),
-                                        border: const OutlineInputBorder(),
+                                        prefixIcon: Icon(Icons.email_outlined),
+                                        border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
                                     ),
@@ -749,14 +622,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       onChanged: (v) =>
                                           notifier.setCustomerNotes(
                                               v.isEmpty ? null : v),
-                                      decoration: InputDecoration(
-                                        labelText: tr(
-                                            context,
-                                            'ملاحظات العميل (اختياري)',
-                                            'Customer notes (optional)'),
-                                        prefixIcon:
-                                            const Icon(Icons.note_outlined),
-                                        border: const OutlineInputBorder(),
+                                      decoration: const InputDecoration(
+                                        labelText: 'ملاحظات العميل (اختياري)',
+                                        prefixIcon: Icon(Icons.note_outlined),
+                                        border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
                                     ),
@@ -772,8 +641,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       // 2. بيانات الجهاز
                       _SectionCard(
                         icon: Icons.smartphone,
-                        title: tr(context, '2. بيانات الجهاز والحالة',
-                            '2. Device Details & Condition'),
+                        title: '2. بيانات الجهاز والحالة',
                         trailing: TextButton.icon(
                           onPressed: () => setState(
                               () => _showSerialImei = !_showSerialImei),
@@ -783,8 +651,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                 : Icons.qr_code_2,
                             size: 18,
                           ),
-                          label: Text(
-                              tr(context, 'IMEI / السيريال', 'IMEI / Serial')),
+                          label: const Text('IMEI / السيريال'),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -802,10 +669,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                         ? scheme.onPrimary
                                         : scheme.primary,
                                   ),
-                                  label: Text(
-                                    tr(context, t['ar'] as String,
-                                        t['en'] as String),
-                                  ),
+                                  label: Text(t['label'] as String),
                                   selected: selected,
                                   onSelected: (_) =>
                                       notifier.setDeviceType(t['id'] as String),
@@ -821,18 +685,16 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                   initialValue: currentBrandValue.isEmpty
                                       ? null
                                       : currentBrandValue,
-                                  decoration: InputDecoration(
-                                    labelText: tr(context, 'الماركة', 'Brand'),
-                                    border: const OutlineInputBorder(),
+                                  decoration: const InputDecoration(
+                                    labelText: 'الماركة',
+                                    border: OutlineInputBorder(),
                                     isDense: true,
                                   ),
                                   items: _brands
                                       .map((b) => DropdownMenuItem(
                                             value: b,
                                             child: Text(
-                                              b == 'أخرى'
-                                                  ? tr(context, 'أخرى', 'Other')
-                                                  : b,
+                                              b,
                                               style: TextStyle(
                                                 fontWeight: b.startsWith('  ↳')
                                                     ? FontWeight.w500
@@ -855,14 +717,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                   controller: _modelCtrl,
                                   onChanged: (v) => notifier
                                       .setDeviceModel(v.isEmpty ? null : v),
-                                  decoration: InputDecoration(
-                                    labelText: tr(context, 'الموديل (يدوي)',
-                                        'Model (manual)'),
-                                    hintText: tr(
-                                        context,
-                                        'مثال: iPhone 13 Pro / A54',
-                                        'e.g. iPhone 13 Pro / A54'),
-                                    border: const OutlineInputBorder(),
+                                  decoration: const InputDecoration(
+                                    labelText: 'الموديل (يدوي)',
+                                    hintText: 'مثال: iPhone 13 Pro / A54',
+                                    border: OutlineInputBorder(),
                                     isDense: true,
                                   ),
                                 );
@@ -873,16 +731,15 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       _colors.contains(form.deviceColor)
                                           ? form.deviceColor
                                           : null,
-                                  decoration: InputDecoration(
-                                    labelText: tr(context, 'اللون', 'Color'),
-                                    border: const OutlineInputBorder(),
+                                  decoration: const InputDecoration(
+                                    labelText: 'اللون',
+                                    border: OutlineInputBorder(),
                                     isDense: true,
                                   ),
                                   items: _colors
                                       .map((c) => DropdownMenuItem(
                                             value: c,
-                                            child:
-                                                Text(_colorLabel(context, c)),
+                                            child: Text(c),
                                           ))
                                       .toList(),
                                   onChanged: notifier.setDeviceColor,
@@ -924,10 +781,9 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       keyboardType: TextInputType.number,
                                       onChanged: (v) => notifier
                                           .setDeviceImei(v.isEmpty ? null : v),
-                                      decoration: InputDecoration(
-                                        labelText: tr(context, 'IMEI (اختياري)',
-                                            'IMEI (optional)'),
-                                        border: const OutlineInputBorder(),
+                                      decoration: const InputDecoration(
+                                        labelText: 'IMEI (اختياري)',
+                                        border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
                                     ),
@@ -939,12 +795,9 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       onChanged: (v) =>
                                           notifier.setDeviceSerial(
                                               v.isEmpty ? null : v),
-                                      decoration: InputDecoration(
-                                        labelText: tr(
-                                            context,
-                                            'السيريال (اختياري)',
-                                            'Serial (optional)'),
-                                        border: const OutlineInputBorder(),
+                                      decoration: const InputDecoration(
+                                        labelText: 'السيريال (اختياري)',
+                                        border: OutlineInputBorder(),
                                         isDense: true,
                                       ),
                                     ),
@@ -956,17 +809,14 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                             Row(
                               children: [
                                 SegmentedButton<String>(
-                                  segments: [
+                                  segments: const [
                                     ButtonSegment(
                                         value: 'password',
-                                        label: Text(tr(
-                                            context, 'باسوورد', 'Password'))),
-                                    const ButtonSegment(
+                                        label: Text('باسوورد')),
+                                    ButtonSegment(
                                         value: 'pin', label: Text('PIN')),
                                     ButtonSegment(
-                                        value: 'pattern',
-                                        label: Text(
-                                            tr(context, 'نمط', 'Pattern'))),
+                                        value: 'pattern', label: Text('نمط')),
                                   ],
                                   selected: {_lockType},
                                   onSelectionChanged: (s) {
@@ -982,16 +832,11 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                           onChanged: (v) =>
                                               notifier.setLockPatternImage(
                                                   v.isEmpty ? null : v),
-                                          decoration: InputDecoration(
-                                            labelText: tr(
-                                                context,
+                                          decoration: const InputDecoration(
+                                            labelText:
                                                 'وصف / أرقام النمط (1-9)',
-                                                'Pattern numbers (1-9)'),
-                                            hintText: tr(
-                                                context,
-                                                'مثال: 1-4-7-8-9',
-                                                'e.g. 1-4-7-8-9'),
-                                            border: const OutlineInputBorder(),
+                                            hintText: 'مثال: 1-4-7-8-9',
+                                            border: OutlineInputBorder(),
                                             isDense: true,
                                           ),
                                         )
@@ -1005,10 +850,8 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                                   v.isEmpty ? null : v),
                                           decoration: InputDecoration(
                                             labelText: _lockType == 'pin'
-                                                ? tr(context, 'رمز PIN',
-                                                    'PIN Code')
-                                                : tr(context, 'كلمة السر',
-                                                    'Password'),
+                                                ? 'رمز PIN'
+                                                : 'كلمة السر',
                                             border: const OutlineInputBorder(),
                                             isDense: true,
                                           ),
@@ -1026,31 +869,24 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     onChanged: (v) =>
                                         notifier.setConditionNotes(
                                             v.isEmpty ? null : v),
-                                    decoration: InputDecoration(
-                                      labelText: tr(
-                                        context,
-                                        'وصف الحالة الظاهرية (خدوش / كسر...)',
-                                        'Physical condition (scratches / cracks...)',
-                                      ),
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText:
+                                          'وصف الحالة الظاهرية (خدوش / كسر...)',
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 IconButton.filledTonal(
-                                  tooltip: tr(context, 'التقاط صورة بالكاميرا',
-                                      'Take photo with camera'),
+                                  tooltip: 'التقاط صورة بالكاميرا',
                                   onPressed: () =>
                                       _pickPhoto(ImageSource.camera),
                                   icon: const Icon(Icons.camera_alt),
                                 ),
                                 const SizedBox(width: 4),
                                 IconButton.outlined(
-                                  tooltip: tr(
-                                      context,
-                                      'اختيار صورة من الجهاز / الكمبيوتر',
-                                      'Choose image from device'),
+                                  tooltip: 'اختيار صورة من الجهاز / الكمبيوتر',
                                   onPressed: () =>
                                       _pickPhoto(ImageSource.gallery),
                                   icon:
@@ -1131,15 +967,11 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       // 3. الأعطال المتقسمة (بألوان متباينة ومريحة للعين)
                       _SectionCard(
                         icon: Icons.build_circle_outlined,
-                        title: tr(
-                          context,
-                          '3. الأعطال (${form.issues.length}) *',
-                          '3. Issues (${form.issues.length}) *',
-                        ),
+                        title: '3. الأعطال (${form.issues.length}) *',
                         trailing: TextButton.icon(
                           onPressed: _openCustomIssueDialog,
                           icon: const Icon(Icons.add, size: 18),
-                          label: Text(tr(context, 'عطل مخصص', 'Custom Issue')),
+                          label: const Text('عطل مخصص'),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1154,7 +986,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     padding: const EdgeInsets.only(left: 6),
                                     child: ChoiceChip(
                                       label: Text(
-                                        _categoryLabel(context, cat),
+                                        cat,
                                         style: TextStyle(
                                           fontWeight: active
                                               ? FontWeight.w800
@@ -1209,7 +1041,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       .any((i) => i.title == issueName);
                                   return FilterChip(
                                     label: Text(
-                                      _issueLabel(context, issueName),
+                                      issueName,
                                       style: TextStyle(
                                         fontWeight: isSelected
                                             ? FontWeight.w700
@@ -1245,8 +1077,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                 children:
                                     List.generate(form.issues.length, (i) {
                                   final iss = form.issues[i];
-                                  final labelText =
-                                      _issueLabel(context, iss.title);
                                   return InputChip(
                                     backgroundColor: const Color(0xFF10B981)
                                         .withValues(alpha: 0.14),
@@ -1256,8 +1086,8 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     deleteIconColor: const Color(0xFF047857),
                                     label: Text(
                                       iss.cost != null && iss.cost! > 0
-                                          ? '$labelText (${iss.cost!.toStringAsFixed(0)} $currency)'
-                                          : labelText,
+                                          ? '${iss.title} (${iss.cost!.toStringAsFixed(0)} ج.م)'
+                                          : iss.title,
                                       style: TextStyle(
                                         fontWeight: FontWeight.w700,
                                         color: isDark
@@ -1281,8 +1111,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                           final wide = box.maxWidth >= 700;
                           final accCard = _SectionCard(
                             icon: Icons.inventory_2_outlined,
-                            title: tr(context, '4. الملحقات المستلمة',
-                                '4. Received Accessories'),
+                            title: '4. الملحقات المستلمة',
                             child: Wrap(
                               spacing: 8,
                               runSpacing: 8,
@@ -1290,7 +1119,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                 final selected = form.accessories
                                     .any((a) => a.name == acc && a.isIncluded);
                                 return FilterChip(
-                                  label: Text(_accessoryLabel(context, acc)),
+                                  label: Text(acc),
                                   selected: selected,
                                   onSelected: (_) => _toggleQuickAccessory(acc),
                                 );
@@ -1300,24 +1129,15 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
 
                           final partsCard = _SectionCard(
                             icon: Icons.memory_outlined,
-                            title: tr(
-                              context,
-                              '5. قطع الغيار (تُخصم تلقائياً من المخزن)',
-                              '5. Spare Parts (auto-deducted from stock)',
-                            ),
+                            title: '5. قطع الغيار (تُخصم تلقائياً من المخزن)',
                             trailing: FilledButton.tonalIcon(
                               onPressed: _openInventoryPicker,
                               icon: const Icon(Icons.add, size: 18),
-                              label:
-                                  Text(tr(context, 'من المخزن', 'From Stock')),
+                              label: const Text('من المخزن'),
                             ),
                             child: form.usedItems.isEmpty
                                 ? Text(
-                                    tr(
-                                      context,
-                                      'اختياري — أي قطعة تختارها ستُخصم من مخزن الصيانة فوراً عند حفظ الإيصال',
-                                      'Optional — any selected part is deducted from stock upon saving the receipt',
-                                    ),
+                                    'اختياري — أي قطعة تختارها ستُخصم من مخزن الصيانة فوراً عند حفظ الإيصال',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: scheme.onSurfaceVariant,
@@ -1336,11 +1156,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                               fontWeight: FontWeight.w700),
                                         ),
                                         subtitle: Text(
-                                          tr(
-                                            context,
-                                            'السعر: ${CurrencyFormatter.format(u.customerPartTotal)}',
-                                            'Price: ${CurrencyFormatter.format(u.customerPartTotal)}',
-                                          ),
+                                          'السعر: ${CurrencyFormatter.format(u.customerPartTotal)}',
                                         ),
                                         trailing: IconButton(
                                           icon: const Icon(Icons.delete_outline,
@@ -1377,8 +1193,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       // 6. الحساب والعربون والضمان
                       _SectionCard(
                         icon: Icons.payments_outlined,
-                        title: tr(context, '6. الحساب والعربون والضمان',
-                            '6. Pricing, Deposit & Warranty'),
+                        title: '6. الحساب والعربون والضمان',
                         child: Column(
                           children: [
                             Row(
@@ -1391,13 +1206,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                             decimal: true),
                                     onChanged: (v) => notifier.setEstimatedCost(
                                         double.tryParse(v) ?? 0),
-                                    decoration: InputDecoration(
-                                      labelText: tr(
-                                          context,
-                                          'تكلفة الصيانة / المصنعية',
-                                          'Repair / Labor Cost'),
-                                      suffixText: currency,
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'تكلفة الصيانة / المصنعية',
+                                      suffixText: 'ج.م',
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -1411,11 +1223,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                             decimal: true),
                                     onChanged: (v) => notifier
                                         .setDeposit(double.tryParse(v) ?? 0),
-                                    decoration: InputDecoration(
-                                      labelText: tr(context, 'العربون المدفوع',
-                                          'Deposit Paid'),
-                                      suffixText: currency,
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'العربون المدفوع',
+                                      suffixText: 'ج.م',
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -1429,11 +1240,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                             decimal: true),
                                     onChanged: (v) => notifier
                                         .setDiscount(double.tryParse(v) ?? 0),
-                                    decoration: InputDecoration(
-                                      labelText:
-                                          tr(context, 'الخصم', 'Discount'),
-                                      suffixText: currency,
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'الخصم',
+                                      suffixText: 'ج.م',
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -1449,10 +1259,9 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     keyboardType: TextInputType.number,
                                     onChanged: (v) => notifier
                                         .setWarrantyDays(int.tryParse(v) ?? 0),
-                                    decoration: InputDecoration(
-                                      labelText: tr(context, 'الضمان (أيام)',
-                                          'Warranty (days)'),
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'الضمان (أيام)',
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -1464,12 +1273,9 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     controller: _notesCtrl,
                                     onChanged: (v) =>
                                         notifier.setNotes(v.isEmpty ? null : v),
-                                    decoration: InputDecoration(
-                                      labelText: tr(
-                                          context,
-                                          'ملاحظات داخلية للفني',
-                                          'Internal notes for technician'),
-                                      border: const OutlineInputBorder(),
+                                    decoration: const InputDecoration(
+                                      labelText: 'ملاحظات داخلية للفني',
+                                      border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -1491,16 +1297,16 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     MainAxisAlignment.spaceAround,
                                 children: [
                                   _StatCol(
-                                    label: tr(context, 'الإجمالي', 'Total'),
+                                    label: 'الإجمالي',
                                     value: CurrencyFormatter.format(form.total),
                                   ),
                                   _StatCol(
-                                    label: tr(context, 'المدفوع', 'Paid'),
+                                    label: 'المدفوع',
                                     value:
                                         CurrencyFormatter.format(form.deposit),
                                   ),
                                   _StatCol(
-                                    label: tr(context, 'المتبقي', 'Remaining'),
+                                    label: 'المتبقي',
                                     value: CurrencyFormatter.format(
                                         form.remainingAmount),
                                     highlight: true,
@@ -1542,10 +1348,8 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       : const Icon(Icons.print_outlined),
                   label: Text(
                     wizard.isSubmitting
-                        ? tr(context, 'جاري الحفظ وطباعة الإيصال...',
-                            'Saving & printing receipt...')
-                        : tr(context, 'حفظ وطباعة الإيصال فوراً (80mm)',
-                            'Save & Print Receipt Now (80mm)'),
+                        ? 'جاري الحفظ وطباعة الإيصال...'
+                        : 'حفظ وطباعة الإيصال فوراً (80mm)',
                     style: const TextStyle(
                         fontSize: 15, fontWeight: FontWeight.w800),
                   ),
@@ -1678,15 +1482,10 @@ class _SuccessScreen extends StatelessWidget {
                   const Icon(Icons.check_circle,
                       size: 72, color: Color(0xFF10B981)),
                   const SizedBox(height: 16),
-                  Text(
-                    tr(
-                      context,
-                      'تم حفظ وطباعة إيصال الاستلام بنجاح!',
-                      'Receiving receipt saved & printed successfully!',
-                    ),
+                  const Text(
+                    'تم حفظ وطباعة إيصال الاستلام بنجاح!',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                        fontSize: 21, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -1703,8 +1502,7 @@ class _SuccessScreen extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: onPrintAgain,
                     icon: const Icon(Icons.print),
-                    label: Text(tr(context, 'إعادة طباعة الإيصال 80mm',
-                        'Reprint 80mm Receipt')),
+                    label: const Text('إعادة طباعة الإيصال 80mm'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 48),
                       backgroundColor: const Color(0xFF10B981),
@@ -1714,8 +1512,7 @@ class _SuccessScreen extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onViewReceipt,
                     icon: const Icon(Icons.receipt_long_outlined),
-                    label: Text(tr(context, 'تفاصيل الإيصال / إرسال واتساب',
-                        'Receipt Details / Send WhatsApp')),
+                    label: const Text('تفاصيل الإيصال / إرسال واتساب'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
                     ),
@@ -1724,8 +1521,7 @@ class _SuccessScreen extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onNewReceipt,
                     icon: const Icon(Icons.add),
-                    label: Text(
-                        tr(context, 'استلام جهاز جديد', 'Receive New Device')),
+                    label: const Text('استلام جهاز جديد'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(0, 48),
                     ),
@@ -1733,7 +1529,7 @@ class _SuccessScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   TextButton(
                     onPressed: onGoHome,
-                    child: Text(tr(context, 'الرجوع للرئيسية', 'Back to Home')),
+                    child: const Text('الرجوع للرئيسية'),
                   ),
                 ],
               ),

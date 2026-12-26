@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../../../core/l10n/tr.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../daily_ledger/presentation/pages/daily_ledger_page.dart';
 import '../../../inventory/presentation/pages/inventory_list_page.dart';
@@ -16,8 +15,7 @@ class ShopDashboardPage extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(tr(context, 'المحل - مبيعات وإكسسوارات',
-            'Shop - Sales & Accessories')),
+        title: const Text('المحل - مبيعات وإكسسوارات'),
         centerTitle: true,
       ),
       body: Padding(
@@ -25,18 +23,13 @@ class ShopDashboardPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              tr(context, 'أهلاً بك في إدارة المحل',
-                  'Welcome to Shop Management'),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            const Text(
+              'أهلاً بك في إدارة المحل',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              tr(
-                context,
-                'من هنا يمكنك إدارة نقطة البيع، المخزون، والجرد الخاص بالإكسسوارات والهواتف.',
-                'Manage your point of sale, inventory, and stocktaking for accessories and phones.',
-              ),
+              'من هنا يمكنك إدارة نقطة البيع، المخزون، والجرد الخاص بالإكسسوارات والهواتف.',
               style: TextStyle(
                   fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
             ),
@@ -52,18 +45,16 @@ class ShopDashboardPage extends StatelessWidget {
                 children: [
                   _buildMenuCard(
                     context,
-                    title: tr(context, 'نقطة البيع', 'Point of Sale'),
-                    subtitle: tr(context, 'الكاشير وإصدار الفواتير',
-                        'Cashier & invoicing'),
+                    title: 'نقطة البيع',
+                    subtitle: 'الكاشير وإصدار الفواتير',
                     icon: Icons.point_of_sale,
                     color: Colors.green,
                     onTap: () => context.push(RouteNames.pos),
                   ),
                   _buildMenuCard(
                     context,
-                    title: tr(context, 'إدارة المخزون', 'Manage Inventory'),
-                    subtitle: tr(context, 'إضافة وتعديل أصناف المبيعات',
-                        'Add & edit shop items'),
+                    title: 'إدارة المخزون',
+                    subtitle: 'إضافة وتعديل أصناف المبيعات',
                     icon: Icons.inventory_2,
                     color: Colors.blue,
                     onTap: () => Navigator.push(
@@ -76,9 +67,8 @@ class ShopDashboardPage extends StatelessWidget {
                   ),
                   _buildMenuCard(
                     context,
-                    title: tr(context, 'الجرد', 'Stocktake'),
-                    subtitle: tr(context, 'مراجعة كميات المبيعات',
-                        'Review sales quantities'),
+                    title: 'الجرد',
+                    subtitle: 'مراجعة كميات المبيعات',
                     icon: Icons.assignment,
                     color: Colors.orange,
                     onTap: () => Navigator.push(
@@ -91,9 +81,8 @@ class ShopDashboardPage extends StatelessWidget {
                   ),
                   _buildMenuCard(
                     context,
-                    title: tr(context, 'سجل المبيعات', 'Sales Log'),
-                    subtitle: tr(context, 'فواتير وحركات اليوم',
-                        'Today\'s invoices & transactions'),
+                    title: 'سجل المبيعات',
+                    subtitle: 'فواتير وحركات اليوم',
                     icon: Icons.receipt_long,
                     color: Colors.purple,
                     onTap: () => Navigator.push(

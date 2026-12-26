@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/data/models/tenant.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/settings/presentation/pages/theme_settings_page.dart';
-import '../l10n/l10n_ext.dart';
 import '../localization/locale_provider.dart';
 import '../update_checker.dart';
 import 'route_names.dart';
@@ -55,20 +54,17 @@ class MainShellRailWrapper extends ConsumerWidget {
   }
 }
 
-List<String> _getNavTitles(BuildContext context) {
-  final l10n = context.l10n;
-  return [
-    l10n.navHome,
-    l10n.navSales,
-    l10n.navReceipts,
-    l10n.navRepairInventory,
-    l10n.navSalesInventory,
-    l10n.navExpenses,
-    l10n.navDelivery,
-    l10n.navReports,
-    l10n.navSettings,
-  ];
-}
+const _navTitles = [
+  'الرئيسية',
+  'المبيعات',
+  'الإيصالات',
+  'مخزن الصيانة',
+  'مخزن المبيعات',
+  'المصاريف',
+  'التسليم',
+  'التقارير',
+  'الإعدادات',
+];
 
 const _navIcons = [
   Icons.dashboard_outlined,
@@ -88,11 +84,9 @@ PreferredSizeWidget _buildUnifiedAppBar(
   StatefulNavigationShell navigationShell,
 ) {
   final scheme = Theme.of(context).colorScheme;
-  final l10n = context.l10n;
-  final navTitles = _getNavTitles(context);
   final currentIndex = navigationShell.currentIndex;
-  final title = currentIndex < navTitles.length
-      ? navTitles[currentIndex]
+  final title = currentIndex < _navTitles.length
+      ? _navTitles[currentIndex]
       : 'تكة - TAKKA';
 
   final auth = ref.watch(authProvider).valueOrNull;
@@ -105,7 +99,7 @@ PreferredSizeWidget _buildUnifiedAppBar(
     leading: Builder(
       builder: (ctx) => IconButton(
         icon: const Icon(Icons.menu),
-        tooltip: l10n.tooltipMenu,
+        tooltip: 'القائمة',
         onPressed: () => Scaffold.of(ctx).openDrawer(),
       ),
     ),
@@ -115,10 +109,10 @@ PreferredSizeWidget _buildUnifiedAppBar(
       // ─── إشعار التحديث العلوي (يظهر فقط عند وجود إصدار أحدث) ───
       if (updateInfo != null)
         IconButton(
-          tooltip: l10n.updateAvailableTooltip(updateInfo.latestVersion),
+          tooltip: 'تحديث جديد متاح (${updateInfo.latestVersion})',
           onPressed: () => UpdateChecker.checkForUpdate(context),
           icon: Badge(
-            label: Text(l10n.badgeNew, style: const TextStyle(fontSize: 9)),
+            label: const Text('جديد', style: TextStyle(fontSize: 9)),
             backgroundColor: const Color(0xFF10B981),
             child: Icon(
               Icons.system_update_alt_rounded,
@@ -168,10 +162,8 @@ PreferredSizeWidget _buildUnifiedAppBar(
                   const SizedBox(width: 4),
                   Text(
                     isExpired
-                        ? l10n.subExpired
-                        : (daysLeft == 0
-                            ? l10n.subLastDay
-                            : l10n.subDaysLeft(daysLeft)),
+                        ? 'انتهى الاشتراك'
+                        : (daysLeft == 0 ? 'آخر يوم' : 'متبقي $daysLeft يوم'),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -191,7 +183,7 @@ PreferredSizeWidget _buildUnifiedAppBar(
       ],
       IconButton(
         icon: const Icon(Icons.palette_outlined),
-        tooltip: l10n.tooltipTheme,
+        tooltip: 'إعدادات المظهر',
         onPressed: () {
           Navigator.push(
             context,
@@ -203,7 +195,7 @@ PreferredSizeWidget _buildUnifiedAppBar(
       ),
       IconButton(
         icon: const Icon(Icons.language),
-        tooltip: l10n.tooltipLanguage,
+        tooltip: 'تغيير اللغة',
         onPressed: () {
           ref.read(localeProvider.notifier).toggleLocale();
         },
@@ -218,8 +210,6 @@ Widget _buildUnifiedDrawer(
   StatefulNavigationShell navigationShell,
 ) {
   final scheme = Theme.of(context).colorScheme;
-  final l10n = context.l10n;
-  final navTitles = _getNavTitles(context);
   final currentIndex = navigationShell.currentIndex;
 
   final auth = ref.watch(authProvider).valueOrNull;
@@ -277,7 +267,7 @@ Widget _buildUnifiedDrawer(
                     ),
               ),
               Text(
-                l10n.appSubtitle,
+                'إدارة المحل والصيانة',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: scheme.onPrimaryContainer,
                     ),
@@ -286,7 +276,7 @@ Widget _buildUnifiedDrawer(
           ),
         ),
         // الأقسام الأساسية حسب الأوضاع المفعّلة
-        ...List.generate(navTitles.length, (index) {
+        ...List.generate(_navTitles.length, (index) {
           if (!isBranchVisible(index)) return const SizedBox.shrink();
           final isSelected = currentIndex == index;
           return ListTile(
@@ -295,7 +285,7 @@ Widget _buildUnifiedDrawer(
               color: isSelected ? scheme.primary : null,
             ),
             title: Text(
-              navTitles[index],
+              _navTitles[index],
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 color: isSelected ? scheme.primary : null,
@@ -316,8 +306,8 @@ Widget _buildUnifiedDrawer(
         // الموردين (فواتير الشراء، الدفعات، المرتجعات)
         ListTile(
           leading: const Icon(Icons.groups_outlined),
-          title: Text(l10n.navSuppliers),
-          subtitle: Text(l10n.navSuppliersSubtitle),
+          title: const Text('الموردين'),
+          subtitle: const Text('فواتير الشراء، الدفعات، والمرتجعات'),
           onTap: () {
             Navigator.pop(context);
             context.push(RouteNames.suppliers);
@@ -327,8 +317,8 @@ Widget _buildUnifiedDrawer(
         if (hasWallets)
           ListTile(
             leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: Text(l10n.navWallets),
-            subtitle: Text(l10n.navWalletsSubtitle),
+            title: const Text('المحافظ الإلكترونية والمكن'),
+            subtitle: const Text('فودافون كاش، إنستا باي، فوري والعمولة'),
             onTap: () {
               Navigator.pop(context);
               context.push(RouteNames.wallets);
@@ -337,7 +327,7 @@ Widget _buildUnifiedDrawer(
         // سلة المهملات
         ListTile(
           leading: const Icon(Icons.delete_outline),
-          title: Text(l10n.navRecycleBin),
+          title: const Text('سلة المهملات'),
           onTap: () {
             Navigator.pop(context);
             context.push(RouteNames.recycleBin);
@@ -351,14 +341,14 @@ Widget _buildUnifiedDrawer(
               Icons.admin_panel_settings_outlined,
               color: Color(0xFF8B5CF6),
             ),
-            title: Text(
-              l10n.navAdminPanel,
-              style: const TextStyle(
+            title: const Text(
+              'لوحة الأدمن',
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 color: Color(0xFF8B5CF6),
               ),
             ),
-            subtitle: Text(l10n.navAdminSubtitle),
+            subtitle: const Text('إدارة الورش، الاشتراكات، والأوضاع'),
             onTap: () {
               Navigator.pop(context);
               context.push('/admin');
@@ -379,7 +369,7 @@ class AppBarBuilder {
     List<Widget>? extraActions,
   }) {
     final scheme = Theme.of(context).colorScheme;
-    final title = _titleForLocation(context, location);
+    final title = _titleForLocation(location);
 
     return AppBar(
       title: Text(title),
@@ -390,17 +380,16 @@ class AppBarBuilder {
     );
   }
 
-  static String _titleForLocation(BuildContext context, String location) {
-    final l10n = context.l10n;
-    if (location.contains('/shop')) return l10n.navSales;
-    if (location.contains('/receipts')) return l10n.navReceipts;
-    if (location.contains('/sales-inventory')) return l10n.navSalesInventory;
-    if (location.contains('/inventory')) return l10n.navRepairInventory;
-    if (location.contains('/expenses')) return l10n.navExpenses;
-    if (location.contains('/delivery')) return l10n.navDelivery;
-    if (location.contains('/reports')) return l10n.navReports;
-    if (location.contains('/settings')) return l10n.navSettings;
-    if (location.contains('/suppliers')) return l10n.navSuppliers;
+  static String _titleForLocation(String location) {
+    if (location.contains('/shop')) return 'المبيعات';
+    if (location.contains('/receipts')) return 'الإيصالات';
+    if (location.contains('/sales-inventory')) return 'مخزن المبيعات';
+    if (location.contains('/inventory')) return 'مخزن الصيانة';
+    if (location.contains('/expenses')) return 'المصاريف';
+    if (location.contains('/delivery')) return 'التسليم';
+    if (location.contains('/reports')) return 'التقارير';
+    if (location.contains('/settings')) return 'الإعدادات';
+    if (location.contains('/suppliers')) return 'الموردين';
     return 'تكة - TAKKA';
   }
 }
