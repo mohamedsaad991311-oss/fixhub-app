@@ -1,0 +1,2908 @@
+﻿update_checker.dart:70 -> /// للاستخدام اليدوي من زر "تحديث البرنامج" داخل الإعدادات
+update_checker.dart:77 -> const SnackBar(content: Text('أنت على أحدث إصدار بالفعل.')),
+update_checker.dart:85 -> title: Text('تحديث جديد متاح (${update.latestVersion})'),
+update_checker.dart:89 -> : 'تم إصدار نسخة جديدة من تطبيق تكة - TAKKA بمميزات وتحسينات أحدث.',
+update_checker.dart:94 -> child: const Text('لاحقاً'),
+update_checker.dart:104 -> child: const Text('تحميل التحديث'),
+app_config.dart:25 -> static const String appNameAr = 'فيكس هَب';
+app_config.dart:52 -> 'مرحباً {customerName} 👋\n'
+app_config.dart:53 -> 'شكراً لاختيارك {shopName}.\n'
+app_config.dart:54 -> 'تم استلام جهازك: {deviceName}\n'
+app_config.dart:55 -> 'رقم الإيصال: {receiptNumber}\n'
+app_config.dart:56 -> 'يمكنك متابعة حالة الجهاز عبر الرابط:\n'
+app_config.dart:61 -> 'مرحباً {customerName} 👋\n'
+app_config.dart:62 -> 'تحديث بخصوص جهازك: {deviceName}\n'
+app_config.dart:63 -> 'الحالة الجديدة: {status}\n'
+app_config.dart:64 -> 'رقم الإيصال: {receiptNumber}\n'
+app_config.dart:67 -> /// قالب رسالة "جاهز للاستلام"
+app_config.dart:69 -> 'مرحباً {customerName} 👋\n'
+app_config.dart:70 -> 'خبر سعيد! جهازك جاهز للاستلام ✅\n'
+app_config.dart:71 -> 'الجهاز: {deviceName}\n'
+app_config.dart:72 -> 'المبلغ المطلوب: {amount}\n'
+app_config.dart:73 -> 'رقم الإيصال: {receiptNumber}\n'
+app_config.dart:74 -> 'في انتظارك في {shopName} 🏪';
+app_config.dart:76 -> /// قالب رسالة "تم التسليم"
+app_config.dart:78 -> 'شكراً لتعاملك معنا {customerName} 🙏\n'
+app_config.dart:79 -> 'تم تسليم جهازك: {deviceName}\n'
+app_config.dart:80 -> 'نتمنى لك تجربة ممتازة!\n'
+app_config.dart:81 -> 'لو حابب تقييمنا: {reviewUrl}';
+app_config.dart:85 -> 'مرحباً {customerName} 👋\n'
+app_config.dart:86 -> 'تذكير بخصوص جهازك: {deviceName}\n'
+app_config.dart:87 -> 'رقم الإيصال: {receiptNumber}\n'
+app_config.dart:88 -> 'في انتظارك في {shopName} 🏪';
+app_config.dart:95 -> static const String currencySymbol = 'ج.م';
+app_config.dart:161 -> 'الجهاز غير قابل للإصلاح';
+app_config.dart:165 -> 'في انتظار قطعة غيار من المورد';
+app_config.dart:178 -> ///     'customerName': 'أحمد',
+app_config.dart:179 -> ///     'shopName': 'ورشة النور',
+app_env.dart:118 -> 'عدّل lib/core/config/app_env.dart',
+app_assets.dart:40 -> /// صورة "لا يوجد بيانات"
+app_assets.dart:43 -> /// صورة "لا يوجد إنترنت"
+country_codes.dart:86 -> nameAr: 'مصر',
+country_codes.dart:96 -> nameAr: 'السعودية',
+country_codes.dart:106 -> nameAr: 'الإمارات',
+country_codes.dart:116 -> nameAr: 'الكويت',
+country_codes.dart:126 -> nameAr: 'قطر',
+country_codes.dart:136 -> nameAr: 'البحرين',
+country_codes.dart:146 -> nameAr: 'عمان',
+country_codes.dart:156 -> nameAr: 'الأردن',
+country_codes.dart:166 -> nameAr: 'المغرب',
+country_codes.dart:176 -> nameAr: 'الجزائر',
+country_codes.dart:186 -> nameAr: 'تونس',
+country_codes.dart:196 -> nameAr: 'ليبيا',
+country_codes.dart:206 -> nameAr: 'العراق',
+country_codes.dart:216 -> nameAr: 'سوريا',
+country_codes.dart:226 -> nameAr: 'لبنان',
+country_codes.dart:236 -> nameAr: 'فلسطين',
+country_codes.dart:246 -> nameAr: 'السودان',
+country_codes.dart:256 -> nameAr: 'اليمن',
+device_brands.dart:45 -> return 'موبايل';
+device_brands.dart:47 -> return 'تابلت';
+device_brands.dart:49 -> return 'لابتوب';
+device_brands.dart:51 -> return 'ساعة';
+device_brands.dart:53 -> return 'أخرى';
+device_brands.dart:66 -> nameAr: 'أبل',
+device_brands.dart:79 -> nameAr: 'سامسونج',
+device_brands.dart:91 -> nameAr: 'شاومي',
+device_brands.dart:102 -> nameAr: 'ريدمي',
+device_brands.dart:113 -> nameAr: 'بوكو',
+device_brands.dart:121 -> nameAr: 'أوبو',
+device_brands.dart:129 -> nameAr: 'هونر',
+device_brands.dart:140 -> nameAr: 'ريلمي',
+device_brands.dart:148 -> nameAr: 'فيفو',
+device_brands.dart:156 -> nameAr: 'إنفينيكس',
+device_brands.dart:164 -> nameAr: 'تكنو',
+device_brands.dart:172 -> nameAr: 'آيتل',
+device_brands.dart:180 -> nameAr: 'نوكيا',
+device_brands.dart:188 -> nameAr: 'هواوي',
+device_brands.dart:200 -> nameAr: 'ون بلس',
+device_brands.dart:208 -> nameAr: 'موتورولا',
+device_brands.dart:216 -> nameAr: 'جوجل',
+device_brands.dart:224 -> nameAr: 'ناثينج',
+device_brands.dart:232 -> nameAr: 'لينوفو',
+device_brands.dart:243 -> nameAr: 'إتش بي',
+device_brands.dart:251 -> nameAr: 'ديل',
+device_brands.dart:259 -> nameAr: 'أسوس',
+device_brands.dart:267 -> nameAr: 'أيسر',
+device_brands.dart:275 -> nameAr: 'إم إس آي',
+device_brands.dart:283 -> nameAr: 'توشيبا',
+device_brands.dart:291 -> nameAr: 'مايكروسوفت',
+app_placeholder_pages.dart:54 -> 'قيد التطوير',
+app_placeholder_pages.dart:75 -> title: 'تسجيل الدخول',
+app_placeholder_pages.dart:84 -> title: 'إنشاء حساب',
+app_placeholder_pages.dart:93 -> title: 'نسيت كلمة المرور',
+app_placeholder_pages.dart:102 -> title: 'إعادة تعيين كلمة المرور',
+app_placeholder_pages.dart:111 -> title: 'قفل PIN',
+app_placeholder_pages.dart:124 -> title: 'الإيصالات',
+app_placeholder_pages.dart:134 -> title: 'تفاصيل إيصال #$id',
+app_placeholder_pages.dart:143 -> title: 'إنشاء إيصال',
+app_placeholder_pages.dart:153 -> title: 'تعديل إيصال #$id',
+app_placeholder_pages.dart:162 -> title: 'المخزون',
+app_placeholder_pages.dart:172 -> title: 'تفاصيل قطعة #$id',
+app_placeholder_pages.dart:181 -> title: 'إضافة / تعديل قطعة',
+app_placeholder_pages.dart:190 -> title: 'الموردين',
+app_placeholder_pages.dart:200 -> title: 'تفاصيل مورد #$id',
+app_placeholder_pages.dart:209 -> title: 'إضافة / تعديل مورد',
+app_placeholder_pages.dart:219 -> title: 'فواتير المورد #$id',
+app_placeholder_pages.dart:229 -> title: 'مدفوعات المورد #$id',
+app_placeholder_pages.dart:239 -> title: 'مرتجعات المورد #$id',
+app_placeholder_pages.dart:248 -> title: 'الموظفين',
+app_placeholder_pages.dart:258 -> title: 'تفاصيل موظف #$id',
+app_placeholder_pages.dart:267 -> title: 'إضافة / تعديل موظف',
+app_placeholder_pages.dart:276 -> title: 'المصروفات',
+app_placeholder_pages.dart:286 -> title: 'تفاصيل مصروف #$id',
+app_placeholder_pages.dart:295 -> title: 'إضافة / تعديل مصروف',
+app_placeholder_pages.dart:304 -> title: 'التسليم',
+app_placeholder_pages.dart:313 -> title: 'التقارير',
+app_placeholder_pages.dart:322 -> title: 'الماسح',
+app_placeholder_pages.dart:331 -> title: 'التتبع',
+app_placeholder_pages.dart:341 -> title: 'تتبع #$token',
+app_placeholder_pages.dart:350 -> title: 'المزامنة السحابية',
+app_placeholder_pages.dart:359 -> title: 'النسخ الاحتياطي',
+app_placeholder_pages.dart:368 -> title: 'سجل النشاط',
+app_placeholder_pages.dart:377 -> title: 'الاشتراكات',
+app_placeholder_pages.dart:390 -> title: 'الإعدادات',
+app_placeholder_pages.dart:399 -> title: 'معلومات الورشة',
+app_placeholder_pages.dart:408 -> title: 'إعدادات الواتساب',
+app_placeholder_pages.dart:417 -> title: 'إعدادات اللغة',
+app_placeholder_pages.dart:426 -> title: 'إعدادات الأمان',
+app_placeholder_pages.dart:435 -> title: 'حول التطبيق',
+app_placeholder_pages.dart:444 -> title: 'الصفحة غير موجودة',
+main_shell.dart:58 -> 'الرئيسية',
+main_shell.dart:59 -> 'المبيعات',
+main_shell.dart:60 -> 'الإيصالات',
+main_shell.dart:61 -> 'مخزن الصيانة',
+main_shell.dart:62 -> 'مخزن المبيعات',
+main_shell.dart:63 -> 'المصاريف',
+main_shell.dart:64 -> 'التسليم',
+main_shell.dart:65 -> 'التقارير',
+main_shell.dart:66 -> 'الإعدادات',
+main_shell.dart:90 -> : 'تكة - TAKKA';
+main_shell.dart:102 -> tooltip: 'القائمة',
+main_shell.dart:112 -> tooltip: 'تحديث جديد متاح (${updateInfo.latestVersion})',
+main_shell.dart:115 -> label: const Text('جديد', style: TextStyle(fontSize: 9)),
+main_shell.dart:165 -> ? 'انتهى الاشتراك'
+main_shell.dart:166 -> : (daysLeft == 0 ? 'آخر يوم' : 'متبقي $daysLeft يوم'),
+main_shell.dart:186 -> tooltip: 'إعدادات المظهر',
+main_shell.dart:198 -> tooltip: 'تغيير اللغة',
+main_shell.dart:263 -> 'تكة - TAKKA',
+main_shell.dart:270 -> 'إدارة المحل والصيانة',
+main_shell.dart:309 -> title: const Text('الموردين'),
+main_shell.dart:310 -> subtitle: const Text('فواتير الشراء، الدفعات، والمرتجعات'),
+main_shell.dart:320 -> title: const Text('المحافظ الإلكترونية والمكن'),
+main_shell.dart:321 -> subtitle: const Text('فودافون كاش، إنستا باي، فوري والعمولة'),
+main_shell.dart:330 -> title: const Text('سلة المهملات'),
+main_shell.dart:345 -> 'لوحة الأدمن',
+main_shell.dart:351 -> subtitle: const Text('إدارة الورش، الاشتراكات، والأوضاع'),
+main_shell.dart:384 -> if (location.contains('/shop')) return 'المبيعات';
+main_shell.dart:385 -> if (location.contains('/receipts')) return 'الإيصالات';
+main_shell.dart:386 -> if (location.contains('/sales-inventory')) return 'مخزن المبيعات';
+main_shell.dart:387 -> if (location.contains('/inventory')) return 'مخزن الصيانة';
+main_shell.dart:388 -> if (location.contains('/expenses')) return 'المصاريف';
+main_shell.dart:389 -> if (location.contains('/delivery')) return 'التسليم';
+main_shell.dart:390 -> if (location.contains('/reports')) return 'التقارير';
+main_shell.dart:391 -> if (location.contains('/settings')) return 'الإعدادات';
+main_shell.dart:392 -> if (location.contains('/suppliers')) return 'الموردين';
+main_shell.dart:393 -> return 'تكة - TAKKA';
+nav_tabs.dart:48 -> labelAr: 'اليومية',
+nav_tabs.dart:56 -> labelAr: 'المبيعات',
+nav_tabs.dart:64 -> labelAr: 'الإيصالات',
+nav_tabs.dart:72 -> labelAr: 'مخزن الصيانة',
+nav_tabs.dart:80 -> labelAr: 'مخزن المبيعات',
+nav_tabs.dart:88 -> labelAr: 'المصروفات',
+nav_tabs.dart:96 -> labelAr: 'التسليم',
+nav_tabs.dart:104 -> labelAr: 'التقارير',
+nav_tabs.dart:112 -> labelAr: 'الإعدادات',
+activity_log_service.dart:51 -> return 'إنشاء';
+activity_log_service.dart:53 -> return 'تعديل';
+activity_log_service.dart:55 -> return 'حذف';
+activity_log_service.dart:57 -> return 'تسجيل دخول';
+activity_log_service.dart:59 -> return 'تسجيل خروج';
+activity_log_service.dart:61 -> return 'تغيير حالة';
+activity_log_service.dart:63 -> return 'دفعة';
+activity_log_service.dart:65 -> return 'طباعة';
+activity_log_service.dart:67 -> return 'تصدير';
+activity_log_service.dart:69 -> return 'استرجاع';
+activity_log_service.dart:71 -> return 'دعوة';
+activity_log_service.dart:73 -> return 'عرض';
+activity_log_service.dart:115 -> return 'إيصال';
+activity_log_service.dart:117 -> return 'قطعة مخزون';
+activity_log_service.dart:119 -> return 'مصروف';
+activity_log_service.dart:121 -> return 'مورد';
+activity_log_service.dart:123 -> return 'موظف';
+activity_log_service.dart:125 -> return 'إعدادات';
+activity_log_service.dart:127 -> return 'دفعة';
+activity_log_service.dart:129 -> return 'فاتورة';
+activity_log_service.dart:131 -> return 'مستخدم';
+activity_log_service.dart:133 -> return 'جهاز';
+admin_service.dart:53 -> return 'قيد الانتظار';
+admin_service.dart:55 -> return 'مقبول';
+admin_service.dart:57 -> return 'مرفوض';
+auth_service.dart:100 -> throw const AuthException('أدخل بريد إلكتروني صحيح أو رقم تليفون.');
+auth_service.dart:236 -> throw const AuthException('لا يوجد إيميل للمستخدم الحالي');
+biometric_service.dart:32 -> return 'تم بنجاح';
+biometric_service.dart:34 -> return 'فشلت المصادقة. حاول مرة أخرى.';
+biometric_service.dart:36 -> return 'تم إلغاء المصادقة';
+biometric_service.dart:38 -> return 'البصمة غير متاحة على هذا الجهاز';
+biometric_service.dart:40 -> return 'لم يتم إعداد البصمة على الجهاز';
+biometric_service.dart:42 -> return 'تم قفل البصمة مؤقتاً. حاول بعد قليل.';
+biometric_service.dart:44 -> return 'تم قفل البصمة. استخدم كلمة المرور.';
+biometric_service.dart:46 -> return 'حدث خطأ غير متوقع';
+biometric_service.dart:113 -> return isArabic ? 'رمز PIN' : 'PIN';
+biometric_service.dart:122 -> return isArabic ? 'التعرف على الوجه' : 'Face Recognition';
+biometric_service.dart:126 -> return isArabic ? 'قزحية العين' : 'Iris';
+biometric_service.dart:133 -> return isArabic ? 'بصمة الإصبع' : 'Fingerprint';
+biometric_service.dart:136 -> return isArabic ? 'البصمة' : 'Biometric';
+biometric_service.dart:201 -> ? 'افتح TAKKA باستخدام Face ID'
+biometric_service.dart:202 -> : 'افتح TAKKA باستخدام البصمة');
+cloud_sync_service.dart:129 -> return BackupResult.failure('لا يوجد متجر مرتبط بالمستخدم');
+cloud_sync_service.dart:148 -> 'حجم النسخة ($mb MB) يتجاوز الحد الأقصى (100 MB)',
+cloud_sync_service.dart:165 -> return BackupResult.failure(result.error ?? 'فشل رفع النسخة');
+cloud_sync_service.dart:169 -> return BackupResult.failure('مسار النسخة الناتج غير صالح');
+cloud_sync_service.dart:187 -> 'حدث خطأ أثناء إنشاء النسخة: $e',
+cloud_sync_service.dart:236 -> 'فشل جمع بيانات الجدول $table: $e',
+cloud_sync_service.dart:381 -> 'الجدول مفقود أو غير صالح: $table',
+cloud_sync_service.dart:390 -> 'سجل غير صالح في الجدول: $table',
+cloud_sync_service.dart:406 -> 'سجل متجر غير مطابق لهوية المستخدم',
+cloud_sync_service.dart:415 -> 'سجل تابع لمتجر آخر أو بلا tenant_id في $table',
+cloud_sync_service.dart:437 -> 'ارتباط إيصال غير صالح في الجدول $table',
+cloud_sync_service.dart:455 -> 'مورد غير صالح في جدول المخزون',
+cloud_sync_service.dart:468 -> 'معرف فاتورة غير صالح',
+cloud_sync_service.dart:479 -> 'مورد غير صالح في فواتير الموردين',
+cloud_sync_service.dart:495 -> 'مورد غير صالح في الجدول $table',
+cloud_sync_service.dart:502 -> 'فاتورة غير صالحة في الجدول $table',
+cloud_sync_service.dart:512 -> 'المورد لا يطابق الفاتورة في الجدول $table',
+cloud_sync_service.dart:532 -> 'لا يوجد متجر مرتبط بالمستخدم الحالي',
+cloud_sync_service.dart:538 -> 'مسار النسخة لا يخص المتجر الحالي',
+cloud_sync_service.dart:546 -> 'فشل تحميل النسخة أو تجاوزت الحد المسموح',
+cloud_sync_service.dart:555 -> 'صيغة ملف النسخة غير صالحة',
+cloud_sync_service.dart:565 -> 'إصدار النسخة غير مدعوم: $version',
+cloud_sync_service.dart:571 -> 'هذه النسخة لا تخص المتجر الحالي',
+cloud_sync_service.dart:579 -> 'النسخة تالفة أو لا تحتوي على الجداول المطلوبة',
+cloud_sync_service.dart:591 -> 'تعذر التحقق من بيانات النسخة',
+cloud_sync_service.dart:609 -> 'فشل استرجاع الجدول $table. '
+cloud_sync_service.dart:610 -> 'قد تكون بعض الجداول السابقة قد استُرجعت بالفعل. '
+cloud_sync_service.dart:611 -> 'التفاصيل: $e',
+cloud_sync_service.dart:623 -> 'حدث خطأ أثناء الاسترجاع: $e',
+expense_service.dart:277 -> 'p_reason': reason ?? 'تم حذف المصروف من التطبيق',
+expense_service.dart:296 -> 'p_reason': reason ?? 'حذف جماعي من التطبيق',
+inventory_service.dart:328 -> 'p_reason': reason ?? 'تم حذف القطعة من التطبيق',
+inventory_service.dart:380 -> if (quantity <= 0) throw Exception('الكمية يجب أن تكون أكبر من صفر');
+inventory_service.dart:382 -> throw Exception('نوع الحركة (${type.labelAr}) لا يصلح للإدخال');
+inventory_service.dart:403 -> if (quantity <= 0) throw Exception('الكمية يجب أن تكون أكبر من صفر');
+inventory_service.dart:405 -> throw Exception('نوع الحركة (${type.labelAr}) لا يصلح للإخراج');
+inventory_service.dart:433 -> notes: notes ?? 'تسوية: ${current.quantity} → $newQuantity',
+inventory_service.dart:473 -> throw Exception('فشل تسجيل حركة المخزون');
+invitations_service.dart:53 -> tenantName: json['tenant_name'] as String? ?? 'ورشتك',
+invitations_service.dart:94 -> return 'يجب تسجيل الدخول أولاً';
+invitations_service.dart:96 -> return 'الدعوة غير موجودة أو تم استخدامها';
+invitations_service.dart:98 -> return 'انتهت صلاحية الدعوة';
+invitations_service.dart:100 -> return 'أنت مسجل بالفعل في ورشة أخرى';
+invitations_service.dart:102 -> return 'حدث خطأ غير متوقع';
+pin_lock_service.dart:74 -> return 'تم بنجاح';
+pin_lock_service.dart:76 -> return 'رمز PIN غير صحيح';
+pin_lock_service.dart:78 -> return 'القفل مؤقتاً. حاول بعد قليل.';
+pin_lock_service.dart:80 -> return 'لم يتم إعداد PIN بعد';
+pin_lock_service.dart:82 -> return 'صيغة PIN غير صحيحة';
+pin_lock_service.dart:84 -> return 'حدث خطأ غير متوقع';
+receipt_service.dart:322 -> note: 'تم استلام الجهاز',
+receipt_service.dart:374 -> throw Exception('لم يتم إنشاء الإيصال');
+receipt_service.dart:383 -> note: 'تم استلام الجهاز',
+receipt_service.dart:447 -> 'p_reason': reason ?? 'تعديل بيانات الإيصال من التطبيق',
+receipt_service.dart:452 -> throw Exception('فشل تعديل الإيصال');
+receipt_service.dart:503 -> throw Exception('فشل تغيير حالة الإيصال');
+receipt_service.dart:562 -> 'p_reason': reason ?? 'تم حذف الإيصال من التطبيق',
+storage_service.dart:127 -> return StorageResult.failure('لا يوجد ملف للرفع');
+storage_service.dart:134 -> 'الامتداد .$ext غير مسموح. المسموح: ${bucket.allowedExtensions.join(", ")}',
+storage_service.dart:143 -> 'حجم الملف يتجاوز الحد المسموح ($maxMb MB)');
+storage_service.dart:184 -> return StorageResult.failure('فشل الرفع: ${e.message}');
+storage_service.dart:186 -> return StorageResult.failure('خطأ غير متوقع: $e');
+supabase_service.dart:311 -> /// هل الخطأ "غير مصرح"؟
+supabase_service.dart:322 -> /// هل الخطأ "غير موجود"؟
+theme_model.dart:22 -> return 'بنفسجي';
+theme_model.dart:24 -> return 'أزرق سماوي';
+theme_model.dart:26 -> return 'تركواز';
+theme_model.dart:28 -> return 'أخضر';
+theme_model.dart:30 -> return 'كهرماني';
+currency_formatter.dart:237 -> const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+date_utils.dart:106 -> // 3) RELATIVE — الوقت النسبي ("منذ 3 ساعات")
+date_utils.dart:117 -> return 'الآن';
+date_utils.dart:120 -> return mins == 1 ? 'منذ دقيقة' : 'منذ $mins دقيقة';
+date_utils.dart:123 -> return hours == 1 ? 'منذ ساعة' : 'منذ $hours ساعة';
+date_utils.dart:126 -> return days == 1 ? 'أمس' : 'منذ $days أيام';
+date_utils.dart:129 -> return weeks == 1 ? 'منذ أسبوع' : 'منذ $weeks أسابيع';
+date_utils.dart:132 -> return months == 1 ? 'منذ شهر' : 'منذ $months أشهر';
+date_utils.dart:135 -> return years == 1 ? 'منذ سنة' : 'منذ $years سنوات';
+date_utils.dart:146 -> if (diff.inSeconds < 60) return 'الآن';
+date_utils.dart:280 -> return 'صباح الخير';
+date_utils.dart:282 -> return 'مساء الخير';
+date_utils.dart:284 -> return 'مساء الخير';
+extensions.dart:134 -> const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+extensions.dart:257 -> String confirmText = 'تأكيد',
+extensions.dart:258 -> String cancelText = 'إلغاء',
+extensions.dart:432 -> if (inDays > 0) return '$inDays' 'ي';
+extensions.dart:433 -> if (inHours > 0) return '$inHours' 'س';
+extensions.dart:434 -> if (inMinutes > 0) return '$inMinutes' 'د';
+extensions.dart:435 -> return '$inSeconds' 'ث';
+thermal_receipt_printer.dart:26 -> : 'مركز الصيانة';
+thermal_receipt_printer.dart:31 -> : 'المركز غير مسؤول عن البيانات أو الشرائح غير المسجلة بالإيصال';
+thermal_receipt_printer.dart:48 -> ? 'فحص عام'
+thermal_receipt_printer.dart:54 -> final accText = accList.isEmpty ? 'بدون ملحقات' : accList.join('، ');
+thermal_receipt_printer.dart:80 -> 'ت: $shopPhone',
+thermal_receipt_printer.dart:98 -> 'إيصال استلام صيانة (نسخة المركز)',
+thermal_receipt_printer.dart:138 -> _kvRow('العميل:', receipt.customerName),
+thermal_receipt_printer.dart:140 -> _kvRow('التليفون:', receipt.customerPhone!),
+thermal_receipt_printer.dart:141 -> _kvRow('الجهاز:', receipt.deviceFullName),
+thermal_receipt_printer.dart:143 -> _kvRow('اللون:', receipt.deviceColor!),
+thermal_receipt_printer.dart:145 -> _kvRow('القفل:', receipt.devicePassword!),
+thermal_receipt_printer.dart:147 -> _kvRow('النمط:', receipt.lockPatternImage!),
+thermal_receipt_printer.dart:151 -> _kvRow('الحالة:', receipt.conditionNotes!),
+thermal_receipt_printer.dart:152 -> _kvRow('الأعطال:', issuesText),
+thermal_receipt_printer.dart:153 -> _kvRow('الملحقات:', accText),
+thermal_receipt_printer.dart:155 -> _kvRow('ملاحظات:', receipt.notes!),
+thermal_receipt_printer.dart:158 -> 'الإجمالي:',
+thermal_receipt_printer.dart:163 -> 'المدفوع (عربون):',
+thermal_receipt_printer.dart:167 -> 'المتبقي عند الاستلام:',
+thermal_receipt_printer.dart:172 -> _kvRow('الضمان:', '${receipt.warrantyDays} يوم'),
+thermal_receipt_printer.dart:175 -> 'توقيع العميل: ...........................',
+thermal_receipt_printer.dart:209 -> 'للاستعلام: $shopPhone',
+thermal_receipt_printer.dart:221 -> 'كعب استلام العميل',
+thermal_receipt_printer.dart:245 -> _kvRow('العميل:', receipt.customerName),
+thermal_receipt_printer.dart:246 -> _kvRow('الجهاز:', receipt.deviceFullName),
+thermal_receipt_printer.dart:247 -> _kvRow('العطل:', issuesText),
+thermal_receipt_printer.dart:248 -> _kvRow('الملحقات:', accText),
+thermal_receipt_printer.dart:250 -> 'الإجمالي:',
+thermal_receipt_printer.dart:254 -> 'المتبقي:',
+thermal_receipt_printer.dart:259 -> _kvRow('الضمان:', '${receipt.warrantyDays} يوم'),
+thermal_receipt_printer.dart:260 -> _kvRow('التاريخ:', dateStr),
+validators.dart:31 -> return fieldName != null ? 'حقل $fieldName مطلوب' : 'هذا الحقل مطلوب';
+validators.dart:48 -> return 'البريد الإلكتروني مطلوب';
+validators.dart:52 -> return 'البريد الإلكتروني غير صحيح';
+validators.dart:72 -> return 'رقم الموبايل مطلوب';
+validators.dart:86 -> return 'رقم الموبايل يجب أن يكون ${country.phoneLength} رقم';
+validators.dart:91 -> return 'رقم الموبايل غير صحيح لـ ${country.nameAr}';
+validators.dart:106 -> return 'رقم الموبايل مطلوب';
+validators.dart:111 -> return 'رقم الموبايل غير صحيح (مثال: 01012345678)';
+validators.dart:119 -> return 'رقم الموبايل مطلوب';
+validators.dart:124 -> return 'رقم الموبايل الدولي غير صحيح';
+validators.dart:132 -> return 'رقم الموبايل مطلوب';
+validators.dart:150 -> return 'كلمة المرور مطلوبة';
+validators.dart:153 -> return 'كلمة المرور يجب أن تكون ${AppConstants.minPasswordLength} أحرف على الأقل';
+validators.dart:156 -> return 'كلمة المرور طويلة جداً (الحد الأقصى ${AppConstants.maxPasswordLength})';
+validators.dart:172 -> return 'كلمة المرور يجب أن تحتوي على حرف كبير وحرف صغير ورقم ورمز';
+validators.dart:180 -> return 'تأكيد كلمة المرور مطلوب';
+validators.dart:183 -> return 'كلمتا المرور غير متطابقتين';
+validators.dart:195 -> return 'الرمز السري مطلوب';
+validators.dart:199 -> return 'الرمز يجب أن يكون ${AppConstants.pinLength} أرقام';
+validators.dart:207 -> return 'تأكيد الرمز مطلوب';
+validators.dart:210 -> return 'الرمزان غير متطابقين';
+validators.dart:222 -> return fieldName != null ? 'حقل $fieldName مطلوب' : 'هذا الحقل مطلوب';
+validators.dart:226 -> return 'يجب إدخال رقم صحيح';
+validators.dart:234 -> return 'هذا الحقل مطلوب';
+validators.dart:238 -> return 'يجب إدخال رقم صحيح';
+validators.dart:247 -> return fieldName != null ? 'حقل $fieldName مطلوب' : basicError;
+validators.dart:251 -> return 'يجب أن يكون الرقم أكبر من صفر';
+validators.dart:263 -> return 'هذا الحقل مطلوب';
+validators.dart:267 -> return 'يجب إدخال رقم صحيح';
+validators.dart:270 -> return 'يجب أن يكون الرقم بين $min و $max';
+validators.dart:282 -> return fieldName != null ? 'حقل $fieldName مطلوب' : 'هذا الحقل مطلوب';
+validators.dart:285 -> return 'يجب أن يكون $min أحرف على الأقل';
+validators.dart:293 -> return fieldName != null ? 'حقل $fieldName مطلوب' : 'هذا الحقل مطلوب';
+validators.dart:296 -> return 'يجب ألا يتجاوز $max حرف';
+validators.dart:304 -> return 'هذا الحقل مطلوب';
+validators.dart:307 -> return 'يجب أن يكون $length أحرف بالضبط';
+validators.dart:331 -> return 'الرقم التسلسلي مطلوب';
+validators.dart:334 -> return 'الرقم التسلسلي قصير جداً';
+validators.dart:342 -> return 'الاسم مطلوب';
+validators.dart:345 -> return 'الاسم قصير جداً';
+validators.dart:348 -> return 'الاسم طويل جداً';
+validators.dart:356 -> return 'العنوان مطلوب';
+validators.dart:359 -> return 'العنوان قصير جداً';
+validators.dart:362 -> return 'العنوان طويل جداً';
+validators.dart:370 -> return 'الملاحظة طويلة جداً (الحد الأقصى 500 حرف)';
+validators.dart:378 -> return 'التاريخ مطلوب';
+validators.dart:381 -> return 'التاريخ لا يمكن أن يكون في المستقبل';
+validators.dart:389 -> return 'التاريخ مطلوب';
+validators.dart:392 -> return 'التاريخ يجب أن يكون في الماضي';
+whatsapp_receipt_helper.dart:99 -> activeSettings.currency == 'EGP' ? 'ج.م' : activeSettings.currency;
+whatsapp_receipt_helper.dart:110 -> : 'مركز الصيانة',
+whatsapp_receipt_helper.dart:157 -> ? 'لا يوجد رقم للعميل — تم نسخ نص الرسالة'
+whatsapp_receipt_helper.dart:158 -> : 'تم نسخ نص الرسالة (تعذر فتح واتساب تلقائياً)',
+whatsapp_receipt_helper.dart:175 -> 'إرسال تلقائي حسب الحالة (${receipt.status.labelAr})',
+whatsapp_receipt_helper.dart:181 -> 'قالب الاستلام + رابط التتبع',
+whatsapp_receipt_helper.dart:187 -> 'قالب تحديث حالة الصيانة',
+whatsapp_receipt_helper.dart:193 -> 'قالب الجهاز جاهز للتسليم + المبلغ المطلوب',
+whatsapp_receipt_helper.dart:199 -> 'قالب الشكر بعد التسليم',
+whatsapp_receipt_helper.dart:205 -> 'قالب تذكير العميل بالاستلام',
+whatsapp_receipt_helper.dart:211 -> 'قالب بيانات الضمان',
+whatsapp_receipt_helper.dart:229 -> 'إرسال رسالة واتساب للعميل',
+activity_log_page.dart:70 -> title: const Text('سجل النشاط'),
+activity_log_page.dart:77 -> tooltip: 'مسح الفلاتر',
+activity_log_page.dart:86 -> tooltip: 'تحديث',
+activity_log_page.dart:148 -> // زر "تحميل المزيد"
+activity_log_page.dart:215 -> hint: 'كل الإجراءات',
+activity_log_page.dart:232 -> hint: 'كل الأنواع',
+activity_log_page.dart:328 -> : 'كل الفترات';
+activity_log_page.dart:389 -> hintText: 'بحث في الوصف...',
+activity_log_page.dart:439 -> //  زر "تحميل المزيد"
+activity_log_page.dart:460 -> label: const Text('تحميل المزيد'),
+activity_log_page.dart:493 -> isFiltered ? 'لا توجد نتائج للفلتر الحالي' : 'لا يوجد نشاط بعد',
+activity_log_page.dart:503 -> ? 'جرّب تعديل الفلاتر أو مسحها'
+activity_log_page.dart:504 -> : 'ستظهر هنا كل الأنشطة التي تتم في النظام',
+activity_log_page.dart:519 -> label: const Text('مسح الفلاتر'),
+activity_log_page.dart:565 -> 'تفاصيل النشاط',
+activity_log_page.dart:576 -> _detailRow('الوصف', log.description!, scheme),
+activity_log_page.dart:579 -> _detailRow('الإجراء', log.actionLabelAr, scheme),
+activity_log_page.dart:582 -> _detailRow('نوع الكيان', log.entityLabelAr, scheme),
+activity_log_page.dart:587 -> 'التاريخ',
+activity_log_page.dart:599 -> 'بيانات إضافية:',
+activity_log_provider.dart:99 -> errorMessage: 'فشل تحميل السجل',
+activity_log_provider.dart:133 -> errorMessage: 'فشل تحميل المزيد',
+activity_log_card.dart:254 -> if (d == null) return 'غير معروف';
+activity_log_card.dart:258 -> if (diff.inSeconds < 60) return 'الآن';
+activity_log_card.dart:259 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+activity_log_card.dart:260 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+activity_log_card.dart:261 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+activity_log_card.dart:263 -> return 'منذ ${(diff.inDays / 7).floor()} أسبوع';
+admin_dashboard_page.dart:58 -> const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+admin_dashboard_page.dart:107 -> ? (active ? 'تم تفعيل الورشة' : 'تم تعطيل الورشة')
+admin_dashboard_page.dart:108 -> : 'فشل تحديث حالة الورشة',
+admin_dashboard_page.dart:116 -> title: 'حذف الورشة نهائياً',
+admin_dashboard_page.dart:118 -> 'هل أنت متأكد من حذف "${tenant.name}" من قائمة الاشتراكات نهائياً؟ لا يمكن التراجع عن هذا الإجراء.',
+admin_dashboard_page.dart:119 -> confirmText: 'حذف نهائي',
+admin_dashboard_page.dart:132 -> ok ? 'تم حذف الورشة بنجاح' : 'فشل حذف الورشة',
+admin_dashboard_page.dart:157 -> ? (enabled ? 'تم تفعيل وضع $label' : 'تم إيقاف وضع $label')
+admin_dashboard_page.dart:158 -> : 'فشل تحديث الأوضاع',
+admin_dashboard_page.dart:166 -> title: 'منح شهر مجاني',
+admin_dashboard_page.dart:168 -> 'سيتم تفعيل حساب "${tenant.name}" لمدة 30 يوماً مجاناً. هل تريد المتابعة؟',
+admin_dashboard_page.dart:169 -> confirmText: 'تفعيل الشهر المجاني',
+admin_dashboard_page.dart:183 -> ok ? 'تم تفعيل الشهر المجاني (30 يوم)' : 'فشل تفعيل الشهر المجاني',
+admin_dashboard_page.dart:201 -> title: Text('تفعيل اشتراك "${tenant.name}"'),
+admin_dashboard_page.dart:208 -> 'اختر الخطة:',
+admin_dashboard_page.dart:220 -> value: 'basic', child: Text('أساسية (Basic)')),
+admin_dashboard_page.dart:222 -> value: 'pro', child: Text('احترافية (Pro)')),
+admin_dashboard_page.dart:225 -> child: Text('متقدمة (Enterprise)')),
+admin_dashboard_page.dart:235 -> 'اختر مدة الاشتراك:',
+admin_dashboard_page.dart:244 -> label: 'شهر (30 يوم)',
+admin_dashboard_page.dart:262 -> label: 'سنة (365 يوم)',
+admin_dashboard_page.dart:271 -> label: 'سنتين (730 يوم)',
+admin_dashboard_page.dart:295 -> labelText: 'أو اكتب عدد الأيام يدوياً',
+admin_dashboard_page.dart:312 -> child: const Text('إلغاء'),
+admin_dashboard_page.dart:325 -> child: const Text('تأكيد التفعيل'),
+admin_dashboard_page.dart:352 -> ok ? 'تم تفعيل الاشتراك بنجاح لمدة $days يوم' : 'فشل تفعيل الاشتراك',
+admin_dashboard_page.dart:375 -> title: 'الموافقة على إعادة التعيين',
+admin_dashboard_page.dart:377 -> 'سيتم حذف الأجهزة المرتبطة بالمستخدم، ويمكنه تسجيل الدخول من جهاز جديد.',
+admin_dashboard_page.dart:378 -> confirmText: 'موافقة',
+admin_dashboard_page.dart:391 -> ok ? 'تمت الموافقة' : 'فشل الموافقة',
+admin_dashboard_page.dart:399 -> title: 'رفض الطلب',
+admin_dashboard_page.dart:400 -> message: 'هل أنت متأكد من رفض طلب إعادة تعيين الجهاز؟',
+admin_dashboard_page.dart:401 -> confirmText: 'رفض',
+admin_dashboard_page.dart:414 -> ok ? 'تم الرفض' : 'فشل الرفض',
+admin_dashboard_page.dart:431 -> title: const Text('لوحة الأدمن'),
+admin_dashboard_page.dart:436 -> tooltip: 'تحديث',
+admin_dashboard_page.dart:446 -> text: 'الورش',
+admin_dashboard_page.dart:455 -> const Text('الطلبات'),
+admin_dashboard_page.dart:481 -> text: 'الموظفين',
+admin_dashboard_page.dart:527 -> label: 'إجمالي الورش',
+admin_dashboard_page.dart:533 -> label: 'الورش النشطة',
+admin_dashboard_page.dart:539 -> label: 'الموظفين',
+admin_dashboard_page.dart:545 -> label: 'طلبات معلقة',
+admin_dashboard_page.dart:652 -> hintText: 'ابحث برقم الهاتف أو اسم الورشة...',
+admin_dashboard_page.dart:680 -> title: rawQ.isEmpty ? 'لا توجد ورش' : 'لا توجد نتائج للبحث',
+admin_dashboard_page.dart:682 -> ? 'لم يتم تسجيل أي ورشة بعد'
+admin_dashboard_page.dart:683 -> : 'تأكد من رقم الهاتف أو اسم الورشة وحاول مرة أخرى',
+admin_dashboard_page.dart:728 -> label: const Text('حذف الورشة من القائمة'),
+admin_dashboard_page.dart:749 -> title: 'لا توجد طلبات',
+admin_dashboard_page.dart:750 -> subtitle: 'ستظهر هنا طلبات إعادة تعيين الأجهزة',
+admin_dashboard_page.dart:790 -> title: 'لا يوجد موظفين',
+admin_dashboard_page.dart:791 -> subtitle: 'لم يسجل أي مستخدم بعد',
+admin_dashboard_page.dart:882 -> 'أدمن',
+admin_dashboard_page.dart:998 -> child: const Text('إلغاء'),
+device_reset_request_page.dart:89 -> _showSnack('لا يمكن تحديد الورشة', isError: true);
+device_reset_request_page.dart:108 -> _showSnack('تم إرسال الطلب بنجاح', isError: false);
+device_reset_request_page.dart:113 -> _showSnack('فشل إرسال الطلب. حاول مرة أخرى.', isError: true);
+device_reset_request_page.dart:150 -> title: const Text('إعادة تعيين الجهاز'),
+device_reset_request_page.dart:155 -> tooltip: 'تحديث',
+device_reset_request_page.dart:226 -> 'الجهاز الحالي',
+device_reset_request_page.dart:241 -> label: 'الموديل',
+device_reset_request_page.dart:242 -> value: _currentDevice?.deviceModel ?? 'غير معروف',
+device_reset_request_page.dart:249 -> label: 'المنصة',
+device_reset_request_page.dart:250 -> value: _currentDevice?.platform ?? 'غير معروفة',
+device_reset_request_page.dart:342 -> label: 'تاريخ الطلب',
+device_reset_request_page.dart:352 -> label: 'الجهاز الجديد',
+device_reset_request_page.dart:362 -> label: 'السبب',
+device_reset_request_page.dart:373 -> label: 'ملاحظات الأدمن',
+device_reset_request_page.dart:390 -> label: const Text('إرسال طلب جديد'),
+device_reset_request_page.dart:444 -> 'اطلب إعادة تعيين الجهاز',
+device_reset_request_page.dart:464 -> 'حسابك مرتبط بجهاز واحد فقط. لاستخدام التطبيق على جهاز جديد، أرسل طلباً وسيوافق عليه الأدمن.',
+device_reset_request_page.dart:480 -> labelText: 'اسم الجهاز الجديد',
+device_reset_request_page.dart:481 -> hintText: 'مثال: Samsung Galaxy S24',
+device_reset_request_page.dart:490 -> return 'اكتب اسم الجهاز الجديد';
+device_reset_request_page.dart:503 -> labelText: 'السبب (اختياري)',
+device_reset_request_page.dart:504 -> hintText: 'مثال: اشتريت موبايل جديد',
+device_reset_request_page.dart:533 -> label: Text(_isSubmitting ? 'جارٍ الإرسال...' : 'إرسال الطلب'),
+device_reset_request_page.dart:557 -> 'قيد المراجعة',
+device_reset_request_page.dart:558 -> 'طلبك وصل، سيتم مراجعته من قبل الأدمن قريباً',
+device_reset_request_page.dart:565 -> 'تمت الموافقة',
+device_reset_request_page.dart:566 -> 'يمكنك الآن تسجيل الدخول من جهازك الجديد',
+device_reset_request_page.dart:572 -> 'تم الرفض',
+device_reset_request_page.dart:573 -> 'تم رفض طلبك. يمكنك إرسال طلب جديد',
+admin_provider.dart:108 -> errorMessage: 'فشل تحميل البيانات',
+admin_provider.dart:129 -> errorMessage: 'فشل تحديث حالة الورشة',
+admin_provider.dart:145 -> successMessage: active ? 'تم تفعيل الورشة' : 'تم تعطيل الورشة',
+admin_provider.dart:159 -> errorMessage: 'فشل حذف الورشة',
+admin_provider.dart:173 -> successMessage: 'تم حذف الورشة بنجاح',
+admin_provider.dart:210 -> errorMessage: 'فشل تحديث أوضاع الحساب',
+admin_provider.dart:226 -> ? 'تم تفعيل وضع ${TenantModes.labelAr(mode)}'
+admin_provider.dart:227 -> : 'تم إيقاف وضع ${TenantModes.labelAr(mode)}',
+admin_provider.dart:241 -> errorMessage: 'فشل تفعيل الشهر المجاني',
+admin_provider.dart:248 -> successMessage: 'تم تفعيل الشهر المجاني (30 يوم) بنجاح',
+admin_provider.dart:272 -> errorMessage: 'فشل تفعيل الاشتراك',
+admin_provider.dart:279 -> successMessage: 'تم تفعيل الاشتراك ($days يوم) بنجاح',
+admin_provider.dart:303 -> errorMessage: 'فشل تحديث الاشتراك',
+admin_provider.dart:310 -> successMessage: 'تم تحديث الاشتراك',
+admin_provider.dart:334 -> errorMessage: 'فشل الموافقة على الطلب',
+admin_provider.dart:362 -> successMessage: 'تمت الموافقة على الطلب',
+admin_provider.dart:382 -> errorMessage: 'فشل رفض الطلب',
+admin_provider.dart:410 -> successMessage: 'تم رفض الطلب',
+admin_tenant_card.dart:104 -> tenant.ownerPhone ?? 'رقم غير محدد',
+admin_tenant_card.dart:137 -> isActive ? 'نشط' : 'معطل',
+admin_tenant_card.dart:191 -> const Text('تعديل الاشتراك'),
+admin_tenant_card.dart:222 -> 'الخطة:',
+admin_tenant_card.dart:241 -> isExpired ? 'منتهي' : 'متبقي $daysLeft يوم',
+admin_tenant_card.dart:271 -> 'الموظفين:',
+admin_tenant_card.dart:289 -> 'حتى ${expiresAt.day}/${expiresAt.month}/${expiresAt.year}',
+admin_tenant_card.dart:305 -> 'الأوضاع المفعّلة للحساب:',
+admin_tenant_card.dart:350 -> 'شهر مجاني',
+admin_tenant_card.dart:364 -> 'تفعيل الاشتراك',
+admin_tenant_card.dart:389 -> return 'مجانية';
+admin_tenant_card.dart:391 -> return 'أساسية';
+admin_tenant_card.dart:394 -> return 'احترافية';
+admin_tenant_card.dart:396 -> return 'متقدمة';
+admin_tenant_card.dart:398 -> return 'مجانية';
+device_reset_card.dart:85 -> userName ?? 'مستخدم',
+device_reset_card.dart:162 -> label: 'الجهاز الجديد',
+device_reset_card.dart:163 -> value: request.requestedDeviceName ?? 'غير محدد',
+device_reset_card.dart:171 -> label: 'المنصة',
+device_reset_card.dart:182 -> label: 'السبب',
+device_reset_card.dart:211 -> label: const Text('رفض'),
+device_reset_card.dart:228 -> label: const Text('موافقة'),
+device_reset_card.dart:346 -> if (diff.inSeconds < 60) return 'الآن';
+device_reset_card.dart:347 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} د';
+device_reset_card.dart:348 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} س';
+device_reset_card.dart:349 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} ي';
+app_user.dart:23 -> return 'مالك';
+app_user.dart:25 -> return 'مدير';
+app_user.dart:27 -> return 'فني';
+app_user.dart:29 -> return 'موظف استقبال';
+app_user.dart:31 -> return 'محاسب';
+tenant.dart:41 -> return 'الصيانة فقط';
+tenant.dart:43 -> return 'المبيعات فقط';
+tenant.dart:45 -> return 'الصيانة والمبيعات منفصلين';
+tenant.dart:47 -> return 'الصيانة والمبيعات مدمجين';
+tenant.dart:49 -> return 'المحافظ الإلكترونية';
+tenant.dart:60 -> return 'مجاني';
+tenant.dart:62 -> return 'أساسي';
+tenant.dart:64 -> return 'احترافي';
+tenant.dart:66 -> return 'متقدم';
+forgot_password_page.dart:63 -> _errorMessage = 'فشل إرسال الرابط. تحقق من الإيميل وحاول مرة أخرى.';
+forgot_password_page.dart:118 -> 'راجع إيميلك',
+forgot_password_page.dart:129 -> 'أرسلنا رابط استعادة كلمة المرور إلى:',
+forgot_password_page.dart:161 -> 'افتح الرابط في الإيميل لتعيين كلمة مرور جديدة.',
+forgot_password_page.dart:173 -> label: 'إعادة الإرسال',
+forgot_password_page.dart:183 -> label: 'العودة لتسجيل الدخول',
+forgot_password_page.dart:200 -> title: 'نسيت كلمة المرور؟',
+forgot_password_page.dart:201 -> subtitle: 'أدخل بريدك الإلكتروني وسنرسل لك رابط للاستعادة',
+forgot_password_page.dart:217 -> label: 'البريد الإلكتروني',
+forgot_password_page.dart:233 -> label: 'إرسال رابط الاستعادة',
+forgot_password_page.dart:243 -> question: 'تتذكر كلمة المرور؟',
+forgot_password_page.dart:244 -> actionText: 'سجّل دخولك',
+pin_lock_page.dart:197 -> return 'رمز غير صحيح — محاولة واحدة متبقية!';
+pin_lock_page.dart:199 -> return 'رمز غير صحيح — $remaining محاولات متبقية';
+pin_lock_page.dart:213 -> final result = await biometric.authenticate(reason: 'افتح TAKKA');
+pin_lock_page.dart:231 -> setState(() => _errorMessage = 'فشل التحقق بالبصمة');
+pin_lock_page.dart:280 -> 'أدخل رمز PIN',
+pin_lock_page.dart:290 -> ? 'القفل مؤقت'
+pin_lock_page.dart:291 -> : 'رمزك المكوّن من $_pinLength أرقام',
+pin_lock_page.dart:378 -> 'الحساب مقفول مؤقتاً',
+pin_lock_page.dart:387 -> 'حاول بعد $_remainingSeconds ثانية',
+pin_lock_page.dart:542 -> label: const Text('استخدم البصمة'),
+pin_lock_page.dart:550 -> 'استخدم كلمة المرور',
+reset_password_page.dart:63 -> 'افتح رابط الاستعادة',
+reset_password_page.dart:74 -> 'راجع بريدك الإلكتروني، وافتح الرابط اللي وصلك لتعيين كلمة مرور جديدة.',
+reset_password_page.dart:107 -> 'ملاحظات',
+reset_password_page.dart:116 -> text: 'الرابط صالح لمدة ساعة واحدة فقط.',
+reset_password_page.dart:120 -> text: 'لو الرابط ما فتحش، جرّب تنسخه وتلصقه في المتصفح.',
+reset_password_page.dart:124 -> text: 'تأكد إنك بتفتح الرابط من نفس الجهاز.',
+reset_password_page.dart:135 -> label: 'العودة لتسجيل الدخول',
+signup_page.dart:66 -> _showError('يجب الموافقة على الشروط والأحكام');
+signup_page.dart:132 -> title: 'أنشئ حسابك',
+signup_page.dart:133 -> subtitle: 'ابدأ إدارة ورشتك في دقائق',
+signup_page.dart:149 -> label: 'اسم الورشة',
+signup_page.dart:150 -> hint: 'مثال: ورشة النور',
+signup_page.dart:154 -> validator: (v) => Validators.required(v, fieldName: 'اسم الورشة'),
+signup_page.dart:161 -> label: 'الاسم الكامل',
+signup_page.dart:162 -> hint: 'مثال: أحمد محمود',
+signup_page.dart:176 -> labelText: 'رقم التليفون',
+signup_page.dart:188 -> label: 'البريد الإلكتروني (اختياري)',
+signup_page.dart:203 -> label: 'كلمة المرور',
+signup_page.dart:228 -> label: 'تأكيد كلمة المرور',
+signup_page.dart:281 -> 'أوافق على الشروط والأحكام وسياسة الخصوصية',
+signup_page.dart:294 -> label: 'إنشاء الحساب',
+signup_page.dart:303 -> question: 'لديك حساب بالفعل؟',
+signup_page.dart:304 -> actionText: 'تسجيل الدخول',
+auth_provider.dart:44 -> final buffer = StringBuffer('الحساب نشط على جهاز آخر');
+auth_provider.dart:261 -> errorMessage: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+auth_provider.dart:298 -> errorMessage: 'تم إنشاء الحساب. راجع بياناتك لتأكيد الدخول.',
+auth_provider.dart:320 -> errorMessage: 'فشل إنشاء الحساب. حاول مرة أخرى.',
+auth_provider.dart:481 -> if (message == null) return 'حدث خطأ غير متوقع';
+auth_provider.dart:484 -> return 'الرقم/الإيميل أو كلمة المرور غير صحيحة';
+auth_provider.dart:487 -> return 'الحساب غير مؤكد. تواصل مع الدعم.';
+auth_provider.dart:491 -> return 'الحساب مسجّل بالفعل';
+auth_provider.dart:494 -> return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
+auth_provider.dart:497 -> return 'صيغة البريد الإلكتروني غير صحيحة';
+auth_provider.dart:500 -> return 'عدد المحاولات كبير. حاول بعد قليل.';
+auth_provider.dart:503 -> return 'تحقق من اتصال الإنترنت';
+session_manager.dart:490 -> reason: 'الحساب مرتبط بجهاز آخر',
+auth_widgets.dart:436 -> const AuthDivider({this.label = 'أو', super.key});
+identifier_field.dart:17 -> /// - لما "إيميل" → AuthTextField عادي
+identifier_field.dart:18 -> /// - لما "تليفون" → PhoneField مع اختيار الدولة
+identifier_field.dart:79 -> this.emailLabel = 'البريد الإلكتروني',
+identifier_field.dart:80 -> this.phoneLabel = 'رقم التليفون',
+identifier_field.dart:81 -> this.emailTabLabel = 'الإيميل',
+identifier_field.dart:82 -> this.phoneTabLabel = 'التليفون',
+phone_field.dart:61 -> this.labelText = 'رقم الموبايل',
+cloud_sync_page.dart:58 -> _showSnack('تم حفظ نسخة محلية في:\n${file.path}', isError: false);
+cloud_sync_page.dart:60 -> _showSnack('فشل إنشاء النسخة المحلية', isError: true);
+cloud_sync_page.dart:75 -> _showSnack('فشل تحميل النسخة', isError: true);
+cloud_sync_page.dart:81 -> 'تم تحميل النسخة (${backup.sizeFormatted}) — جاهزة للمشاركة',
+cloud_sync_page.dart:100 -> title: const Text('تأكيد الاسترجاع'),
+cloud_sync_page.dart:102 -> 'سيتم استرجاع البيانات من النسخة المحددة.\n\n'
+cloud_sync_page.dart:104 -> 'ننصح بأخذ نسخة جديدة قبل الاسترجاع.',
+cloud_sync_page.dart:109 -> child: const Text('إلغاء'),
+cloud_sync_page.dart:114 -> label: const Text('استرجاع'),
+cloud_sync_page.dart:144 -> title: const Text('حذف النسخة'),
+cloud_sync_page.dart:146 -> 'هل تريد حذف النسخة "${backup.name}"؟\n\n'
+cloud_sync_page.dart:147 -> 'هذه العملية لا يمكن التراجع عنها.',
+cloud_sync_page.dart:152 -> child: const Text('إلغاء'),
+cloud_sync_page.dart:157 -> label: const Text('حذف'),
+cloud_sync_page.dart:181 -> ? (state.successMessage ?? 'تمت العملية')
+cloud_sync_page.dart:182 -> : (state.errorMessage ?? 'حدث خطأ');
+cloud_sync_page.dart:234 -> title: const Text('النسخ الاحتياطي'),
+cloud_sync_page.dart:239 -> tooltip: 'تحديث',
+cloud_sync_page.dart:296 -> 'النسخ السحابية',
+cloud_sync_page.dart:370 -> 'لا توجد نسخ احتياطية بعد',
+cloud_sync_page.dart:379 -> 'ابدأ بإنشاء أول نسخة سحابية الآن',
+cloud_sync_provider.dart:110 -> errorMessage: 'فشل تحميل قائمة النسخ',
+cloud_sync_provider.dart:136 -> errorMessage: result.error ?? 'فشل إنشاء النسخة',
+cloud_sync_provider.dart:150 -> successMessage: 'تم إنشاء النسخة بنجاح',
+cloud_sync_provider.dart:161 -> errorMessage: 'حدث خطأ أثناء الإنشاء',
+cloud_sync_provider.dart:186 -> errorMessage: 'فشل إنشاء نسخة محلية',
+cloud_sync_provider.dart:193 -> successMessage: 'تم إنشاء نسخة محلية: ${file.path.split('/').last}',
+cloud_sync_provider.dart:203 -> errorMessage: 'حدث خطأ أثناء إنشاء النسخة المحلية',
+cloud_sync_provider.dart:217 -> state = state.copyWith(errorMessage: 'فشل تحميل النسخة');
+cloud_sync_provider.dart:226 -> state = state.copyWith(errorMessage: 'حدث خطأ أثناء التحميل');
+cloud_sync_provider.dart:250 -> errorMessage: 'فشل حذف النسخة',
+cloud_sync_provider.dart:261 -> successMessage: 'تم حذف النسخة',
+cloud_sync_provider.dart:271 -> errorMessage: 'حدث خطأ أثناء الحذف',
+cloud_sync_provider.dart:296 -> errorMessage: result.error ?? 'فشل الاسترجاع',
+cloud_sync_provider.dart:303 -> successMessage: 'تم الاسترجاع بنجاح — يُفضل إعادة تشغيل التطبيق',
+cloud_sync_provider.dart:313 -> errorMessage: 'حدث خطأ أثناء الاسترجاع',
+backup_list_tile.dart:143 -> tooltip: 'خيارات',
+backup_list_tile.dart:172 -> const Text('تحميل / مشاركة'),
+backup_list_tile.dart:187 -> const Text('استرجاع'),
+backup_list_tile.dart:205 -> 'حذف',
+backup_list_tile.dart:257 -> if (diff.inMinutes < 1) return 'الآن';
+backup_list_tile.dart:258 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+backup_list_tile.dart:259 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+backup_list_tile.dart:260 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+backup_list_tile.dart:261 -> if (diff.inDays < 30) return 'منذ ${(diff.inDays / 7).floor()} أسبوع';
+backup_status_card.dart:15 -> /// - زر "إنشاء نسخة الآن" (سحابية)
+backup_status_card.dart:16 -> /// - زر "نسخة محلية"
+backup_status_card.dart:84 -> 'النسخ الاحتياطي السحابي',
+backup_status_card.dart:94 -> ? 'لا توجد نسخ بعد'
+backup_status_card.dart:183 -> 'آخر نسخة',
+backup_status_card.dart:246 -> 'أنشئ أول نسخة احتياطية لحماية بياناتك',
+backup_status_card.dart:279 -> label: Text(isLoading ? 'جارٍ الإنشاء...' : 'نسخة سحابية'),
+backup_status_card.dart:294 -> label: const Text('نسخة محلية'),
+backup_status_card.dart:309 -> if (diff.inMinutes < 1) return 'الآن';
+backup_status_card.dart:310 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+backup_status_card.dart:311 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+backup_status_card.dart:312 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+daily_ledger_service.dart:43 -> 'name': 'درج الكاش',
+daily_ledger_service.dart:51 -> 'name': 'ماكينة فوري',
+daily_ledger_service.dart:59 -> 'name': 'فودافون كاش',
+daily_ledger_service.dart:67 -> 'name': 'إنستاباي',
+daily_ledger_service.dart:179 -> 'title': 'تغذية رصيد ${targetAccount.name}',
+daily_ledger_service.dart:186 -> 'notes': notes ?? 'سداد للمندوب من ${sourceAccount.name}',
+daily_ledger_service.dart:226 -> 'notes': 'تم إغلاقها تلقائياً مع بداية يوم جديد',
+daily_ledger_service.dart:282 -> 'notes': 'يومية بتاريخ سابق (دفتر قديم)',
+daily_ledger_service.dart:379 -> title: 'يومية فني: $technicianName',
+daily_ledger_service.dart:381 -> notes: notes ?? 'صرف يومية ثابتة',
+daily_ledger_service.dart:607 -> 'title': 'تسليم صيانة #$receiptNumber ($deviceName)',
+daily_ledger_service.dart:614 -> 'notes': partName != null ? 'قطعة غيار: $partName' : null,
+daily_ledger_page.dart:83 -> Text('${_t("خطأ تحميل اليومية", "Ledger load error")}: $e'),
+daily_ledger_page.dart:98 -> helpText: _t('اختر تاريخ اليومية السابقة', 'Select Past Shift Date'),
+daily_ledger_page.dart:99 -> confirmText: _t('فتح اليومية', 'Open Shift'),
+daily_ledger_page.dart:100 -> cancelText: _t('إلغاء', 'Cancel'),
+daily_ledger_page.dart:129 -> 'ملاحظة: أضف دالة openOrGetShiftByDate في daily_ledger_service.dart لإنشاء يومية جديدة بتاريخ $dateStr.',
+daily_ledger_page.dart:153 -> 'تم فتح يومية بتاريخ $dateStr',
+daily_ledger_page.dart:193 -> 'الإثنين',
+daily_ledger_page.dart:194 -> 'الثلاثاء',
+daily_ledger_page.dart:195 -> 'الأربعاء',
+daily_ledger_page.dart:196 -> 'الخميس',
+daily_ledger_page.dart:197 -> 'الجمعة',
+daily_ledger_page.dart:198 -> 'السبت',
+daily_ledger_page.dart:199 -> 'الأحد'
+daily_ledger_page.dart:227 -> content: Text(_t('أدخل البيان والمبلغ واختر الماكينة/درج الكاش',
+daily_ledger_page.dart:241 -> '${_t("تنبيه: المبلغ يتخطى الليميت المتبقي", "Alert: Exceeds remaining limit")} (${acc.remainingLimit.toStringAsFixed(0)})'),
+daily_ledger_page.dart:345 -> '${_t("كشف حساب", "Statement")}: ${acc.name} (${acc.currentBalance.toStringAsFixed(0)} ج)'),
+daily_ledger_page.dart:361 -> child: Text(_t('لا توجد تغذيات أو حركات مسجلة بعد',
+daily_ledger_page.dart:369 -> label: Text(_t('التاريخ والوقت', 'Date & Time'))),
+daily_ledger_page.dart:370 -> DataColumn(label: Text(_t('النوع', 'Type'))),
+daily_ledger_page.dart:371 -> DataColumn(label: Text(_t('البيان', 'Description'))),
+daily_ledger_page.dart:372 -> DataColumn(label: Text(_t('المبلغ', 'Amount'))),
+daily_ledger_page.dart:383 -> isOut ? _t('خارج', 'Out') : _t('تغذية / وارد', 'In'),
+daily_ledger_page.dart:405 -> child: Text(_t('إغلاق', 'Close')),
+daily_ledger_page.dart:421 -> child: Text(_t('أرشيف الورديات والتقفيلات السابقة',
+daily_ledger_page.dart:438 -> child: Text(_t('لا توجد ورديات مقفلة في الأرشيف بعد',
+daily_ledger_page.dart:462 -> ? '${_t("فرق التقفيل (عجز/زيادة)", "Discrepancy")}: ${s.discrepancyTotal.toStringAsFixed(2)}'
+daily_ledger_page.dart:463 -> : _t('الحسابات مطابقة 100%',
+daily_ledger_page.dart:470 -> Text('${_t("ملاحظات", "Notes")}: ${s.notes}'),
+daily_ledger_page.dart:475 -> label: Text(_t('حركات اليومية', 'Entries')),
+daily_ledger_page.dart:487 -> child: Text(_t('إغلاق', 'Close')),
+daily_ledger_page.dart:499 -> Text('${_t("حركات يومية", "Shift Entries")}: ${shift.shiftDate}'),
+daily_ledger_page.dart:512 -> child: Text(_t('لا توجد حركات مسجلة في هذه الوردية',
+daily_ledger_page.dart:518 -> DataColumn(label: Text(_t('النوع', 'Type'))),
+daily_ledger_page.dart:519 -> DataColumn(label: Text(_t('البيان', 'Item'))),
+daily_ledger_page.dart:520 -> DataColumn(label: Text(_t('العدد', 'Qty'))),
+daily_ledger_page.dart:521 -> DataColumn(label: Text(_t('الإجمالي', 'Total'))),
+daily_ledger_page.dart:522 -> DataColumn(label: Text(_t('الحساب', 'Account'))),
+daily_ledger_page.dart:543 -> child: Text(_t('رجوع', 'Back')),
+daily_ledger_page.dart:562 -> title: Text(_t('تعديل الحركة', 'Edit Entry')),
+daily_ledger_page.dart:572 -> decoration: InputDecoration(labelText: _t('النوع', 'Type')),
+daily_ledger_page.dart:575 -> value: 'sale', child: Text(_t('مبيعات', 'Sales'))),
+daily_ledger_page.dart:578 -> child: Text(_t('صيانة', 'Repair'))),
+daily_ledger_page.dart:581 -> child: Text(_t('وارد كاش/مكن', 'Cash/POS In'))),
+daily_ledger_page.dart:584 -> child: Text(_t('مصروف / خارج', 'Expense / Out'))),
+daily_ledger_page.dart:592 -> labelText: _t('البيان / الصنف', 'Item / Description')),
+daily_ledger_page.dart:602 -> InputDecoration(labelText: _t('العدد', 'Qty')),
+daily_ledger_page.dart:611 -> InputDecoration(labelText: _t('السعر', 'Price')),
+daily_ledger_page.dart:624 -> _t('الماكينة / درج الكاش', 'Machine / Cash')),
+daily_ledger_page.dart:640 -> child: Text(_t('إلغاء', 'Cancel')),
+daily_ledger_page.dart:659 -> child: Text(_t('حفظ التعديل', 'Save Changes')),
+daily_ledger_page.dart:672 -> Text(_t('حذف الحركة واسترجاع الرصيد؟', 'Delete Entry & Revert?')),
+daily_ledger_page.dart:674 -> 'سيتم حذف "${entry.title}" بقيمة ${entry.totalAmount.toStringAsFixed(0)} ج وإرجاع الرصيد والكمية للمخزن تلقائياً.',
+daily_ledger_page.dart:679 -> child: Text(_t('إلغاء', 'Cancel')),
+daily_ledger_page.dart:685 -> child: Text(_t('تأكيد الحذف', 'Confirm Delete')),
+daily_ledger_page.dart:706 -> title: Text(_t('إضافة ماكينة جديدة', 'Add New Machine')),
+daily_ledger_page.dart:715 -> _t('اسم الماكينة (فوري، مصاري، أمان...)', 'Machine Name'),
+daily_ledger_page.dart:725 -> labelText: _t('الرصيد الافتتاحي', 'Opening Balance'),
+daily_ledger_page.dart:732 -> _t('لون شريط الماكينة:', 'Strip Color:'),
+daily_ledger_page.dart:761 -> child: Text(_t('إلغاء', 'Cancel'))),
+daily_ledger_page.dart:775 -> child: Text(_t('حفظ الماكينة', 'Save Machine')),
+daily_ledger_page.dart:809 -> tooltip: _t('حذف الماكينة', 'Delete Machine'),
+daily_ledger_page.dart:815 -> Text(_t('حذف ${acc.name}؟', 'Delete ${acc.name}?')),
+daily_ledger_page.dart:817 -> 'سيتم حذف هذه الماكينة نهائياً.',
+daily_ledger_page.dart:823 -> child: Text(_t('إلغاء', 'Cancel')),
+daily_ledger_page.dart:830 -> child: Text(_t('تأكيد الحذف', 'Delete')),
+daily_ledger_page.dart:844 -> 'أضف دالة deleteAccount في daily_ledger_service.dart',
+daily_ledger_page.dart:870 -> label: Text(_t('كشف حساب الماكينة (كل التغذيات)',
+daily_ledger_page.dart:882 -> _t('الرصيد الافتتاحي / الحالي:', 'Opening Balance:'),
+daily_ledger_page.dart:894 -> labelText: _t('الرصيد', 'Balance'),
+daily_ledger_page.dart:914 -> child: Text(_t('حفظ الرصيد', 'Save')),
+daily_ledger_page.dart:924 -> _t('شحن / تغذية الماكينة:', 'Add Balance (Top-up):'),
+daily_ledger_page.dart:933 -> labelText: _t('مبلغ الشحن (ج.م)', 'Amount (EGP)'),
+daily_ledger_page.dart:943 -> labelText: _t('طريقة الشحن', 'Method'),
+daily_ledger_page.dart:950 -> child: Text(_t('المندوب', 'Delegate')),
+daily_ledger_page.dart:955 -> Text(_t('كارت فوري الأصفر', 'Fawry Yellow Card')),
+daily_ledger_page.dart:959 -> child: Text(_t('فودافون كاش', 'Vodafone Cash')),
+daily_ledger_page.dart:975 -> Text(_t('إضافة الشحن للماكينة', 'Confirm Top-up')),
+daily_ledger_page.dart:982 -> ? 'كارت فوري الأصفر'
+daily_ledger_page.dart:984 -> ? 'فودافون كاش'
+daily_ledger_page.dart:985 -> : 'المندوب');
+daily_ledger_page.dart:992 -> title: 'تغذية ${acc.name} ($methodLabel)',
+daily_ledger_page.dart:1016 -> _t('تغيير لون شريط الماكينة:', 'Strip Color:'),
+daily_ledger_page.dart:1061 -> child: Text(_t('إغلاق', 'Close')),
+daily_ledger_page.dart:1088 -> '${_shift!.shiftType == "evening" ? _t("تقفيل اليوم (مسائي)", "Close Day (Evening)") : _t("تسليم الشفت الصباحي", "Handover Morning Shift")} (${_shift!.shiftDate})'),
+daily_ledger_page.dart:1095 -> Text(_t('راجع الأرصدة الفعلية في الدرج والماكينات:',
+daily_ledger_page.dart:1106 -> '${a.name} (${_t("المتوقع", "Expected")}: ${a.currentBalance.toStringAsFixed(0)})',
+daily_ledger_page.dart:1132 -> ? _t('الحسابات مطابقة 100%',
+daily_ledger_page.dart:1134 -> : '${_t("تنبيه خلل: الفرق", "Discrepancy Alert")}: ${totalDiff.toStringAsFixed(2)}'),
+daily_ledger_page.dart:1142 -> labelText: _t('ملاحظات التقفيل', 'Closing Notes')),
+daily_ledger_page.dart:1151 -> child: Text(_t('رجوع', 'Back'))),
+daily_ledger_page.dart:1172 -> Text(_t('تأكيد التقفيل والترحيل', 'Confirm & Carry Over')),
+daily_ledger_page.dart:1230 -> '${a.currentBalance.toStringAsFixed(0)} ${_t("ج.م", "EGP")}',
+daily_ledger_page.dart:1263 -> ? _t('تقفيل اليوم (مسائي)', 'Close Day (Evening)')
+daily_ledger_page.dart:1264 -> : _t('تسليم الشفت الصباحي', 'Handover Morning Shift');
+daily_ledger_page.dart:1269 -> ? Text(_t('دفتر اليومية', 'Daily Ledger'))
+daily_ledger_page.dart:1274 -> _t('دفتر اليومية', 'Daily Ledger'),
+daily_ledger_page.dart:1312 -> label: Text(_t('الرجوع لليوم', 'Today')),
+daily_ledger_page.dart:1317 -> tooltip: _t('فتح يومية بتاريخ سابق', 'Open Past Date Shift'),
+daily_ledger_page.dart:1322 -> tooltip: _t('أرشيف الورديات السابقة', 'Shifts Archive'),
+daily_ledger_page.dart:1367 -> 'أنت تعرض الآن يومية بتاريخ سابق ($formattedDate) - لن تؤثر على يومية اليوم.',
+daily_ledger_page.dart:1375 -> child: Text(_t('الرجوع لليوم', 'Back to Today')),
+daily_ledger_page.dart:1414 -> _t('فتح يومية بتاريخ سابق', 'Open Past Date Shift')),
+daily_ledger_page.dart:1439 -> _t('الماكينات ودرج الكاش', 'Machines & Cash Drawer'),
+daily_ledger_page.dart:1447 -> label: Text(_t('إضافة ماكينة', 'Add Machine'))),
+daily_ledger_page.dart:1461 -> _statChip(_t('إجمالي الوارد', 'Total In'),
+daily_ledger_page.dart:1463 -> _statChip(_t('المصروف / الخارج', 'Total Out'),
+daily_ledger_page.dart:1466 -> _statChip(_t('صافي الربح (للمدير)', 'Net Profit (Admin)'),
+daily_ledger_page.dart:1477 -> Text(_t('تسجيل حركة جديدة في اليومية', 'New Ledger Entry'),
+daily_ledger_page.dart:1491 -> labelText: _t('النوع', 'Type'),
+daily_ledger_page.dart:1497 -> child: Text(_t('مبيعات', 'Sales'),
+daily_ledger_page.dart:1501 -> child: Text(_t('صيانة', 'Repair'),
+daily_ledger_page.dart:1505 -> child: Text(_t('وارد كاش/مكن', 'Cash/POS In'),
+daily_ledger_page.dart:1510 -> _t('مصروف / خارج', 'Expense / Out'),
+daily_ledger_page.dart:1523 -> labelText: _t('البيان / الصنف (أول حرفين)',
+daily_ledger_page.dart:1535 -> labelText: _t('العدد', 'Qty'),
+daily_ledger_page.dart:1546 -> labelText: _t('السعر', 'Price'),
+daily_ledger_page.dart:1558 -> 'الماكينة / درج الكاش', 'Machine / Cash'),
+daily_ledger_page.dart:1579 -> label: Text(_t('إضافة', 'Add')),
+daily_ledger_page.dart:1590 -> label: Text(_t('إضافة + إيصال', 'Add & Print')),
+daily_ledger_page.dart:1613 -> '${_t("متاح", "Stock")}: $q | ${_t("السعر", "Price")}: $sp'),
+daily_ledger_page.dart:1635 -> DataColumn(label: Text(_t('الوقت', 'Time'))),
+daily_ledger_page.dart:1636 -> DataColumn(label: Text(_t('النوع', 'Type'))),
+daily_ledger_page.dart:1637 -> DataColumn(label: Text(_t('البيان / الصنف', 'Item'))),
+daily_ledger_page.dart:1638 -> DataColumn(label: Text(_t('العدد', 'Qty'))),
+daily_ledger_page.dart:1639 -> DataColumn(label: Text(_t('الإجمالي', 'Total'))),
+daily_ledger_page.dart:1640 -> DataColumn(label: Text(_t('الحساب', 'Account'))),
+daily_ledger_page.dart:1641 -> DataColumn(label: Text(_t('إجراءات', 'Actions'))),
+daily_ledger_page.dart:1647 -> 'sale': _t('مبيعات', 'Sale'),
+daily_ledger_page.dart:1648 -> 'maintenance': _t('صيانة', 'Repair'),
+daily_ledger_page.dart:1649 -> 'cash_in': _t('وارد', 'In'),
+daily_ledger_page.dart:1650 -> 'expense': _t('مصروف', 'Expense'),
+daily_ledger_page.dart:1677 -> tooltip: _t('طباعة إيصال', 'Print Receipt'),
+daily_ledger_page.dart:1684 -> tooltip: _t('تعديل', 'Edit'),
+daily_ledger_page.dart:1690 -> tooltip: _t('حذف', 'Delete'),
+delivery_detail_page.dart:26 -> appBar: AppBar(title: const Text('تفاصيل التسليم'), centerTitle: true),
+delivery_detail_page.dart:33 -> appBar: AppBar(title: const Text('تفاصيل التسليم'), centerTitle: true),
+delivery_detail_page.dart:34 -> body: Center(child: Text(listState.errorMessage ?? 'حدث خطأ')),
+delivery_detail_page.dart:45 -> appBar: AppBar(title: const Text('تفاصيل التسليم'), centerTitle: true),
+delivery_detail_page.dart:46 -> body: const Center(child: Text('الإيصال غير موجود')),
+delivery_detail_page.dart:52 -> title: const Text('تفاصيل التسليم'),
+delivery_detail_page.dart:91 -> 'إيصال رقم: ${receipt.receiptNumber}',
+delivery_detail_page.dart:108 -> 'بيانات الجهاز',
+delivery_detail_page.dart:115 -> _infoRow('الجهاز', receipt.deviceFullName, scheme),
+delivery_detail_page.dart:116 -> _infoRow('IMEI', receipt.deviceImei ?? 'غير مسجل', scheme),
+delivery_detail_page.dart:117 -> _infoRow('الحالة', receipt.status.labelAr, scheme),
+delivery_detail_page.dart:119 -> 'ملاحظات',
+delivery_detail_page.dart:120 -> receipt.conditionNotes ?? 'لا توجد',
+delivery_detail_page.dart:137 -> 'ملخص مالي',
+delivery_detail_page.dart:145 -> 'التكلفة النهائية',
+delivery_detail_page.dart:150 -> 'العربون المدفوع',
+delivery_detail_page.dart:156 -> 'المتبقي المطلوب',
+delivery_detail_page.dart:172 -> label: const Text('تأكيد التسليم للعميل'),
+delivery_detail_page.dart:224 -> title: const Text('تأكيد التسليم'),
+delivery_detail_page.dart:226 -> 'هل تأكدت من استلام العميل للجهاز ودفع المبلغ المتبقي؟'),
+delivery_detail_page.dart:230 -> child: const Text('إلغاء'),
+delivery_detail_page.dart:234 -> child: const Text('تأكيد'),
+delivery_detail_page.dart:251 -> content: Text('تم تسليم الإيصال بنجاح ✅'),
+delivery_detail_page.dart:259 -> content: const Text('فشل التسليم'),
+delivery_page.dart:66 -> title: const Text('تأكيد التسليم'),
+delivery_page.dart:72 -> 'العميل: ${receipt.customerName}',
+delivery_page.dart:76 -> Text('الإيصال: ${receipt.receiptNumber}'),
+delivery_page.dart:87 -> const Text('المتبقي:'),
+delivery_page.dart:100 -> 'هل تأكد استلام العميل للجهاز ودفع المتبقي؟',
+delivery_page.dart:108 -> child: const Text('إلغاء'),
+delivery_page.dart:113 -> label: const Text('تأكيد التسليم'),
+delivery_page.dart:129 -> _showSnack('تم تسليم الإيصال بنجاح ✅', isError: false);
+delivery_page.dart:131 -> _showSnack('فشل تسليم الإيصال', isError: true);
+delivery_page.dart:168 -> title: const Text('التسليم'),
+delivery_page.dart:173 -> tooltip: 'تحديث',
+delivery_page.dart:249 -> label: 'إيصالات جاهزة',
+delivery_page.dart:255 -> label: 'إجمالي المتبقي',
+delivery_page.dart:261 -> label: 'إجمالي العربون',
+delivery_page.dart:368 -> hintText: 'بحث بالاسم / التليفون / IMEI / رقم الإيصال',
+delivery_page.dart:503 -> hasSearch ? 'لا توجد نتائج للبحث' : 'لا توجد إيصالات جاهزة للتسليم',
+delivery_page.dart:513 -> ? 'جرّب كلمة بحث مختلفة'
+delivery_page.dart:514 -> : 'ستظهر هنا الإيصالات التي حالتها "جاهز للتسليم"',
+delivery_provider.dart:124 -> errorMessage: 'فشل تحميل الإيصالات الجاهزة',
+delivery_provider.dart:166 -> orElse: () => throw StateError('الإيصال غير موجود'),
+delivery_provider.dart:180 -> note: note ?? 'تم تسليم الجهاز للعميل',
+delivery_provider.dart:186 -> errorMessage: 'فشل تسليم الإيصال',
+delivery_provider.dart:197 -> successMessage: 'تم تسليم الإيصال بنجاح',
+delivery_provider.dart:207 -> errorMessage: 'حدث خطأ أثناء التسليم',
+delivery_receipt_card.dart:13 -> /// - Header: رقم الإيصال + شارة "جاهز"
+delivery_receipt_card.dart:63 -> // ──── Header: رقم الإيصال + شارة "جاهز" ────
+delivery_receipt_card.dart:107 -> // شارة "جاهز"
+delivery_receipt_card.dart:119 -> 'جاهز',
+delivery_receipt_card.dart:170 -> label: 'الإجمالي',
+delivery_receipt_card.dart:183 -> label: 'العربون',
+delivery_receipt_card.dart:196 -> label: 'المتبقي',
+delivery_receipt_card.dart:216 -> label: const Text('تسليم للعميل'),
+delivery_receipt_card.dart:241 -> if (diff.inMinutes < 1) return 'الآن';
+delivery_receipt_card.dart:242 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+delivery_receipt_card.dart:243 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+delivery_receipt_card.dart:244 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+active_device.dart:55 -> /// الاسم المعروض (device_name أو device_model أو "جهاز غير معروف")
+active_device.dart:63 -> return 'جهاز غير معروف';
+active_device.dart:70 -> return 'أندرويد';
+active_device.dart:74 -> return 'ويندوز';
+active_device.dart:76 -> return 'ماك';
+active_device.dart:78 -> return 'لينكس';
+active_device.dart:80 -> return 'الويب';
+active_device.dart:82 -> return 'غير محدد';
+active_device.dart:111 -> if (lastSeenAt == null) return 'غير معروف';
+active_device.dart:115 -> if (diff.inSeconds < 60) return 'الآن';
+active_device.dart:116 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+active_device.dart:117 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+active_device.dart:118 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+active_device.dart:119 -> if (diff.inDays < 30) return 'منذ ${(diff.inDays / 7).floor()} أسبوع';
+devices_page.dart:21 -> /// - زر "طلب إعادة تعيين" لو المستخدم عايز يغير الجهاز
+devices_page.dart:47 -> title: 'إلغاء تفعيل الجهاز',
+devices_page.dart:48 -> message: 'هل تريد إلغاء تفعيل "${device.displayName}"؟\n\n'
+devices_page.dart:49 -> 'لن يتمكن المستخدم من تسجيل الدخول من هذا الجهاز بعد الآن.',
+devices_page.dart:50 -> confirmText: 'إلغاء التفعيل',
+devices_page.dart:63 -> ok ? 'تم إلغاء تفعيل الجهاز' : 'فشل إلغاء التفعيل',
+devices_page.dart:85 -> title: const Text('الأجهزة المرتبطة'),
+devices_page.dart:90 -> tooltip: 'تحديث',
+devices_page.dart:124 -> // ─── زر "طلب إعادة تعيين" ───
+devices_page.dart:190 -> label: 'إجمالي',
+devices_page.dart:206 -> label: 'نشط',
+devices_page.dart:222 -> label: 'موقوف',
+devices_page.dart:293 -> 'تغيير الجهاز؟ اطلب إعادة تعيين',
+devices_page.dart:304 -> label: const Text('اطلب الآن'),
+devices_page.dart:344 -> 'لا توجد أجهزة مرتبطة',
+devices_page.dart:353 -> 'سيظهر هنا أي جهاز يتم تسجيل الدخول منه',
+devices_page.dart:390 -> child: const Text('إلغاء'),
+devices_provider.dart:110 -> errorMessage: 'لا يمكن تحديد المستخدم أو الورشة',
+devices_provider.dart:152 -> errorMessage: 'فشل تحميل الأجهزة',
+devices_provider.dart:171 -> orElse: () => throw StateError('الجهاز غير موجود'),
+devices_provider.dart:176 -> errorMessage: 'لا يمكن إلغاء تفعيل الجهاز الحالي',
+devices_provider.dart:192 -> errorMessage: 'لا يمكن تحديد المستخدم',
+devices_provider.dart:205 -> errorMessage: 'فشل إلغاء تفعيل الجهاز',
+devices_provider.dart:224 -> successMessage: 'تم إلغاء تفعيل الجهاز',
+devices_provider.dart:234 -> errorMessage: 'حدث خطأ أثناء إلغاء التفعيل',
+device_card.dart:13 -> /// - علامة "هذا الجهاز" للجهاز الحالي
+device_card.dart:107 -> label: 'هذا الجهاز',
+device_card.dart:154 -> label: 'الموديل',
+device_card.dart:164 -> label: 'النظام',
+device_card.dart:173 -> label: 'آخر ظهور',
+device_card.dart:190 -> label: const Text('إلغاء تفعيل هذا الجهاز'),
+device_card.dart:269 -> isActive ? 'نشط' : 'موقوف',
+expense.dart:50 -> return 'إيجار';
+expense.dart:52 -> return 'رواتب';
+expense.dart:54 -> return 'مرافق';
+expense.dart:56 -> return 'إنترنت';
+expense.dart:58 -> return 'تليفون';
+expense.dart:60 -> return 'مستلزمات';
+expense.dart:62 -> return 'أدوات';
+expense.dart:64 -> return 'صيانة';
+expense.dart:66 -> return 'تسويق';
+expense.dart:68 -> return 'مواصلات';
+expense.dart:70 -> return 'ضرائب';
+expense.dart:72 -> return 'تأمين';
+expense.dart:74 -> return 'تدريب';
+expense.dart:76 -> return 'اشتراكات';
+expense.dart:78 -> return 'صدقات';
+expense.dart:80 -> return 'أخرى';
+expense.dart:231 -> return 'نقداً';
+expense.dart:233 -> return 'تحويل بنكي';
+expense.dart:235 -> return 'بطاقة ائتمانية';
+expense.dart:237 -> return 'محفظة إلكترونية';
+expense.dart:239 -> return 'شيك';
+expense.dart:241 -> return 'أخرى';
+expense_detail_page.dart:33 -> 'تفاصيل المصروف',
+expense_detail_page.dart:39 -> tooltip: 'تعديل',
+expense_detail_page.dart:47 -> tooltip: 'حذف',
+expense_detail_page.dart:77 -> state.errorMessage ?? 'خطأ',
+expense_detail_page.dart:86 -> label: const Text('حاول تاني'),
+expense_detail_page.dart:96 -> return const Center(child: Text('لا توجد بيانات'));
+expense_detail_page.dart:116 -> title: 'التفاصيل',
+expense_detail_page.dart:120 -> _Row(label: 'الوصف', value: expense.description!),
+expense_detail_page.dart:121 -> _Row(label: 'الفئة', value: expense.category.labelAr),
+expense_detail_page.dart:123 -> label: 'طريقة الدفع',
+expense_detail_page.dart:128 -> label: 'المورد',
+expense_detail_page.dart:133 -> label: 'التاريخ',
+expense_detail_page.dart:138 -> label: 'تاريخ الإنشاء',
+expense_detail_page.dart:149 -> title: 'ملاحظات',
+expense_detail_page.dart:151 -> _Row(label: 'ملاحظات', value: expense.notes!),
+expense_detail_page.dart:181 -> title: const Text('حذف المصروف؟'),
+expense_detail_page.dart:183 -> 'هل أنت متأكد من حذف هذا المصروف؟ '
+expense_detail_page.dart:184 -> 'لا يمكن التراجع عن هذا الإجراء.',
+expense_detail_page.dart:189 -> child: const Text('إلغاء'),
+expense_detail_page.dart:194 -> child: const Text('حذف'),
+expense_detail_page.dart:210 -> content: Text('تم الحذف'),
+expense_detail_page.dart:219 -> content: const Text('فشل الحذف'),
+expense_detail_page.dart:438 -> 'إيصال مرفق',
+expense_detail_page.dart:478 -> 'تعذّر تحميل الصورة',
+expense_form_page.dart:88 -> _isEditing ? 'تعديل المصروف' : 'مصروف جديد',
+expense_form_page.dart:100 -> _SectionTitle(title: 'الأساسيات', scheme: scheme),
+expense_form_page.dart:105 -> label: 'الوصف *',
+expense_form_page.dart:106 -> hint: 'مثال: فاتورة كهرباء نوفمبر',
+expense_form_page.dart:111 -> (v == null || v.trim().isEmpty) ? 'الوصف مطلوب' : null,
+expense_form_page.dart:117 -> label: 'المبلغ *',
+expense_form_page.dart:124 -> return 'المبلغ مطلوب';
+expense_form_page.dart:127 -> if (n == null || n <= 0) return 'رقم غير صحيح';
+expense_form_page.dart:135 -> _SectionTitle(title: 'الفئة *', scheme: scheme),
+expense_form_page.dart:148 -> _SectionTitle(title: 'طريقة الدفع', scheme: scheme),
+expense_form_page.dart:161 -> _SectionTitle(title: 'التاريخ', scheme: scheme),
+expense_form_page.dart:176 -> _SectionTitle(title: 'معلومات إضافية', scheme: scheme),
+expense_form_page.dart:181 -> label: 'المورد / الجهة (اختياري)',
+expense_form_page.dart:182 -> hint: 'مثال: شركة الكهرباء',
+expense_form_page.dart:193 -> label: 'رابط الإيصال (اختياري)',
+expense_form_page.dart:205 -> label: 'ملاحظات (اختياري)',
+expense_form_page.dart:206 -> hint: 'أي تفاصيل إضافية',
+expense_form_page.dart:232 -> ? 'جاري الحفظ...'
+expense_form_page.dart:233 -> : (_isEditing ? 'حفظ التعديلات' : 'إضافة المصروف'),
+expense_form_page.dart:270 -> _isEditing ? 'تم تعديل المصروف' : 'تم إضافة المصروف',
+expense_form_page.dart:282 -> content: Text(error ?? 'فشل الحفظ'),
+expenses_list_provider.dart:79 -> errorMessage: 'فشل تحميل المصروفات',
+expense_detail_provider.dart:73 -> errorMessage: 'المصروف غير موجود',
+expense_detail_provider.dart:82 -> errorMessage: 'فشل تحميل المصروف',
+expense_detail_provider.dart:108 -> errorMessage: 'فشل تحديث المصروف',
+expense_detail_provider.dart:118 -> errorMessage: 'فشل تحديث المصروف',
+expense_form_provider.dart:91 -> errorMessage: 'المصروف غير موجود',
+expense_form_provider.dart:110 -> errorMessage: 'فشل تحميل المصروف',
+expense_form_provider.dart:136 -> state = state.copyWith(errorMessage: 'الرجاء إدخال الوصف + المبلغ');
+expense_form_provider.dart:149 -> errorMessage: 'فشل الحفظ — لا يوجد مستأجر',
+expense_form_provider.dart:175 -> errorMessage: 'فشل الحفظ — حاول تاني',
+expense_form_provider.dart:183 -> title: 'مصروف: ${saved.description ?? state.description.trim()}',
+expense_form_provider.dart:198 -> errorMessage: 'حدث خطأ غير متوقع',
+expenses_list_screen.dart:39 -> title: const Text('المصاريف'),
+expenses_list_screen.dart:43 -> tooltip: 'الفلاتر',
+expenses_list_screen.dart:48 -> tooltip: 'تحديث',
+expenses_list_screen.dart:69 -> hintText: 'بحث في المصاريف...',
+expenses_list_screen.dart:86 -> label: const Text('مصروف جديد'),
+expenses_list_screen.dart:96 -> return const Center(child: Text('لا توجد مصاريف'));
+expenses_list_screen.dart:155 -> 'مصروفات الشهر الحالي',
+expenses_list_screen.dart:174 -> label: 'العدد',
+expenses_list_screen.dart:180 -> label: 'المعروض',
+expense_form_screen.dart:69 -> title: Text(form.isEditing ? 'تعديل المصروف' : 'مصروف جديد'),
+expense_form_screen.dart:79 -> _Label(text: 'نوع المصروف', scheme: scheme),
+expense_form_screen.dart:133 -> text: 'اسم المصروف (اختياري / للكتابة اليدوية)',
+expense_form_screen.dart:150 -> text: 'المبلغ * (يُخصم تلقائياً من درج الكاش)',
+expense_form_screen.dart:161 -> suffix: 'ج.م',
+expense_form_screen.dart:165 -> if (d == null || d <= 0) return 'أدخل مبلغ صحيح';
+expense_form_screen.dart:172 -> _Label(text: 'التاريخ', scheme: scheme),
+expense_form_screen.dart:211 -> _Label(text: 'ملاحظات (اختياري)', scheme: scheme),
+expense_form_screen.dart:218 -> hint: 'أي تفاصيل إضافية',
+expense_form_screen.dart:287 -> ? 'تم تحديث المصروف'
+expense_form_screen.dart:288 -> : 'تم إضافة المصروف وخصمه من درج الكاش'),
+expense_form_screen.dart:301 -> label: Text(form.isEditing ? 'حفظ التعديلات' : 'حفظ المصروف'),
+expenses_filters_bar.dart:68 -> hintText: 'ابحث بالوصف، المورد، أو الملاحظات',
+expenses_filters_bar.dart:141 -> label: 'الكل',
+expenses_filters_bar.dart:190 -> 'مسح',
+expenses_filters_bar.dart:228 -> label: 'الكل',
+expenses_filters_bar.dart:506 -> if (from == null && to == null) return 'تاريخ';
+expenses_filter_sheet.dart:74 -> 'تصفية المصاريف',
+expenses_filter_sheet.dart:92 -> child: const Text('مسح الكل'),
+expenses_filter_sheet.dart:108 -> title: 'الفئة',
+expenses_filter_sheet.dart:117 -> label: 'الكل',
+expenses_filter_sheet.dart:137 -> title: 'طريقة الدفع',
+expenses_filter_sheet.dart:146 -> label: 'الكل',
+expenses_filter_sheet.dart:164 -> title: 'الفترة',
+expenses_filter_sheet.dart:172 -> label: 'من',
+expenses_filter_sheet.dart:181 -> label: 'إلى',
+expenses_filter_sheet.dart:193 -> title: const Text('المصاريف الثابتة فقط'),
+expenses_filter_sheet.dart:194 -> subtitle: const Text('مثل الإيجار والرواتب'),
+expenses_filter_sheet.dart:225 -> label: const Text('تطبيق'),
+home_dashboard_page.dart:64 -> fullName: authState?.user?.fullName ?? 'مرحباً',
+home_dashboard_page.dart:103 -> modeLabel: 'الصيانة',
+home_dashboard_page.dart:114 -> modeLabel: 'الصيانة',
+home_dashboard_page.dart:125 -> const _SectionTitle(title: 'إجراءات سريعة'),
+home_dashboard_page.dart:133 -> modeLabel: 'الصيانة',
+home_dashboard_page.dart:144 -> modeLabel: 'المبيعات',
+home_dashboard_page.dart:158 -> modeLabel: 'المخزن',
+home_dashboard_page.dart:212 -> modeLabel: 'الصيانة',
+home_dashboard_page.dart:223 -> modeLabel: 'الصيانة',
+home_dashboard_page.dart:265 -> _showBlockedSnack(context, 'حساب الورشة معطل حالياً. تواصل مع الإدارة.');
+home_dashboard_page.dart:272 -> 'انتهت مدة اشتراكك. يرجى التواصل مع الإدارة للتجديد.',
+home_dashboard_page.dart:282 -> 'وضع ${modeLabel ?? ''} غير مفعّل في باقتك الحالية.',
+home_dashboard_page.dart:353 -> ? 'الحساب معطل مؤقتاً'
+home_dashboard_page.dart:355 -> ? 'انتهت مدة الاشتراك'
+home_dashboard_page.dart:356 -> : 'تنبيه الاشتراك';
+home_dashboard_page.dart:358 -> ? 'تم إيقاف الحساب من الإدارة. يرجى التواصل لإعادة التفعيل.'
+home_dashboard_page.dart:359 -> : 'يرجى تجديد الاشتراك للاستمرار في استخدام جميع المزايا.';
+home_dashboard_page.dart:489 -> if (hour < 12) return 'صباح الخير 👋';
+home_dashboard_page.dart:490 -> if (hour < 17) return 'نهارك سعيد 👋';
+home_dashboard_page.dart:491 -> return 'مساء الخير 👋';
+low_stock_alert_card.dart:12 -> /// - لو مفيش تنبيهات → يظهر "المخزون بخير" ✅
+low_stock_alert_card.dart:13 -> /// - لو فيه → يعرض قائمة الأصناف + زر "عرض الكل"
+low_stock_alert_card.dart:28 -> /// العدد الكلي (للـ "عرض الكل")
+low_stock_alert_card.dart:32 -> /// عند الضغط على "عرض الكل"
+low_stock_alert_card.dart:78 -> 'المخزون بخير',
+low_stock_alert_card.dart:87 -> 'لا توجد أصناف منخفضة حالياً',
+low_stock_alert_card.dart:138 -> 'تنبيهات المخزون',
+low_stock_alert_card.dart:167 -> 'عرض الكل',
+low_stock_alert_card.dart:187 -> 'لا توجد تفاصيل للعرض',
+low_stock_alert_card.dart:291 -> isOut ? 'نفد' : '${item.quantity} / ${item.minQuantity}',
+quick_actions_bar.dart:31 -> label: 'نقطة البيع',
+quick_actions_bar.dart:38 -> label: 'إيصال جديد',
+quick_actions_bar.dart:44 -> label: 'إضافة صنف',
+quick_actions_bar.dart:50 -> label: 'إضافة مصروف',
+quick_actions_bar.dart:56 -> label: 'فاتورة مورد',
+recent_receipts_card.dart:15 -> /// - زر "عرض الكل"
+recent_receipts_card.dart:67 -> 'آخر الإيصالات',
+recent_receipts_card.dart:86 -> 'عرض الكل',
+recent_receipts_card.dart:137 -> 'لا توجد إيصالات بعد',
+recent_receipts_card.dart:288 -> return parts.isEmpty ? 'جهاز' : parts.join(' ');
+revenue_chart_card.dart:21 -> this.title = 'إيرادات آخر 7 أيام',
+revenue_chart_card.dart:90 -> label: 'الإجمالي',
+revenue_chart_card.dart:96 -> label: 'المتوسط',
+revenue_chart_card.dart:219 -> 'لا توجد إيرادات مسجّلة',
+revenue_chart_card.dart:236 -> if (daysAgo == 0) return 'اليوم';
+revenue_chart_card.dart:237 -> if (daysAgo == 1) return 'أمس';
+revenue_chart_card.dart:240 -> 'الاثنين',
+revenue_chart_card.dart:241 -> 'الثلاثاء',
+revenue_chart_card.dart:242 -> 'الأربعاء',
+revenue_chart_card.dart:243 -> 'الخميس',
+revenue_chart_card.dart:244 -> 'الجمعة',
+revenue_chart_card.dart:245 -> 'السبت',
+revenue_chart_card.dart:246 -> 'الأحد',
+stats_grid.dart:29 -> /// عند الضغط على "قيد الإصلاح"
+stats_grid.dart:32 -> /// عند الضغط على "جاهز للتسليم"
+stats_grid.dart:60 -> label: 'إيصالات اليوم',
+stats_grid.dart:67 -> label: 'قيد الإصلاح',
+stats_grid.dart:74 -> label: 'جاهز للتسليم',
+stats_grid.dart:82 -> label: 'مبيعات اليوم',
+inventory_item.dart:11 -> enum InventoryCategory { screen, battery, powerFlex, volumeFlex, mainFlex, chargingFlexMicro, chargingFlexTypeC, backCover, screenFrame, frontCamera, rearCamera, cameraLens, speaker, microphone, motherboard, ic, phoneCase, screenProtector, headset, cable, auxCable, pubgTriggers, nokiaBattery, memoryCard, flashDrive, beatsSpeaker, keyboard, mouse, charger, powerBank, phoneNew, phoneUsed, chargingPort, camera, flex, accessory, tool, other } extension InventoryCategoryX on InventoryCategory { static List<InventoryCategory> get repairCategories => const [InventoryCategory.screen, InventoryCategory.battery, InventoryCategory.powerFlex, InventoryCategory.volumeFlex, InventoryCategory.mainFlex, InventoryCategory.chargingFlexMicro, InventoryCategory.chargingFlexTypeC, InventoryCategory.backCover, InventoryCategory.screenFrame, InventoryCategory.frontCamera, InventoryCategory.rearCamera, InventoryCategory.cameraLens, InventoryCategory.speaker, InventoryCategory.microphone, InventoryCategory.motherboard, InventoryCategory.ic, InventoryCategory.other]; static List<InventoryCategory> get shopCategories => const [InventoryCategory.phoneCase, InventoryCategory.screenProtector, InventoryCategory.headset, InventoryCategory.cable, InventoryCategory.auxCable, InventoryCategory.pubgTriggers, InventoryCategory.nokiaBattery, InventoryCategory.memoryCard, InventoryCategory.flashDrive, InventoryCategory.beatsSpeaker, InventoryCategory.keyboard, InventoryCategory.mouse, InventoryCategory.charger, InventoryCategory.powerBank, InventoryCategory.phoneNew, InventoryCategory.phoneUsed, InventoryCategory.other]; String get labelAr { switch (this) { case InventoryCategory.screen: return 'شاشة'; case InventoryCategory.battery: return 'بطارية'; case InventoryCategory.powerFlex: return 'فلاتة باور'; case InventoryCategory.volumeFlex: return 'فلاتة صوت'; case InventoryCategory.mainFlex: return 'فلاتة ربط'; case InventoryCategory.chargingFlexMicro: return 'فلاتة شحن ميكرو'; case InventoryCategory.chargingFlexTypeC: return 'فلاتة شحن تايب سي'; case InventoryCategory.backCover: return 'ضهر'; case InventoryCategory.screenFrame: return 'عضم شاشة'; case InventoryCategory.frontCamera: return 'كاميرا أمامية'; case InventoryCategory.rearCamera: return 'كاميرا خلفية'; case InventoryCategory.cameraLens: return 'عدسة كاميرا'; case InventoryCategory.speaker: return 'سماعة داخلية'; case InventoryCategory.microphone: return 'مايك'; case InventoryCategory.motherboard: return 'بوردة'; case InventoryCategory.ic: return 'IC'; case InventoryCategory.phoneCase: return 'جراب'; case InventoryCategory.screenProtector: return 'اسكرينة'; case InventoryCategory.headset: return 'سماعة'; case InventoryCategory.cable: return 'كابل'; case InventoryCategory.auxCable: return 'وصلة 1×1 / AUX'; case InventoryCategory.pubgTriggers: return 'صوابع ببجي'; case InventoryCategory.nokiaBattery: return 'بطارية نوكيا'; case InventoryCategory.memoryCard: return 'كارت ميموري'; case InventoryCategory.flashDrive: return 'فلاشة'; case InventoryCategory.beatsSpeaker: return 'سماعة بيتس / صب'; case InventoryCategory.keyboard: return 'كيبورد'; case InventoryCategory.mouse: return 'ماوس'; case InventoryCategory.charger: return 'شاحن'; case InventoryCategory.powerBank: return 'باور بانك'; case InventoryCategory.phoneNew: return 'موبايل جديد'; case InventoryCategory.phoneUsed: return 'موبايل مستعمل'; case InventoryCategory.chargingPort: return 'منفذ شحن'; case InventoryCategory.camera: return 'كاميرا'; case InventoryCategory.flex: return 'فلاتة'; case InventoryCategory.accessory: return 'ملحق'; case InventoryCategory.tool: return 'أداة'; case InventoryCategory.other: return 'أخرى'; } } String get labelEn { return name; } IconData get icon { switch (this) { case InventoryCategory.screen: return Icons.smartphone; case InventoryCategory.battery: case InventoryCategory.nokiaBattery: return Icons.battery_full; case InventoryCategory.powerFlex: case InventoryCategory.volumeFlex: case InventoryCategory.mainFlex: case InventoryCategory.flex: return Icons.cable; case InventoryCategory.chargingFlexMicro: case InventoryCategory.chargingFlexTypeC: case InventoryCategory.chargingPort: case InventoryCategory.charger: return Icons.power; case InventoryCategory.backCover: case InventoryCategory.screenFrame: case InventoryCategory.phoneCase: return Icons.phone_iphone; case InventoryCategory.frontCamera: case InventoryCategory.rearCamera: case InventoryCategory.cameraLens: case InventoryCategory.camera: return Icons.camera_alt; case InventoryCategory.speaker: return Icons.volume_up; case InventoryCategory.beatsSpeaker: return Icons.speaker; case InventoryCategory.microphone: return Icons.mic; case InventoryCategory.motherboard: return Icons.memory; case InventoryCategory.ic: return Icons.developer_board; case InventoryCategory.screenProtector: return Icons.shield_outlined; case InventoryCategory.headset: case InventoryCategory.accessory: return Icons.headphones; case InventoryCategory.cable: case InventoryCategory.auxCable: return Icons.usb; case InventoryCategory.memoryCard: return Icons.sd_storage; case InventoryCategory.flashDrive: return Icons.storage; case InventoryCategory.pubgTriggers: return Icons.sports_esports; case InventoryCategory.keyboard: return Icons.keyboard; case InventoryCategory.mouse: return Icons.mouse; case InventoryCategory.powerBank: return Icons.battery_charging_full; case InventoryCategory.phoneNew: case InventoryCategory.phoneUsed: return Icons.phone_android; case InventoryCategory.tool: return Icons.handyman; case InventoryCategory.other: return Icons.category; } } static InventoryCategory fromString(String? value) { return InventoryCategory.values.firstWhere((e) => e.name.toLowerCase() == value?.toLowerCase(), orElse: () => InventoryCategory.other); } } /// MovementType — نوع حركة المخزون
+inventory_item.dart:28 -> return 'شراء';
+inventory_item.dart:30 -> return 'بيع';
+inventory_item.dart:32 -> return 'استخدام';
+inventory_item.dart:34 -> return 'مرتجع داخل';
+inventory_item.dart:36 -> return 'مرتجع خارج';
+inventory_item.dart:38 -> return 'تسوية';
+inventory_item.dart:40 -> return 'تالف';
+inventory_item.dart:42 -> return 'مفقود';
+inventory_item.dart:44 -> return 'نقل';
+inventory_item.dart:322 -> if (isOutOfStock) return 'خلص';
+inventory_item.dart:323 -> if (isLowStock) return 'منخفض';
+inventory_item.dart:324 -> return 'متوفر';
+inventory_variants.dart:19 -> return 'أصلي توكيل';
+inventory_variants.dart:21 -> return 'أصلي';
+inventory_variants.dart:23 -> return 'تجاري';
+inventory_variants.dart:25 -> return 'خلع';
+inventory_variants.dart:27 -> return 'مجددة';
+inventory_variants.dart:51 -> return 'قطعة أصلية من التوكيل مباشرة';
+inventory_variants.dart:53 -> return 'قطعة أصلية من السوق';
+inventory_variants.dart:55 -> return 'قطعة تجارية / تقليد';
+inventory_variants.dart:57 -> return 'قطعة خلع من جهاز آخر';
+inventory_variants.dart:59 -> return 'قطعة مجددة / مُعاد تصنيعها';
+supplier_simple.dart:12 -> name: json['name'] as String? ?? 'بدون اسم',
+supplier_simple.dart:20 -> final data = await client.from('الموردون').select('id, name');
+inventory_detail_page.dart:35 -> state.item?.displayName() ?? 'تفاصيل الصنف',
+inventory_detail_page.dart:41 -> tooltip: 'تعديل',
+inventory_detail_page.dart:49 -> tooltip: 'حذف',
+inventory_detail_page.dart:55 -> tooltip: 'تحديث',
+inventory_detail_page.dart:77 -> title: const Text('حذف الصنف؟'),
+inventory_detail_page.dart:78 -> content: Text('هل أنت متأكد من حذف "${item.displayName()}"؟'),
+inventory_detail_page.dart:82 -> child: const Text('إلغاء'),
+inventory_detail_page.dart:87 -> child: const Text('حذف'),
+inventory_detail_page.dart:105 -> content: Text('تم الحذف'),
+inventory_detail_page.dart:114 -> content: const Text('فشل الحذف'),
+inventory_detail_page.dart:142 -> state.errorMessage ?? 'خطأ',
+inventory_detail_page.dart:151 -> label: const Text('حاول تاني'),
+inventory_detail_page.dart:160 -> if (item == null) return const Center(child: Text('لا توجد بيانات'));
+inventory_detail_page.dart:179 -> title: 'المعلومات الأساسية',
+inventory_detail_page.dart:181 -> _Row(label: 'الاسم', value: item.name),
+inventory_detail_page.dart:183 -> _Row(label: 'الاسم (عربي)', value: item.nameAr!),
+inventory_detail_page.dart:184 -> _Row(label: 'الفئة', value: item.category.labelAr),
+inventory_detail_page.dart:188 -> _Row(label: 'الباركود', value: item.barcode!, ltr: true),
+inventory_detail_page.dart:190 -> _Row(label: 'الموقع', value: item.location!),
+inventory_detail_page.dart:192 -> _Row(label: 'الوصف', value: item.description!),
+inventory_detail_page.dart:201 -> title: 'المخزون',
+inventory_detail_page.dart:204 -> label: 'الكمية الحالية',
+inventory_detail_page.dart:208 -> label: 'الحد الأدنى',
+inventory_detail_page.dart:212 -> label: 'الحالة',
+inventory_detail_page.dart:299 -> 'متاح',
+inventory_detail_page.dart:465 -> 'التسعير',
+inventory_detail_page.dart:476 -> label: 'سعر التكلفة',
+inventory_detail_page.dart:481 -> label: 'سعر البيع',
+inventory_detail_page.dart:489 -> label: 'الربح للوحدة',
+inventory_detail_page.dart:495 -> label: 'هامش الربح',
+inventory_detail_page.dart:501 -> label: 'قيمة المخزون',
+inventory_detail_page.dart:588 -> 'سجل الحركات (${movements.length})',
+inventory_detail_page.dart:721 -> 'إدخال',
+inventory_detail_page.dart:742 -> 'إخراج',
+inventory_detail_page.dart:757 -> tooltip: 'تسوية',
+inventory_detail_page.dart:817 -> content: Text(ok ? 'تم التحديث' : 'فشل التحديث'),
+inventory_form_page.dart:56 -> .where((v) => !v.labelAr.contains('خلع') && !v.labelAr.contains('مجدد'))
+inventory_form_page.dart:136 -> title: Text(_isEditing ? 'تعديل الصنف' : 'صنف جديد',
+inventory_form_page.dart:146 -> _SectionTitle(title: 'المعلومات الأساسية', scheme: scheme),
+inventory_form_page.dart:151 -> label: 'الاسم *',
+inventory_form_page.dart:152 -> hint: 'اكتب اسم الصنف أو اختر من الفئات بالأسفل',
+inventory_form_page.dart:160 -> if (v == null || v.trim().isEmpty) return 'الاسم مطلوب';
+inventory_form_page.dart:168 -> label: 'الماركة',
+inventory_form_page.dart:169 -> hint: 'اختر أو اكتب الماركة',
+inventory_form_page.dart:192 -> label: 'الموديل / اسم القطعة',
+inventory_form_page.dart:194 -> ? 'اختر موديل ${_selectedBrand!.nameAr}'
+inventory_form_page.dart:195 -> : 'اختر الماركة الأول',
+inventory_form_page.dart:220 -> if (v == null || v.isEmpty) return 'الاسم مطلوب';
+inventory_form_page.dart:227 -> label: 'الاسم بالعربي (اختياري)',
+inventory_form_page.dart:228 -> hint: 'مثال: شاشة آيفون 13',
+inventory_form_page.dart:271 -> error: (err, stack) => Text('خطأ في تحميل الموردين: $err'),
+inventory_form_page.dart:274 -> decoration: _deco(scheme, label: 'المورد (اختياري)'),
+inventory_form_page.dart:276 -> hint: const Text('بدون مورد'),
+inventory_form_page.dart:280 -> child: Text('بدون مورد'),
+inventory_form_page.dart:315 -> label: 'الباركود (اختياري)',
+inventory_form_page.dart:329 -> label: 'الوصف (اختياري)',
+inventory_form_page.dart:336 -> _SectionTitle(title: 'المخزون', scheme: scheme),
+inventory_form_page.dart:343 -> label: 'الكمية *',
+inventory_form_page.dart:344 -> hint: 'أدخل الكمية',
+inventory_form_page.dart:350 -> return 'الكمية مطلوبة';
+inventory_form_page.dart:353 -> if (n == null || n < 0) return 'رقم غير صحيح';
+inventory_form_page.dart:362 -> label: 'الحد الأدنى',
+inventory_form_page.dart:374 -> label: 'الموقع (اختياري)',
+inventory_form_page.dart:375 -> hint: 'مثال: رف A3',
+inventory_form_page.dart:381 -> _SectionTitle(title: 'التسعير', scheme: scheme),
+inventory_form_page.dart:388 -> label: 'سعر التكلفة *',
+inventory_form_page.dart:395 -> if (v == null || v.trim().isEmpty) return 'مطلوب';
+inventory_form_page.dart:397 -> if (n == null || n < 0) return 'رقم غير صحيح';
+inventory_form_page.dart:406 -> label: 'سعر البيع (اختياري)',
+inventory_form_page.dart:439 -> ? 'جاري الحفظ...'
+inventory_form_page.dart:440 -> : (_isEditing ? 'حفظ التعديلات' : 'إضافة الصنف'),
+inventory_form_page.dart:471 -> content: Text(_isEditing ? 'تم تعديل الصنف' : 'تم إضافة الصنف'),
+inventory_form_page.dart:481 -> content: Text(error ?? 'فشل الحفظ'),
+inventory_form_page.dart:625 -> child: Text('الفئة *',
+inventory_form_page.dart:705 -> child: Text('النوع *',
+inventory_form_page.dart:807 -> Text('الربح المتوقع للوحدة',
+inventory_form_v2_page.dart:43 -> String _condition = 'كسر زيرو / ممتاز';
+inventory_form_v2_page.dart:89 -> _condition = (item['condition'] ?? 'كسر زيرو / ممتاز').toString();
+inventory_form_v2_page.dart:116 -> content: Text('يجب كتابة اسم الصنف أو موديل الموبايل'),
+inventory_form_v2_page.dart:126 -> content: Text('يجب إدخال رقم IMEI أو السيريال للموبايل'),
+inventory_form_v2_page.dart:139 -> Text('يجب إدخال اسم البائع والرقم القومي لحماية المركز قانونياً'),
+inventory_form_v2_page.dart:150 -> if (user == null) throw 'المستخدم غير مسجل دخول';
+inventory_form_v2_page.dart:177 -> .add('صحة البطارية: ${_batteryHealthController.text.trim()}%');
+inventory_form_v2_page.dart:180 -> noteLines.add('الملحقات: ${_accessoriesController.text.trim()}');
+inventory_form_v2_page.dart:185 -> 'بائع المستعمل: ${_sellerNameController.text.trim()} | قومي: ${_sellerNationalIdController.text.trim()} | ت: ${_sellerPhoneController.text.trim()}',
+inventory_form_v2_page.dart:211 -> 'condition': _isUsedPhone ? _condition : 'جديد',
+inventory_form_v2_page.dart:254 -> ? 'تم تسجيل شراء الموبايل المستعمل وإضافته للمخزن بنجاح'
+inventory_form_v2_page.dart:255 -> : 'تم حفظ الصنف في المخزن بنجاح',
+inventory_form_v2_page.dart:265 -> content: Text('خطأ أثناء الحفظ: $e'),
+inventory_form_v2_page.dart:282 -> ? 'تعديل بيانات الصنف'
+inventory_form_v2_page.dart:284 -> ? 'شراء موبايل مستعمل (عقد + مخزن)'
+inventory_form_v2_page.dart:286 -> ? 'إضافة موبايل جديد للمخزن'
+inventory_form_v2_page.dart:287 -> : 'إضافة صنف للمخزن',
+inventory_form_v2_page.dart:300 -> label: Text('إكسسوار / قطعة'),
+inventory_form_v2_page.dart:305 -> label: Text('موبايل جديد'),
+inventory_form_v2_page.dart:310 -> label: Text('شراء مستعمل'),
+inventory_form_v2_page.dart:321 -> ? 'اسم وموديل الموبايل (مثال: iPhone 13 Pro 256GB أزرق) *'
+inventory_form_v2_page.dart:322 -> : 'اسم الصنف بالعربي *',
+inventory_form_v2_page.dart:329 -> (v == null || v.trim().isEmpty) ? 'هذا الحقل مطلوب' : null,
+inventory_form_v2_page.dart:336 -> labelText: 'الاسم بالإنجليزي / الكود (اختياري)',
+inventory_form_v2_page.dart:348 -> labelText: 'رقم IMEI / السيريال (15 رقم) *',
+inventory_form_v2_page.dart:349 -> hintText: 'اطلب *#06# على الجهاز لإظهاره',
+inventory_form_v2_page.dart:354 -> (v == null || v.trim().isEmpty) ? 'أدخل رقم IMEI' : null,
+inventory_form_v2_page.dart:364 -> labelText: 'نسبة البطارية %',
+inventory_form_v2_page.dart:365 -> hintText: 'مثال: 89',
+inventory_form_v2_page.dart:377 -> labelText: 'حالة الجهاز',
+inventory_form_v2_page.dart:382 -> value: 'كسر زيرو / ممتاز',
+inventory_form_v2_page.dart:383 -> child: Text('كسر زيرو / ممتاز')),
+inventory_form_v2_page.dart:385 -> value: 'جيد جداً', child: Text('جيد جداً')),
+inventory_form_v2_page.dart:387 -> value: 'مستعمل بحالة مقبولة',
+inventory_form_v2_page.dart:388 -> child: Text('حالة مقبولة')),
+inventory_form_v2_page.dart:401 -> labelText: 'الملحقات المرفقة',
+inventory_form_v2_page.dart:402 -> hintText: 'مثال: بالعلبة الأصلية + كابل الشحن / جهاز فقط',
+inventory_form_v2_page.dart:415 -> labelText: 'الباركود',
+inventory_form_v2_page.dart:427 -> labelText: 'الكمية المتاحة *',
+inventory_form_v2_page.dart:432 -> (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+inventory_form_v2_page.dart:448 -> ? 'سعر الشراء من البائع *'
+inventory_form_v2_page.dart:449 -> : 'سعر التكلفة / الشراء *',
+inventory_form_v2_page.dart:450 -> suffixText: 'ج.م',
+inventory_form_v2_page.dart:455 -> (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+inventory_form_v2_page.dart:465 -> labelText: 'سعر البيع المقترح *',
+inventory_form_v2_page.dart:466 -> suffixText: 'ج.م',
+inventory_form_v2_page.dart:471 -> (v == null || v.trim().isEmpty) ? 'مطلوب' : null,
+inventory_form_v2_page.dart:496 -> 'بيانات البائع وعقد الشراء القانوني',
+inventory_form_v2_page.dart:509 -> labelText: 'اسم البائع رباعي (من واقع البطاقة) *',
+inventory_form_v2_page.dart:521 -> labelText: 'الرقم القومي للبائع (14 رقم) *',
+inventory_form_v2_page.dart:532 -> labelText: 'رقم هاتف البائع *',
+inventory_form_v2_page.dart:546 -> 'طباعة عقد شراء مستعمل 80mm فوراً عند الحفظ',
+inventory_form_v2_page.dart:564 -> title: const Text('صنف مبيعات محل (يظهر في الكاشير)'),
+inventory_form_v2_page.dart:566 -> 'أوقفه إذا كان قطعة غيار خاصة بورشة الصيانة',
+inventory_form_v2_page.dart:573 -> labelText: 'ملاحظات إضافية (اختياري)',
+inventory_form_v2_page.dart:598 -> ? 'جاري الحفظ...'
+inventory_form_v2_page.dart:600 -> ? 'حفظ الموبايل وطباعة عقد الشراء 80mm'
+inventory_form_v2_page.dart:601 -> : 'حفظ في المخزن',
+inventory_list_page.dart:43 -> title: Text(widget.isShopMode ? 'مخزن المبيعات' : 'مخزن الصيانة',
+inventory_list_page.dart:48 -> tooltip: 'فتح الكاشير',
+inventory_list_page.dart:57 -> tooltip: 'تحديث',
+inventory_list_page.dart:103 -> label: Text(widget.isShopMode ? 'صنف جديد' : 'قطعة جديدة'),
+inventory_list_page.dart:158 -> child: Text('الصنف',
+inventory_list_page.dart:163 -> child: Text('الفئة',
+inventory_list_page.dart:168 -> child: Text('النوع',
+inventory_list_page.dart:173 -> child: Text('التكلفة',
+inventory_list_page.dart:178 -> child: Text('الكمية',
+inventory_list_page.dart:252 -> title: const Text('عرض التفاصيل'),
+inventory_list_page.dart:257 -> title: const Text('تعديل'),
+inventory_list_page.dart:262 -> title: const Text('حذف'),
+inventory_list_page.dart:286 -> title: const Text('حذف الصنف؟'),
+inventory_list_page.dart:287 -> content: Text('هل أنت متأكد من حذف "${item.displayName()}"؟'),
+inventory_list_page.dart:291 -> child: const Text('إلغاء')),
+inventory_list_page.dart:295 -> child: const Text('حذف'),
+inventory_list_page.dart:306 -> content: Text(ok ? 'تم الحذف' : 'فشل الحذف'),
+inventory_list_page.dart:330 -> tooltip: 'تغيير شكل العرض',
+inventory_list_page.dart:342 -> const Text('عرض كارت'),
+inventory_list_page.dart:355 -> const Text('عرض قائمة'),
+inventory_list_page.dart:368 -> const Text('عرض جدول'),
+inventory_list_page.dart:397 -> label: 'أصناف',
+inventory_list_page.dart:408 -> label: 'الكمية',
+inventory_list_page.dart:419 -> label: 'قيمة',
+inventory_list_page.dart:491 -> ? 'مفيش نتائج للفلتر الحالي'
+inventory_list_page.dart:492 -> : 'مفيش أصناف في المخزون',
+inventory_list_page.dart:501 -> ? 'جرب تغير الفلتر أو امسحه'
+inventory_list_page.dart:502 -> : 'ابدأ بإضافة أول صنف',
+inventory_list_page.dart:513 -> label: const Text('مسح الفلاتر'))
+inventory_list_page.dart:518 -> label: const Text('شاشة جديدة')),
+inventory_list_page.dart:556 -> label: const Text('حاول تاني')),
+inventory_list_v2_page.dart:55 -> if (user == null) throw 'غير مسجل دخول';
+inventory_list_v2_page.dart:63 -> if (tenantId == null) throw 'لا يوجد tenant_id';
+inventory_list_v2_page.dart:82 -> .showSnackBar(SnackBar(content: Text('خطأ: $e')));
+inventory_list_v2_page.dart:120 -> 'السلام عليكم، مطلوب طلبية نواقص للمركز:',
+inventory_list_v2_page.dart:125 -> final name = (item['name_ar'] ?? item['name'] ?? 'صنف').toString();
+inventory_list_v2_page.dart:130 -> lines.add('برجاء تأكيد التوافر والأسعار.');
+inventory_list_v2_page.dart:147 -> if (cat == 'جراب' ||
+inventory_list_v2_page.dart:148 -> nameAr.contains('جراب') ||
+inventory_list_v2_page.dart:153 -> if (cat == 'اسكرينة' ||
+inventory_list_v2_page.dart:154 -> nameAr.contains('اسكرين') ||
+inventory_list_v2_page.dart:155 -> nameAr.contains('حماية') ||
+inventory_list_v2_page.dart:160 -> if (cat == 'سماعة' ||
+inventory_list_v2_page.dart:161 -> nameAr.contains('سماع') ||
+inventory_list_v2_page.dart:162 -> nameAr.contains('هيدفون') ||
+inventory_list_v2_page.dart:167 -> if (cat == 'شاحن' ||
+inventory_list_v2_page.dart:168 -> nameAr.contains('شاحن') ||
+inventory_list_v2_page.dart:172 -> if (cat == 'كابل' ||
+inventory_list_v2_page.dart:173 -> nameAr.contains('كابل') ||
+inventory_list_v2_page.dart:174 -> nameAr.contains('سلك') ||
+inventory_list_v2_page.dart:178 -> if (cat == 'باور بانك' ||
+inventory_list_v2_page.dart:179 -> nameAr.contains('بطاري') ||
+inventory_list_v2_page.dart:180 -> nameAr.contains('باور') ||
+inventory_list_v2_page.dart:192 -> title: const Text('تأكيد الحذف'),
+inventory_list_v2_page.dart:193 -> content: const Text('هل أنت متأكد من حذف هذا الصنف؟'),
+inventory_list_v2_page.dart:197 -> child: const Text('إلغاء'),
+inventory_list_v2_page.dart:201 -> child: const Text('حذف', style: TextStyle(color: Colors.red)),
+inventory_list_v2_page.dart:215 -> content: Text('تم حذف الصنف بنجاح'),
+inventory_list_v2_page.dart:224 -> .showSnackBar(SnackBar(content: Text('خطأ في الحذف: $e')));
+inventory_list_v2_page.dart:243 -> title: const Text('المخزن والموبايلات والنواقص'),
+inventory_list_v2_page.dart:246 -> tooltip: 'الموردين وفواتير المشتريات',
+inventory_list_v2_page.dart:256 -> tooltip: 'كاشير المبيعات',
+inventory_list_v2_page.dart:267 -> tooltip: 'تحديث',
+inventory_list_v2_page.dart:292 -> 'تنبيه: يوجد $lowCount صنف وصل للحد الأدنى أو نفد',
+inventory_list_v2_page.dart:302 -> label: const Text('طلبية واتساب'),
+inventory_list_v2_page.dart:314 -> hintText: 'ابحث بالاسم أو الباركود أو IMEI...',
+inventory_list_v2_page.dart:329 -> _buildFilterChip('الكل', 'all'),
+inventory_list_v2_page.dart:331 -> _buildFilterChip('نواقص ($lowCount)', 'low_stock'),
+inventory_list_v2_page.dart:333 -> _buildFilterChip('إكسسوارات وقطع', 'accessory'),
+inventory_list_v2_page.dart:335 -> _buildFilterChip('موبايلات جديدة', 'phone_new'),
+inventory_list_v2_page.dart:337 -> _buildFilterChip('موبايلات مستعملة', 'phone_used'),
+inventory_list_v2_page.dart:348 -> ? const Center(child: Text('لا توجد أصناف مطابقة للبحث'))
+inventory_list_v2_page.dart:381 -> (item['name_ar'] ?? item['name'] ?? 'بدون اسم')
+inventory_list_v2_page.dart:390 -> 'بيع: ${item['selling_price']} ج.م | شراء: ${item['cost_price'] ?? 0} ج.م',
+inventory_list_v2_page.dart:396 -> ? 'الكمية: $qty (نواقص!)'
+inventory_list_v2_page.dart:397 -> : 'الكمية: $qty',
+inventory_list_v2_page.dart:425 -> 'باركود: ${item['barcode']}',
+inventory_list_v2_page.dart:440 -> tooltip: 'تعديل',
+inventory_list_v2_page.dart:446 -> tooltip: 'حذف',
+inventory_list_v2_page.dart:464 -> label: const Text('إضافة صنف / شراء موبايل'),
+recycle_bin_page.dart:34 -> final err = await ref.read(inventoryServiceProvider).restoreWithError(r['id'].toString()); final ok = err == null; if (!ok && mounted) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('خطأ: $err'), backgroundColor: Colors.red)); }
+recycle_bin_page.dart:38 -> ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم استرجاع الصنف')));
+recycle_bin_page.dart:47 -> ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم الحذف نهائياً')));
+recycle_bin_page.dart:56 -> appBar: AppBar(title: const Text('سلة المهملات'), actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: _load)]),
+recycle_bin_page.dart:58 -> Padding(padding: const EdgeInsets.all(12), child: SegmentedButton<String>(segments: const [ButtonSegment(value: 'all', label: Text('الكل')), ButtonSegment(value: 'repair', label: Text('مخزن الصيانة')), ButtonSegment(value: 'shop', label: Text('مخزن المبيعات'))], selected: {_f}, onSelectionChanged: (s) => setState(() => _f = s.first))),
+recycle_bin_page.dart:59 -> Expanded(child: _l ? const Center(child: CircularProgressIndicator()) : list.isEmpty ? const Center(child: Text('سلة المهملات فارغة')) : ListView.builder(padding: const EdgeInsets.all(12), itemCount: list.length, itemBuilder: (c, i) {
+recycle_bin_page.dart:63 -> return Card(child: ListTile(leading: CircleAvatar(child: Icon(cat.icon)), title: Text(r['name']?.toString() ?? ''), subtitle: Text('${isShop ? "مخزن المبيعات" : "مخزن الصيانة"} • ${cat.labelAr} • الكمية: ${r['quantity'] ?? 0}\nالسبب: ${r['delete_reason'] ?? "بدون سبب"}'), isThreeLine: true, trailing: Row(mainAxisSize: MainAxisSize.min, children: [IconButton(icon: const Icon(Icons.restore, color: Colors.green), onPressed: () => _restore(r)), IconButton(icon: const Icon(Icons.delete_forever, color: Colors.red), onPressed: () => _del(r))])));
+inventory_detail_provider.dart:77 -> errorMessage: 'الصنف غير موجود',
+inventory_detail_provider.dart:96 -> errorMessage: 'فشل تحميل الصنف',
+inventory_detail_provider.dart:126 -> errorMessage: 'فشل تحديث الصنف',
+inventory_detail_provider.dart:136 -> errorMessage: 'فشل تحديث الصنف',
+inventory_detail_provider.dart:161 -> successMsg: 'تم إدخال $quantity وحدة',
+inventory_detail_provider.dart:178 -> successMsg: 'تم إخراج $quantity وحدة',
+inventory_detail_provider.dart:193 -> successMsg: 'تم تعديل الكمية',
+inventory_detail_provider.dart:207 -> errorMessage: 'فشل العملية — تأكد من الكمية',
+inventory_detail_provider.dart:230 -> errorMessage: 'فشل العملية',
+inventory_form_provider.dart:135 -> errorMessage: 'الصنف غير موجود',
+inventory_form_provider.dart:161 -> errorMessage: 'فشل تحميل الصنف',
+inventory_form_provider.dart:202 -> state = state.copyWith(errorMessage: 'الرجاء إكمال البيانات المطلوبة');
+inventory_form_provider.dart:215 -> errorMessage: 'فشل الحفظ — لا يوجد مستأجر',
+inventory_form_provider.dart:251 -> errorMessage: 'فشل الحفظ — حاول تاني',
+inventory_form_provider.dart:262 -> errorMessage: 'حدث خطأ غير متوقع',
+inventory_form_provider.dart:270 -> state = state.copyWith(errorMessage: 'الرجاء إكمال البيانات المطلوبة');
+inventory_form_provider.dart:280 -> errorMessage: 'فشل الحفظ — لا يوجد مستأجر',
+inventory_form_provider.dart:316 -> errorMessage: 'فشل الحفظ — حاول تاني',
+inventory_form_provider.dart:327 -> errorMessage: 'حدث خطأ غير متوقع',
+inventory_list_provider.dart:68 -> state.copyWith(isLoading: false, errorMessage: 'فشل تحميل المخزون');
+inventory_card.dart:33 -> data: (role) => role == 'technician' || role == 'فني',
+inventory_card.dart:168 -> tooltip: 'تعديل',
+inventory_card.dart:175 -> tooltip: 'حذف',
+inventory_card.dart:232 -> _StatusBadge(label: 'خلص', color: const Color(0xFFEF4444))
+inventory_card.dart:235 -> label: 'قارب على النفاد',
+inventory_card.dart:302 -> tooltip: 'تعديل',
+inventory_card.dart:309 -> tooltip: 'حذف',
+inventory_card.dart:324 -> Text('تكلفة',
+inventory_card.dart:465 -> Text('متاح',
+inventory_filters_bar.dart:73 -> hintText: 'ابحث بالاسم، SKU، أو الباركود',
+inventory_filters_bar.dart:137 -> label: 'منخفض (${stats.lowStockCount})',
+inventory_filters_bar.dart:146 -> label: 'خلص (${stats.outOfStockCount})',
+inventory_filters_bar.dart:158 -> label: const Text('مسح', style: TextStyle(fontSize: 12)),
+inventory_filters_bar.dart:181 -> hintText: 'كل الموردين',
+inventory_filters_bar.dart:196 -> value: null, child: Text('كل الموردين')),
+inventory_filters_bar.dart:215 -> hintText: 'كل الماركات',
+inventory_filters_bar.dart:230 -> value: null, child: Text('كل الماركات')),
+inventory_filters_bar.dart:259 -> label: 'الكل',
+stock_adjust_sheet.dart:113 -> ? 'سبب الإدخال'
+stock_adjust_sheet.dart:114 -> : 'سبب الإخراج',
+stock_adjust_sheet.dart:134 -> ? 'الكمية الجديدة'
+stock_adjust_sheet.dart:135 -> : 'الكمية',
+stock_adjust_sheet.dart:189 -> labelText: 'ملاحظات (اختياري)',
+stock_adjust_sheet.dart:190 -> hintText: 'مثال: شراء من المورد أحمد',
+stock_adjust_sheet.dart:242 -> child: const Text('إلغاء'),
+stock_adjust_sheet.dart:262 -> 'تأكيد',
+stock_adjust_sheet.dart:332 -> 'إدخال كمية',
+stock_adjust_sheet.dart:337 -> 'إخراج كمية',
+stock_adjust_sheet.dart:342 -> 'تسوية الكمية',
+stock_adjust_sheet.dart:421 -> 'الكمية الحالية',
+stock_adjust_sheet.dart:559 -> 'الكمية بعد العملية',
+invitation.dart:66 -> return 'قيد الانتظار';
+invitation.dart:68 -> return 'مقبولة';
+invitation.dart:70 -> return 'منتهية';
+invitation.dart:72 -> return 'ملغاة';
+invitation.dart:82 -> return 'مالك';
+invitation.dart:84 -> return 'مدير';
+invitation.dart:86 -> return 'فني';
+invitation.dart:88 -> return 'موظف استقبال';
+invitation.dart:90 -> return 'محاسب';
+invitation.dart:104 -> if (createdAt == null) return 'غير معروف';
+invitation.dart:108 -> if (diff.inSeconds < 60) return 'الآن';
+invitation.dart:109 -> if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+invitation.dart:110 -> if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+invitation.dart:111 -> if (diff.inDays < 7) return 'منذ ${diff.inDays} يوم';
+invitation.dart:112 -> if (diff.inDays < 30) return 'منذ ${(diff.inDays / 7).floor()} أسبوع';
+invitation.dart:120 -> return 'غير محدد';
+invitations_page.dart:69 -> _showSnack('تم نسخ رابط الدعوة', isError: false);
+invitations_page.dart:74 -> title: 'إلغاء الدعوة',
+invitations_page.dart:75 -> message: 'هل تريد إلغاء الدعوة إلى "${invitation.target}"؟',
+invitations_page.dart:76 -> confirmText: 'إلغاء الدعوة',
+invitations_page.dart:87 -> ok ? 'تم إلغاء الدعوة' : 'فشل الإلغاء',
+invitations_page.dart:95 -> title: 'حذف الدعوة',
+invitations_page.dart:96 -> message: 'هل تريد حذف الدعوة نهائياً؟\n\nلن يمكن التراجع عن هذا الإجراء.',
+invitations_page.dart:97 -> confirmText: 'حذف',
+invitations_page.dart:108 -> ok ? 'تم الحذف' : 'فشل الحذف',
+invitations_page.dart:125 -> title: const Text('دعوات الموظفين'),
+invitations_page.dart:130 -> tooltip: 'تحديث',
+invitations_page.dart:140 -> label: const Text('دعوة جديدة'),
+invitations_page.dart:236 -> label: 'إجمالي',
+invitations_page.dart:251 -> label: 'معلقة',
+invitations_page.dart:266 -> label: 'مقبولة',
+invitations_page.dart:319 -> (value: null, label: 'الكل', icon: Icons.list),
+invitations_page.dart:320 -> (value: 'pending', label: 'معلقة', icon: Icons.hourglass_top),
+invitations_page.dart:321 -> (value: 'accepted', label: 'مقبولة', icon: Icons.check),
+invitations_page.dart:322 -> (value: 'cancelled', label: 'ملغاة', icon: Icons.block),
+invitations_page.dart:323 -> (value: 'expired', label: 'منتهية', icon: Icons.timer_off),
+invitations_page.dart:401 -> hasFilter ? 'لا توجد دعوات بهذه الحالة' : 'لا توجد دعوات بعد',
+invitations_page.dart:411 -> ? 'جرّب فلتراً آخر'
+invitations_page.dart:412 -> : 'ابدأ بدعوة أول موظف للانضمام للورشة',
+invitations_page.dart:449 -> child: const Text('إلغاء'),
+invitations_page.dart:570 -> ? 'بالبريد الإلكتروني'
+invitations_page.dart:571 -> : 'بالتليفون',
+invitations_page.dart:618 -> label: 'الدور',
+invitations_page.dart:628 -> label: 'الاسم',
+invitations_page.dart:637 -> label: 'أُنشئت',
+invitations_page.dart:646 -> label: 'تنتهي في',
+invitations_page.dart:669 -> label: const Text('نسخ الرابط'),
+invitations_page.dart:685 -> label: const Text('إلغاء'),
+invitations_page.dart:703 -> label: const Text('حذف'),
+invitations_page.dart:830 -> 'تم إنشاء الدعوة بنجاح — يمكنك نسخ الرابط',
+invitations_page.dart:845 -> 'فشل إنشاء الدعوة',
+invitations_page.dart:911 -> 'دعوة موظف جديد',
+invitations_page.dart:927 -> label: Text('بالبريد'),
+invitations_page.dart:932 -> label: Text('بالتليفون'),
+invitations_page.dart:949 -> labelText: 'البريد الإلكتروني',
+invitations_page.dart:959 -> return 'اكتب البريد الإلكتروني';
+invitations_page.dart:963 -> return 'البريد الإلكتروني غير صحيح';
+invitations_page.dart:973 -> labelText: 'رقم التليفون',
+invitations_page.dart:983 -> return 'اكتب رقم التليفون';
+invitations_page.dart:986 -> return 'رقم التليفون غير صحيح';
+invitations_page.dart:998 -> labelText: 'الاسم (اختياري)',
+invitations_page.dart:999 -> hintText: 'اسم الموظف',
+invitations_page.dart:1014 -> labelText: 'الدور',
+invitations_page.dart:1024 -> child: Text('فني'),
+invitations_page.dart:1028 -> child: Text('موظف استقبال'),
+invitations_page.dart:1032 -> child: Text('محاسب'),
+invitations_page.dart:1036 -> child: Text('مدير'),
+invitations_page.dart:1062 -> state.isProcessing ? 'جارٍ الإنشاء...' : 'إرسال الدعوة',
+invitations_provider.dart:104 -> errorMessage: 'فشل تحميل الدعوات',
+invitations_provider.dart:142 -> errorMessage: 'فشل إنشاء الدعوة',
+invitations_provider.dart:151 -> successMessage: 'تم إنشاء الدعوة بنجاح',
+invitations_provider.dart:161 -> errorMessage: 'حدث خطأ أثناء الإنشاء',
+invitations_provider.dart:187 -> errorMessage: 'فشل إلغاء الدعوة',
+invitations_provider.dart:206 -> successMessage: 'تم إلغاء الدعوة',
+invitations_provider.dart:216 -> errorMessage: 'حدث خطأ أثناء الإلغاء',
+invitations_provider.dart:242 -> errorMessage: 'فشل حذف الدعوة',
+invitations_provider.dart:254 -> successMessage: 'تم حذف الدعوة',
+invitations_provider.dart:264 -> errorMessage: 'حدث خطأ أثناء الحذف',
+onboarding_page.dart:18 -> /// - زر "ابدأ" في آخر شاشة
+onboarding_page.dart:36 -> title: 'مرحباً بك في TAKKA',
+onboarding_page.dart:37 -> description: 'نظام متكامل لإدارة ورش صيانة الموبايل.\n'
+onboarding_page.dart:38 -> 'نظّم شغلك، تابع عملاءك، وطوّر ورشتك.',
+onboarding_page.dart:42 -> title: 'إيصالات ومخزون',
+onboarding_page.dart:43 -> description: 'أنشئ إيصالات استلام بسهولة،\n'
+onboarding_page.dart:44 -> 'وتابع المخزون والقطع في مكان واحد.',
+onboarding_page.dart:48 -> title: 'تقارير وتتبع',
+onboarding_page.dart:49 -> description: 'تقارير مفصّلة عن الإيرادات والمصروفات،\n'
+onboarding_page.dart:50 -> 'مع تتبع مباشر لحالة كل جهاز.',
+onboarding_page.dart:61 -> // عند الضغط على "التالي"
+onboarding_page.dart:76 -> // عند الضغط على "تخطي" أو "ابدأ"
+onboarding_page.dart:116 -> child: const Text('تخطي'),
+onboarding_page.dart:164 -> isLast ? 'ابدأ الآن' : 'التالي',
+receipt_service.dart:66 -> if (shopPhone.trim().isNotEmpty && shopPhone != 'غير مسجل')
+receipt_service.dart:69 -> 'ت: $shopPhone',
+receipt_service.dart:87 -> 'فاتورة مبيعات',
+receipt_service.dart:108 -> 'فاتورة: $invoiceNum',
+receipt_service.dart:115 -> 'الدفع: $paymentMethod',
+receipt_service.dart:125 -> 'التاريخ: $dateStr',
+receipt_service.dart:129 -> 'الوقت: $timeStr',
+receipt_service.dart:140 -> 'العميل: ${customerName.trim()}',
+receipt_service.dart:151 -> 'تليفون العميل: ${customerPhone.trim()}',
+receipt_service.dart:161 -> 'العنوان: ${address.trim()}',
+receipt_service.dart:193 -> _th('الصنف'),
+receipt_service.dart:194 -> _th('العدد'),
+receipt_service.dart:195 -> _th('السعر'),
+receipt_service.dart:196 -> _th('الإجمالي'),
+receipt_service.dart:245 -> 'الإجمالي المطلوب:',
+receipt_service.dart:270 -> 'المدفوع:',
+receipt_service.dart:290 -> 'المتبقي (آجل):',
+receipt_service.dart:315 -> 'شكراً لزيارتكم — نتشرف بخدمتكم دائماً',
+receipt_service.dart:324 -> 'شروط الاستبدال والضمان:',
+receipt_service.dart:414 -> 'ت: $shopPhone',
+receipt_service.dart:424 -> 'عقد شراء جهاز مستعمل وإقرار ملكية',
+receipt_service.dart:438 -> 'رقم العقد: $contractNum',
+receipt_service.dart:472 -> 'أولاً: بيانات الجهاز المباع للمركز',
+receipt_service.dart:480 -> 'الموديل: $deviceName',
+receipt_service.dart:487 -> 'السيريال / IMEI: $imei',
+receipt_service.dart:496 -> 'نسبة البطارية: ${batteryHealth.trim()}%',
+receipt_service.dart:501 -> 'الحالة الظاهرية: ${condition.trim()}',
+receipt_service.dart:506 -> 'الملحقات: ${accessories.trim()}',
+receipt_service.dart:511 -> 'ثمن الشراء المدفوع: ${purchasePrice.toStringAsFixed(0)} ج.م',
+receipt_service.dart:532 -> 'ثانياً: بيانات البائع (الطرف الأول)',
+receipt_service.dart:540 -> 'الاسم بالكامل: $sellerName',
+receipt_service.dart:547 -> 'الرقم القومي: $sellerNationalId',
+receipt_service.dart:554 -> 'رقم الهاتف: $sellerPhone',
+receipt_service.dart:564 -> 'إقرار والتزام قانوني:',
+receipt_service.dart:571 -> 'أقر أنا الموقع أدناه بأن الجهاز الموضح أعلاه ملكي الخاص وحيازتي القانونية الكاملة، وأنه خالٍ تماماً من أي بلاغات سرقة أو فقد أو قيود حسابات (iCloud / Google)، وأتحمل كامل المسؤولية الجنائية والمدنية إذا ثبت خلاف ذلك، وقد استلمت كامل الثمن نقداً.',
+receipt_service.dart:579 -> 'توقيع البائع: ....................',
+receipt_service.dart:586 -> 'ختم المركز',
+pos_screen.dart:25 -> String _selectedPaymentMethod = 'نقدي';
+pos_screen.dart:73 -> throw 'المستخدم غير مسجل دخول';
+pos_screen.dart:84 -> throw 'لم يتم العثور على tenant_id لهذا المستخدم';
+pos_screen.dart:122 -> 'name': row['name_ar'] ?? row['name'] ?? 'بدون اسم',
+pos_screen.dart:179 -> if (cat == 'جراب' ||
+pos_screen.dart:180 -> nameAr.contains('جراب') ||
+pos_screen.dart:185 -> if (cat == 'اسكرينة' ||
+pos_screen.dart:186 -> nameAr.contains('اسكرين') ||
+pos_screen.dart:187 -> nameAr.contains('حماية') ||
+pos_screen.dart:192 -> if (cat == 'سماعة' ||
+pos_screen.dart:193 -> nameAr.contains('سماع') ||
+pos_screen.dart:194 -> nameAr.contains('هيدفون') ||
+pos_screen.dart:199 -> if (cat == 'شاحن' ||
+pos_screen.dart:200 -> nameAr.contains('شاحن') ||
+pos_screen.dart:204 -> if (cat == 'كابل' ||
+pos_screen.dart:205 -> nameAr.contains('كابل') ||
+pos_screen.dart:206 -> nameAr.contains('سلك') ||
+pos_screen.dart:210 -> if (cat == 'باور بانك' ||
+pos_screen.dart:211 -> nameAr.contains('بطاري') ||
+pos_screen.dart:212 -> nameAr.contains('باور') ||
+pos_screen.dart:226 -> content: Text('الكمية غير متوفرة في المخزون'),
+pos_screen.dart:238 -> content: Text('الحد الأقصى المتاح في المخزون هو $maxQty'),
+pos_screen.dart:268 -> content: Text('الحد الأقصى المتاح في المخزون هو $maxQty'),
+pos_screen.dart:345 -> throw Exception('الكمية المطلوبة غير متوفرة في المخزون');
+pos_screen.dart:421 -> debugPrint('فشل الطباعة: $printError');
+pos_screen.dart:428 -> content: Text('تم إتمام البيع وطباعة الفاتورة بنجاح'),
+pos_screen.dart:439 -> _selectedPaymentMethod = 'نقدي';
+pos_screen.dart:449 -> content: Text('خطأ في البيع: $e'),
+pos_screen.dart:463 -> appBar: AppBar(title: const Text('نقطة البيع')),
+pos_screen.dart:481 -> title: Text(widget.isShopMode ? 'كاشير المبيعات' : 'كاشير الصيانة'),
+pos_screen.dart:491 -> tooltip: 'تغيير شكل العرض',
+pos_screen.dart:503 -> const Text('قائمة سريعة (سطور)'),
+pos_screen.dart:516 -> const Text('مربعات صغيرة'),
+pos_screen.dart:529 -> const Text('مربعات كبيرة'),
+pos_screen.dart:538 -> tooltip: 'إعادة طباعة آخر فاتورة 80mm',
+pos_screen.dart:543 -> tooltip: 'إدارة المخزون',
+pos_screen.dart:562 -> tooltip: 'تحديث',
+pos_screen.dart:614 -> hintText: 'ابحث بالاسم أو الباركود أو IMEI...',
+pos_screen.dart:632 -> tooltip: 'قائمة',
+pos_screen.dart:637 -> tooltip: 'مربعات صغيرة',
+pos_screen.dart:642 -> tooltip: 'مربعات كبيرة',
+pos_screen.dart:653 -> ? const Center(child: Text('لا توجد منتجات مطابقة'))
+pos_screen.dart:698 -> : 'متاح في المخزن: $qty',
+pos_screen.dart:721 -> tooltip: 'إضافة للسلة',
+pos_screen.dart:793 -> 'متاح: ${p['qty']}',
+pos_screen.dart:809 -> const paymentMethods = ['نقدي', 'فودافون كاش', 'إنستاباي', 'آجل'];
+pos_screen.dart:819 -> 'سلة المشتريات',
+pos_screen.dart:826 -> ? const Center(child: Text('السلة فارغة'))
+pos_screen.dart:844 -> tooltip: 'تقليل الكمية',
+pos_screen.dart:859 -> tooltip: 'زيادة الكمية',
+pos_screen.dart:924 -> ? 'إخفاء التفاصيل الإضافية'
+pos_screen.dart:941 -> labelText: 'اسم العميل (اختياري)',
+pos_screen.dart:951 -> labelText: 'رقم تليفون العميل (اختياري)',
+pos_screen.dart:960 -> labelText: 'العنوان / ملاحظات الضمان (اختياري)',
+pos_screen.dart:971 -> labelText: 'المبلغ المدفوع',
+pos_screen.dart:972 -> suffixText: 'ج.م',
+pos_screen.dart:984 -> 'الإجمالي',
+pos_screen.dart:1013 -> ? 'جاري الحفظ والطباعة...'
+pos_screen.dart:1014 -> : 'إتمام البيع وطباعة 80mm',
+shop_dashboard_page.dart:18 -> title: const Text('المحل - مبيعات وإكسسوارات'),
+shop_dashboard_page.dart:27 -> 'أهلاً بك في إدارة المحل',
+shop_dashboard_page.dart:32 -> 'من هنا يمكنك إدارة نقطة البيع، المخزون، والجرد الخاص بالإكسسوارات والهواتف.',
+shop_dashboard_page.dart:48 -> title: 'نقطة البيع',
+shop_dashboard_page.dart:49 -> subtitle: 'الكاشير وإصدار الفواتير',
+shop_dashboard_page.dart:56 -> title: 'إدارة المخزون',
+shop_dashboard_page.dart:57 -> subtitle: 'إضافة وتعديل أصناف المبيعات',
+shop_dashboard_page.dart:70 -> title: 'الجرد',
+shop_dashboard_page.dart:71 -> subtitle: 'مراجعة كميات المبيعات',
+shop_dashboard_page.dart:84 -> title: 'سجل المبيعات',
+shop_dashboard_page.dart:85 -> subtitle: 'فواتير وحركات اليوم',
+receipt.dart:61 -> return 'تم الاستلام';
+receipt.dart:63 -> return 'قيد الإصلاح';
+receipt.dart:65 -> return 'في انتظار قطعة';
+receipt.dart:67 -> return 'جاهز للاستلام';
+receipt.dart:69 -> return 'تم التسليم';
+receipt.dart:71 -> return 'مرفوض';
+receipt.dart:200 -> return 'منخفضة';
+receipt.dart:202 -> return 'عادية';
+receipt.dart:204 -> return 'عالية';
+receipt.dart:206 -> return 'عاجلة';
+receipt.dart:658 -> if (parts.isEmpty) return 'جهاز غير محدد';
+receipts_list_page.dart:48 -> 'الإيصالات',
+receipts_list_page.dart:53 -> tooltip: 'تحديث',
+receipts_list_page.dart:97 -> label: const Text('إيصال جديد'),
+receipts_list_page.dart:167 -> title: const Text('عرض التفاصيل'),
+receipts_list_page.dart:172 -> title: const Text('حذف'),
+receipts_list_page.dart:194 -> title: const Text('حذف الإيصال؟'),
+receipts_list_page.dart:196 -> 'هل أنت متأكد من حذف الإيصال ${receipt.receiptNumber}؟ '
+receipts_list_page.dart:197 -> 'لا يمكن التراجع عن هذا الإجراء.',
+receipts_list_page.dart:202 -> child: const Text('إلغاء'),
+receipts_list_page.dart:207 -> child: const Text('حذف'),
+receipts_list_page.dart:221 -> content: Text(ok ? 'تم الحذف' : 'فشل الحذف'),
+receipts_list_page.dart:261 -> hasFilters ? 'مفيش نتائج للفلتر الحالي' : 'مفيش إيصالات لسه',
+receipts_list_page.dart:272 -> ? 'جرب تغير الفلتر أو امسحه'
+receipts_list_page.dart:273 -> : 'ابدأ باستلام أول جهاز من زرار "إيصال جديد"',
+receipts_list_page.dart:286 -> label: const Text('مسح الفلاتر'),
+receipts_list_page.dart:292 -> label: const Text('إيصال جديد'),
+receipts_list_page.dart:339 -> label: const Text('حاول تاني'),
+receipt_detail_page.dart:27 -> receipt != null ? '#${receipt.receiptNumber}' : 'تفاصيل الإيصال',
+receipt_detail_page.dart:36 -> tooltip: 'تحديث',
+receipt_detail_page.dart:72 -> state.errorMessage ?? 'تعذر تحميل بيانات الإيصال',
+receipt_detail_page.dart:80 -> label: const Text('إعادة المحاولة'),
+receipt_detail_page.dart:90 -> return const Center(child: Text('الإيصال غير موجود'));
+receipt_detail_page.dart:115 -> title: 'العميل',
+receipt_detail_page.dart:117 -> _Row(label: 'الاسم', value: receipt.customerName),
+receipt_detail_page.dart:120 -> label: 'التليفون',
+receipt_detail_page.dart:126 -> label: 'الإيميل',
+receipt_detail_page.dart:131 -> _Row(label: 'ملاحظات', value: receipt.customerNotes!),
+receipt_detail_page.dart:140 -> title: 'الجهاز',
+receipt_detail_page.dart:143 -> _Row(label: 'النوع', value: receipt.deviceType!),
+receipt_detail_page.dart:145 -> _Row(label: 'الماركة', value: receipt.deviceBrand!),
+receipt_detail_page.dart:147 -> _Row(label: 'الموديل', value: receipt.deviceModel!),
+receipt_detail_page.dart:152 -> label: 'السيريال',
+receipt_detail_page.dart:157 -> _Row(label: 'اللون', value: receipt.deviceColor!),
+receipt_detail_page.dart:161 -> label: 'كلمة السر',
+receipt_detail_page.dart:166 -> _Row(label: 'حالة الجهاز', value: receipt.conditionNotes!),
+receipt_detail_page.dart:197 -> title: 'معلومات إضافية',
+receipt_detail_page.dart:201 -> label: 'تاريخ الاستلام',
+receipt_detail_page.dart:206 -> label: 'التسليم المتوقع',
+receipt_detail_page.dart:211 -> label: 'تاريخ التسليم',
+receipt_detail_page.dart:216 -> label: 'الضمان',
+receipt_detail_page.dart:220 -> label: 'الأولوية',
+receipt_detail_page.dart:304 -> 'متأخر',
+receipt_detail_page.dart:451 -> 'الأعطال (${issues.length})',
+receipt_detail_page.dart:556 -> 'الملحقات (${included.length})',
+receipt_detail_page.dart:621 -> 'التسعير',
+receipt_detail_page.dart:633 -> label: 'الخصم',
+receipt_detail_page.dart:640 -> label: 'الضريبة',
+receipt_detail_page.dart:646 -> label: 'الإجمالي',
+receipt_detail_page.dart:653 -> label: 'المدفوع',
+receipt_detail_page.dart:660 -> label: 'المتبقي',
+receipt_detail_page.dart:747 -> 'سجل الحالة',
+receipts_list_provider.dart:80 -> errorMessage: 'فشل تحميل الإيصالات',
+receipt_detail_provider.dart:92 -> errorMessage: 'الإيصال غير موجود',
+receipt_detail_provider.dart:111 -> errorMessage: 'فشل تحميل الإيصال',
+receipt_detail_provider.dart:147 -> errorMessage: 'فشل تغيير الحالة',
+receipt_detail_provider.dart:168 -> errorMessage: 'فشل تغيير الحالة',
+receipt_detail_provider.dart:193 -> errorMessage: 'فشل تحديث الإيصال',
+receipt_detail_provider.dart:207 -> errorMessage: 'فشل تحديث الإيصال',
+receipt_detail_provider.dart:226 -> errorMessage: 'فشل التحديث',
+receipt_detail_provider.dart:234 -> errorMessage: 'فشل التحديث',
+receipt_actions_bar.dart:91 -> 'تغيير',
+receipt_actions_bar.dart:103 -> tooltip: 'رفض الإيصال',
+receipt_actions_bar.dart:117 -> tooltip: 'طباعة الإيصال 80mm',
+receipt_actions_bar.dart:138 -> label: const Text('واتساب'),
+receipt_actions_bar.dart:148 -> tooltip: 'نسخ رابط التتبع',
+receipt_actions_bar.dart:158 -> tooltip: 'تعديل الإيصال',
+receipt_actions_bar.dart:170 -> tooltip: 'حذف الإيصال',
+receipt_actions_bar.dart:186 -> if (next == null) return 'التالي';
+receipt_actions_bar.dart:198 -> content: Text(ok ? 'تم تحديث الحالة' : 'فشل تحديث الحالة'),
+receipt_actions_bar.dart:224 -> content: Text(ok ? 'تم تحديث الحالة' : 'فشل تحديث الحالة'),
+receipt_actions_bar.dart:242 -> const Text('رفض الإيصال؟'),
+receipt_actions_bar.dart:246 -> 'هل أنت متأكد من رفض هذا الإيصال؟ '
+receipt_actions_bar.dart:247 -> 'لا يمكن التراجع عن هذا الإجراء.',
+receipt_actions_bar.dart:252 -> child: const Text('إلغاء'),
+receipt_actions_bar.dart:257 -> child: const Text('رفض'),
+receipt_actions_bar.dart:269 -> note: 'تم رفض الإيصال من الفني',
+receipt_actions_bar.dart:276 -> content: Text(ok ? 'تم رفض الإيصال' : 'فشل الرفض'),
+receipt_actions_bar.dart:303 -> const Text('حذف الإيصال؟'),
+receipt_actions_bar.dart:307 -> 'سيتم حذف الإيصال رقم "${receipt.receiptNumber}" من القائمة.\n'
+receipt_actions_bar.dart:308 -> 'السجل سيبقى محفوظاً في النظام ويمكن استرجاعه لاحقاً.',
+receipt_actions_bar.dart:313 -> child: const Text('إلغاء'),
+receipt_actions_bar.dart:318 -> child: const Text('حذف'),
+receipt_actions_bar.dart:330 -> reason: 'حذف من شاشة تفاصيل الإيصال',
+receipt_actions_bar.dart:340 -> content: Text('تم حذف الإيصال بنجاح'),
+receipt_actions_bar.dart:348 -> content: const Text('فشل حذف الإيصال'),
+receipt_actions_bar.dart:364 -> content: Text('تم نسخ رابط التتبع'),
+receipt_actions_bar.dart:403 -> 'تغيير الحالة',
+receipt_card.dart:86 -> ? 'بدون اسم'
+receipt_card.dart:179 -> label: 'الإجمالي',
+receipt_card.dart:187 -> label: 'مدفوع',
+receipt_card.dart:195 -> label: 'متبقي',
+receipt_card.dart:223 -> return 'جهاز';
+receipt_card.dart:261 -> ? 'بدون رقم'
+receipt_card.dart:300 -> 'متأخر',
+receipt_edit_sheet.dart:158 -> content: Text('لم يتم تعديل أي حقل'),
+receipt_edit_sheet.dart:183 -> content: Text('تم حفظ التعديلات بنجاح'),
+receipt_edit_sheet.dart:191 -> content: Text('فشل حفظ التعديلات'),
+receipt_edit_sheet.dart:235 -> 'تعديل الإيصال',
+receipt_edit_sheet.dart:276 -> 'الإيصال مغلق — يُسمح بتعديل الملاحظات الداخلية فقط',
+receipt_edit_sheet.dart:288 -> _SectionHeader(title: 'بيانات العميل'),
+receipt_edit_sheet.dart:291 -> label: 'اسم العميل',
+receipt_edit_sheet.dart:295 -> ? 'اسم العميل مطلوب'
+receipt_edit_sheet.dart:300 -> label: 'رقم التليفون',
+receipt_edit_sheet.dart:307 -> label: 'البريد الإلكتروني',
+receipt_edit_sheet.dart:314 -> _SectionHeader(title: 'بيانات الجهاز'),
+receipt_edit_sheet.dart:317 -> label: 'الماركة',
+receipt_edit_sheet.dart:323 -> label: 'الموديل',
+receipt_edit_sheet.dart:329 -> label: 'اللون',
+receipt_edit_sheet.dart:335 -> _SectionHeader(title: 'التكاليف'),
+receipt_edit_sheet.dart:338 -> label: 'التكلفة المقدرة',
+receipt_edit_sheet.dart:345 -> label: 'التكلفة النهائية',
+receipt_edit_sheet.dart:352 -> label: 'العربون المدفوع',
+receipt_edit_sheet.dart:359 -> label: 'الخصم',
+receipt_edit_sheet.dart:366 -> label: 'أيام الضمان',
+receipt_edit_sheet.dart:373 -> _SectionHeader(title: 'المواعيد'),
+receipt_edit_sheet.dart:393 -> labelText: 'تاريخ التسليم المتوقع',
+receipt_edit_sheet.dart:404 -> ? 'غير محدد'
+receipt_edit_sheet.dart:413 -> _SectionHeader(title: 'الملاحظات'),
+receipt_edit_sheet.dart:416 -> label: 'ملاحظات عامة',
+receipt_edit_sheet.dart:423 -> label: 'ملاحظات داخلية',
+receipt_edit_sheet.dart:457 -> child: const Text('إلغاء'),
+receipt_edit_sheet.dart:476 -> label: Text(_isSaving ? 'جاري الحفظ...' : 'حفظ'),
+receipt_filters_bar.dart:70 -> hintText: 'ابحث برقم الإيصال، اسم العميل، أو التليفون',
+receipt_filters_bar.dart:120 -> // "الكل"
+receipt_filters_bar.dart:144 -> label: 'النشطة',
+receipt_filters_bar.dart:154 -> label: 'المتأخرة',
+receipt_filters_bar.dart:174 -> 'مسح',
+receipt_filters_bar.dart:327 -> 'الكل',
+workshop_control_section.dart:68 -> content: Text('تم تحديث الفني المسؤول عن الجهاز'),
+workshop_control_section.dart:83 -> title: Text('تغيير الحالة إلى: ${target.labelAr}'),
+workshop_control_section.dart:88 -> labelText: 'ملاحظة الورشة (اختياري)',
+workshop_control_section.dart:89 -> hintText: 'مثال: بانتظار شاشة / تم تغيير السوكيت...',
+workshop_control_section.dart:96 -> child: const Text('إلغاء'),
+workshop_control_section.dart:100 -> child: const Text('تأكيد'),
+workshop_control_section.dart:126 -> content: Text('تم تحويل الجهاز إلى: ${target.labelAr}'),
+workshop_control_section.dart:167 -> title: const Text('صرف قطعة غيار من المخزن للجهاز'),
+workshop_control_section.dart:178 -> hintText: 'ابحث باسم قطعة الغيار...',
+workshop_control_section.dart:192 -> 'إضافة سعر البيع على إجمالي فاتورة العميل',
+workshop_control_section.dart:200 -> child: Text('لا توجد قطع غيار متاحة بالمخزن'),
+workshop_control_section.dart:226 -> 'المتاح: $qty | السعر: ${CurrencyFormatter.format(sell)}',
+workshop_control_section.dart:237 -> child: const Text('صرف'),
+workshop_control_section.dart:249 -> child: const Text('إغلاق'),
+workshop_control_section.dart:303 -> content: Text('تم صرف "$displayName" وخصمها من المخزن'),
+workshop_control_section.dart:312 -> content: Text('تعذر صرف قطعة الغيار: $e'),
+workshop_control_section.dart:356 -> 'متابعة الورشة والفني',
+workshop_control_section.dart:377 -> labelText: 'الفني المسؤول عن الجهاز',
+workshop_control_section.dart:385 -> child: Text('غير محدد (في انتظار التوزيع)'),
+workshop_control_section.dart:403 -> 'تحديث سريع لمرحلة الصيانة:',
+workshop_control_section.dart:441 -> label: const Text('صرف قطعة غيار من المخزن للجهاز'),
+receiving_wizard_page.dart:51 -> String _selectedIssueCategory = 'الشاشة';
+receiving_wizard_page.dart:55 -> {'id': 'smartphone', 'label': 'موبايل', 'icon': Icons.smartphone},
+receiving_wizard_page.dart:56 -> {'id': 'tablet', 'label': 'تابلت', 'icon': Icons.tablet_mac},
+receiving_wizard_page.dart:57 -> {'id': 'laptop', 'label': 'لابتوب', 'icon': Icons.laptop_mac},
+receiving_wizard_page.dart:58 -> {'id': 'smartwatch', 'label': 'ساعة', 'icon': Icons.watch},
+receiving_wizard_page.dart:59 -> {'id': 'accessory', 'label': 'ملحق', 'icon': Icons.headphones},
+receiving_wizard_page.dart:60 -> {'id': 'other', 'label': 'أخرى', 'icon': Icons.devices_other},
+receiving_wizard_page.dart:83 -> 'أخرى',
+receiving_wizard_page.dart:87 -> 'أسود',
+receiving_wizard_page.dart:88 -> 'أبيض',
+receiving_wizard_page.dart:89 -> 'أزرق',
+receiving_wizard_page.dart:90 -> 'فضي',
+receiving_wizard_page.dart:91 -> 'ذهبي',
+receiving_wizard_page.dart:92 -> 'رمادي / جرافيت',
+receiving_wizard_page.dart:93 -> 'أخضر',
+receiving_wizard_page.dart:94 -> 'بنفسجي',
+receiving_wizard_page.dart:95 -> 'أحمر',
+receiving_wizard_page.dart:96 -> 'برونزي / تيتانيوم',
+receiving_wizard_page.dart:97 -> 'أخرى',
+receiving_wizard_page.dart:101 -> 'الشاشة': [
+receiving_wizard_page.dart:102 -> 'باغة (زجاج خارجي)',
+receiving_wizard_page.dart:103 -> 'تاتش لا يعمل',
+receiving_wizard_page.dart:104 -> 'إضاءة شاشة',
+receiving_wizard_page.dart:105 -> 'بيانات شاشة',
+receiving_wizard_page.dart:106 -> 'شاشة كاملة مكسورة',
+receiving_wizard_page.dart:107 -> 'خطوط / بقع بالشاشة',
+receiving_wizard_page.dart:108 -> 'فلاتة شاشة',
+receiving_wizard_page.dart:110 -> 'الشحن والبطارية': [
+receiving_wizard_page.dart:111 -> 'سوكيت شحن',
+receiving_wizard_page.dart:112 -> 'لا يشحن نهائياً',
+receiving_wizard_page.dart:113 -> 'شحن وهمي / بطيء',
+receiving_wizard_page.dart:114 -> 'تغيير بطارية',
+receiving_wizard_page.dart:115 -> 'بطارية منفوخة',
+receiving_wizard_page.dart:116 -> 'آيسي شحن',
+receiving_wizard_page.dart:118 -> 'الصوت والمايك': [
+receiving_wizard_page.dart:119 -> 'سماعة مكالمات',
+receiving_wizard_page.dart:120 -> 'جرس (سماعة خارجية)',
+receiving_wizard_page.dart:121 -> 'مايك مكالمات',
+receiving_wizard_page.dart:122 -> 'مايك فيديو',
+receiving_wizard_page.dart:123 -> 'آيسي صوت',
+receiving_wizard_page.dart:125 -> 'الباور واللوحة': [
+receiving_wizard_page.dart:126 -> 'فاصل باور نهائياً',
+receiving_wizard_page.dart:127 -> 'واقع في سوائل / مياه',
+receiving_wizard_page.dart:128 -> 'تهنيج / ريستارت مستمر',
+receiving_wizard_page.dart:129 -> 'سخونة عالية',
+receiving_wizard_page.dart:130 -> 'شورت في البوردة',
+receiving_wizard_page.dart:131 -> 'معالج / ذاكرة داخلية',
+receiving_wizard_page.dart:133 -> 'الكاميرات': [
+receiving_wizard_page.dart:134 -> 'كاميرا خلفية',
+receiving_wizard_page.dart:135 -> 'كاميرا أمامية',
+receiving_wizard_page.dart:136 -> 'زجاج عدسة كاميرا',
+receiving_wizard_page.dart:137 -> 'فلاش الكاميرا',
+receiving_wizard_page.dart:139 -> 'الشبكة والاتصال': [
+receiving_wizard_page.dart:140 -> 'لا توجد خدمة / شبكة',
+receiving_wizard_page.dart:141 -> 'واي فاي / بلوتوث',
+receiving_wizard_page.dart:142 -> 'بيت خط (SIM)',
+receiving_wizard_page.dart:143 -> 'بصمة / Face ID',
+receiving_wizard_page.dart:145 -> 'الهيكل والأزرار': [
+receiving_wizard_page.dart:146 -> 'باغة ظهر مكسورة',
+receiving_wizard_page.dart:147 -> 'فريم / هاوسينج كامل',
+receiving_wizard_page.dart:148 -> 'زرار باور',
+receiving_wizard_page.dart:149 -> 'أزرار الصوت',
+receiving_wizard_page.dart:151 -> 'سوفت وير': [
+receiving_wizard_page.dart:152 -> 'سوفت وير / فلاشة',
+receiving_wizard_page.dart:153 -> 'تخطي حساب (FRP / iCloud)',
+receiving_wizard_page.dart:154 -> 'استعادة بيانات',
+receiving_wizard_page.dart:155 -> 'تحديث نظام',
+receiving_wizard_page.dart:160 -> 'جراب',
+receiving_wizard_page.dart:161 -> 'كابل شاحن',
+receiving_wizard_page.dart:162 -> 'شاحن كامل',
+receiving_wizard_page.dart:163 -> 'كارت ميموري',
+receiving_wizard_page.dart:164 -> 'خط',
+receiving_wizard_page.dart:165 -> 'خطين',
+receiving_wizard_page.dart:230 -> SnackBar(content: Text('تعذر فتح الكاميرا أو الملف: $e')),
+receiving_wizard_page.dart:263 -> title: const Text('إضافة عطل مخصص'),
+receiving_wizard_page.dart:271 -> labelText: 'وصف العطل',
+receiving_wizard_page.dart:280 -> labelText: 'التكلفة التقديرية (اختياري)',
+receiving_wizard_page.dart:281 -> suffixText: 'ج.م',
+receiving_wizard_page.dart:290 -> child: const Text('إلغاء'),
+receiving_wizard_page.dart:296 -> child: const Text('إضافة'),
+receiving_wizard_page.dart:344 -> title: const Text('اختيار قطعة غيار من مخزن الصيانة'),
+receiving_wizard_page.dart:355 -> hintText: 'ابحث باسم قطعة الغيار...',
+receiving_wizard_page.dart:367 -> child: Text('لا توجد قطع غيار متاحة بالمخزن'),
+receiving_wizard_page.dart:396 -> 'المتاح بالمخزن: $qty | السعر: ${CurrencyFormatter.format(sell)}',
+receiving_wizard_page.dart:415 -> child: const Text('إضافة'),
+receiving_wizard_page.dart:427 -> child: const Text('إغلاق'),
+receiving_wizard_page.dart:448 -> _showErr('اكتب اسم العميل ورقم التليفون أولاً');
+receiving_wizard_page.dart:452 -> _showErr('اختر نوع الجهاز وعطل واحد على الأقل');
+receiving_wizard_page.dart:466 -> ref.read(receivingWizardProvider).errorMessage ?? 'فشل حفظ الإيصال',
+receiving_wizard_page.dart:529 -> 'استلام صيانة سريع',
+receiving_wizard_page.dart:536 -> label: const Text('تفريغ'),
+receiving_wizard_page.dart:564 -> label: const Text('إيميل وملاحظات'),
+receiving_wizard_page.dart:575 -> labelText: 'اسم العميل *',
+receiving_wizard_page.dart:589 -> labelText: 'رقم التليفون *',
+receiving_wizard_page.dart:611 -> 'البريد الإلكتروني (اختياري)',
+receiving_wizard_page.dart:626 -> labelText: 'ملاحظات العميل (اختياري)',
+receiving_wizard_page.dart:689 -> labelText: 'الماركة',
+receiving_wizard_page.dart:721 -> labelText: 'الموديل (يدوي)',
+receiving_wizard_page.dart:722 -> hintText: 'مثال: iPhone 13 Pro / A54',
+receiving_wizard_page.dart:735 -> labelText: 'اللون',
+receiving_wizard_page.dart:799 -> labelText: 'السيريال (اختياري)',
+receiving_wizard_page.dart:815 -> label: Text('باسوورد')),
+receiving_wizard_page.dart:819 -> value: 'pattern', label: Text('نمط')),
+receiving_wizard_page.dart:837 -> 'وصف / أرقام النمط (1-9)',
+receiving_wizard_page.dart:838 -> hintText: 'مثال: 1-4-7-8-9',
+receiving_wizard_page.dart:853 -> ? 'رمز PIN'
+receiving_wizard_page.dart:854 -> : 'كلمة السر',
+receiving_wizard_page.dart:874 -> 'وصف الحالة الظاهرية (خدوش / كسر...)',
+receiving_wizard_page.dart:882 -> tooltip: 'التقاط صورة بالكاميرا',
+receiving_wizard_page.dart:889 -> tooltip: 'اختيار صورة من الجهاز / الكمبيوتر',
+receiving_wizard_page.dart:974 -> label: const Text('عطل مخصص'),
+receiving_wizard_page.dart:1136 -> label: const Text('من المخزن'),
+receiving_wizard_page.dart:1140 -> 'اختياري — أي قطعة تختارها ستُخصم من مخزن الصيانة فوراً عند حفظ الإيصال',
+receiving_wizard_page.dart:1159 -> 'السعر: ${CurrencyFormatter.format(u.customerPartTotal)}',
+receiving_wizard_page.dart:1210 -> labelText: 'تكلفة الصيانة / المصنعية',
+receiving_wizard_page.dart:1211 -> suffixText: 'ج.م',
+receiving_wizard_page.dart:1227 -> labelText: 'العربون المدفوع',
+receiving_wizard_page.dart:1228 -> suffixText: 'ج.م',
+receiving_wizard_page.dart:1244 -> labelText: 'الخصم',
+receiving_wizard_page.dart:1245 -> suffixText: 'ج.م',
+receiving_wizard_page.dart:1263 -> labelText: 'الضمان (أيام)',
+receiving_wizard_page.dart:1277 -> labelText: 'ملاحظات داخلية للفني',
+receiving_wizard_page.dart:1300 -> label: 'الإجمالي',
+receiving_wizard_page.dart:1304 -> label: 'المدفوع',
+receiving_wizard_page.dart:1309 -> label: 'المتبقي',
+receiving_wizard_page.dart:1351 -> ? 'جاري الحفظ وطباعة الإيصال...'
+receiving_wizard_page.dart:1352 -> : 'حفظ وطباعة الإيصال فوراً (80mm)',
+receiving_wizard_page.dart:1486 -> 'تم حفظ وطباعة إيصال الاستلام بنجاح!',
+receiving_wizard_page.dart:1505 -> label: const Text('إعادة طباعة الإيصال 80mm'),
+receiving_wizard_page.dart:1515 -> label: const Text('تفاصيل الإيصال / إرسال واتساب'),
+receiving_wizard_page.dart:1524 -> label: const Text('استلام جهاز جديد'),
+receiving_wizard_page.dart:1532 -> child: const Text('الرجوع للرئيسية'),
+receiving_form_provider.dart:128 -> return parts.isEmpty ? 'جهاز غير محدد' : parts.join(' ');
+receiving_wizard_provider.dart:25 -> return 'العميل';
+receiving_wizard_provider.dart:27 -> return 'الجهاز';
+receiving_wizard_provider.dart:29 -> return 'المراجعة';
+receiving_wizard_provider.dart:142 -> errorMessage: 'الرجاء إكمال البيانات المطلوبة',
+receiving_wizard_provider.dart:192 -> errorMessage: 'فشل إنشاء الإيصال. حاول مرة أخرى.',
+receiving_wizard_provider.dart:212 -> notes: 'استخدام في إيصال ${created.receiptNumber}',
+receiving_wizard_provider.dart:228 -> debugPrint('فشل معالجة القطعة ${used.itemName}: $e');
+receiving_wizard_provider.dart:239 -> debugPrint('فشل تحديث ملخص الأرباح: $e');
+receiving_wizard_provider.dart:254 -> errorMessage: 'حدث خطأ غير متوقع. حاول مرة أخرى.',
+step_1_customer.dart:91 -> title: 'بيانات العميل',
+step_1_customer.dart:92 -> subtitle: 'الاسم ورقم التليفون مطلوبان',
+step_1_customer.dart:106 -> label: 'اسم العميل',
+step_1_customer.dart:107 -> hint: 'مثال: أحمد محمود',
+step_1_customer.dart:169 -> title: Text(item['customer_name'] ?? 'بدون اسم', style: const TextStyle(fontWeight: FontWeight.bold)),
+step_1_customer.dart:221 -> label: 'البريد الإلكتروني (اختياري)',
+step_1_customer.dart:244 -> label: 'ملاحظات العميل (اختياري)',
+step_1_customer.dart:245 -> hint: 'أي ملاحظات إضافية',
+step_1_customer.dart:271 -> 'لو العميل ده جه قبل كده، رقم التليفون هيساعدك تربط الإيصالات القديمة.',
+step_1_customer.dart:447 -> labelText: 'رقم التليفون',
+step_2_device.dart:35 -> _DeviceType(id: 'smartphone', label: 'موبايل', icon: Icons.smartphone),
+step_2_device.dart:36 -> _DeviceType(id: 'tablet', label: 'تابلت', icon: Icons.tablet_mac),
+step_2_device.dart:37 -> _DeviceType(id: 'laptop', label: 'لابتوب', icon: Icons.laptop_mac),
+step_2_device.dart:38 -> _DeviceType(id: 'smartwatch', label: 'ساعة', icon: Icons.watch),
+step_2_device.dart:39 -> _DeviceType(id: 'accessory', label: 'ملحق', icon: Icons.headphones),
+step_2_device.dart:40 -> _DeviceType(id: 'other', label: 'أخرى', icon: Icons.devices_other),
+step_2_device.dart:90 -> title: 'نوع الجهاز',
+step_2_device.dart:91 -> subtitle: 'اختر نوع الجهاز (مطلوب)',
+step_2_device.dart:111 -> title: 'تفاصيل الجهاز',
+step_2_device.dart:112 -> subtitle: 'الماركة والموديل (اختياري)',
+step_2_device.dart:122 -> label: 'الماركة',
+step_2_device.dart:137 -> label: 'الموديل',
+step_2_device.dart:172 -> label: 'السيريال',
+step_2_device.dart:187 -> label: 'اللون',
+step_2_device.dart:205 -> title: 'قفل الجهاز',
+step_2_device.dart:206 -> subtitle: 'نوع القفل المطلوب لفتح الجهاز',
+step_2_device.dart:224 -> label: 'صورة النمط (اسم الملف أو الرابط)',
+step_2_device.dart:238 -> ? 'رمز PIN (أرقام فقط)'
+step_2_device.dart:239 -> : 'كلمة السر (حروف وأرقام)',
+step_2_device.dart:258 -> title: 'حالة الجهاز الظاهرية',
+step_2_device.dart:259 -> subtitle: 'الخدوش أو الكسور (اختياري)',
+step_2_device.dart:265 -> label: 'وصف الحالة',
+step_2_device.dart:266 -> hint: 'خدوش، كسر شاشة، انبعاج...',
+step_2_device.dart:282 -> title: 'الأعطال',
+step_2_device.dart:283 -> subtitle: 'أضف عطل واحد على الأقل (مطلوب)',
+step_2_device.dart:286 -> label: 'إضافة عطل',
+step_2_device.dart:313 -> content: Text('العطل مضاف بالفعل'),
+step_2_device.dart:354 -> title: 'الملحقات',
+step_2_device.dart:355 -> subtitle: 'اللي العميل سلّمه مع الجهاز (اختياري)',
+step_2_device.dart:358 -> label: 'إضافة ملحق',
+step_2_device.dart:391 -> title: 'قطع الغيار المستخدمة',
+step_2_device.dart:392 -> subtitle: 'القطع اللي هتستخدمها من المخزن (اختياري)',
+step_2_device.dart:395 -> label: 'إضافة قطعة',
+step_2_device.dart:517 -> title: Text(editIndex == null ? 'إضافة عطل' : 'تعديل العطل'),
+step_2_device.dart:526 -> labelText: 'وصف العطل',
+step_2_device.dart:527 -> hintText: 'مثال: شاشة مكسورة',
+step_2_device.dart:535 -> labelText: 'تفاصيل (اختياري)',
+step_2_device.dart:543 -> labelText: 'التكلفة التقديرية (اختياري)',
+step_2_device.dart:552 -> title: const Text('حفظ في قائمة الأعطال السريعة'),
+step_2_device.dart:565 -> child: const Text('إلغاء'),
+step_2_device.dart:583 -> child: const Text('حفظ'),
+step_2_device.dart:612 -> content: Text('تعذر تحميل الإعدادات، لم يتم حفظ العطل في القائمة'),
+step_2_device.dart:628 -> content: Text('العطل موجود بالفعل في القائمة السريعة'),
+step_2_device.dart:655 -> ? 'تم حفظ العطل في القائمة السريعة'
+step_2_device.dart:656 -> : 'تعذر حفظ العطل، حاول مرة أخرى',
+step_2_device.dart:670 -> title: const Text('إضافة ملحق'),
+step_2_device.dart:675 -> labelText: 'اسم الملحق',
+step_2_device.dart:676 -> hintText: 'مثال: شاحن، سماعة، جراب',
+step_2_device.dart:682 -> child: const Text('إلغاء'),
+step_2_device.dart:690 -> child: const Text('حفظ'),
+step_2_device.dart:749 -> label: Text('نمط'),
+step_2_device.dart:754 -> label: Text('باسورد'),
+step_2_device.dart:1113 -> 'لم تُضف أي أعطال بعد',
+step_2_device.dart:1151 -> 'لا توجد ملحقات مسجّلة',
+step_2_device.dart:1190 -> 'لا توجد قطع غيار مستخدمة',
+step_2_device.dart:1344 -> 'سعر البيع للعميل: ${CurrencyFormatter.format(item.sellingPrice)}',
+step_2_device.dart:1419 -> hintText: 'ابحث في المخزون...',
+step_2_device.dart:1431 -> error: (err, _) => Center(child: Text('خطأ: $err')),
+step_2_device.dart:1440 -> child: Text('لا توجد قطع متاحة'),
+step_2_device.dart:1454 -> 'المتاح: ${item.quantity} | سعر البيع: ${CurrencyFormatter.format(item.sellingPrice)}',
+step_3_review.dart:18 -> /// - زر "حفظ الإيصال"
+step_3_review.dart:77 -> title: 'العميل',
+step_3_review.dart:81 -> _ReviewRow(label: 'الاسم', value: form.customerName),
+step_3_review.dart:83 -> label: 'التليفون',
+step_3_review.dart:89 -> label: 'الإيميل',
+step_3_review.dart:94 -> _ReviewRow(label: 'ملاحظات', value: form.customerNotes!),
+step_3_review.dart:102 -> title: 'الجهاز',
+step_3_review.dart:107 -> label: 'النوع',
+step_3_review.dart:111 -> _ReviewRow(label: 'الماركة', value: form.deviceBrand!),
+step_3_review.dart:113 -> _ReviewRow(label: 'الموديل', value: form.deviceModel!),
+step_3_review.dart:122 -> label: 'السيريال',
+step_3_review.dart:127 -> _ReviewRow(label: 'اللون', value: form.deviceColor!),
+step_3_review.dart:130 -> _ReviewRow(label: 'كلمة السر', value: form.devicePassword!),
+step_3_review.dart:134 -> label: 'حالة الجهاز',
+step_3_review.dart:144 -> title: 'الأعطال (${form.issues.length})',
+step_3_review.dart:149 -> 'لا توجد أعطال',
+step_3_review.dart:172 -> title: 'الملحقات (${form.accessories.length})',
+step_3_review.dart:200 -> title: 'الأولوية',
+step_3_review.dart:215 -> title: 'التسعير',
+step_3_review.dart:222 -> label: 'التكلفة التقديرية',
+step_3_review.dart:236 -> label: 'الخصم',
+step_3_review.dart:248 -> label: 'العربون',
+step_3_review.dart:268 -> title: 'الضمان والتسليم',
+step_3_review.dart:275 -> label: 'مدة الضمان (بالأيام)',
+step_3_review.dart:303 -> title: 'ملاحظات داخلية',
+step_3_review.dart:318 -> hintText: 'أي ملاحظات داخلية (مش هتظهر للعميل)',
+step_3_review.dart:368 -> 'بعد الحفظ، هيتم توليد رقم إيصال وتوكن تتبع تلقائياً.',
+step_3_review.dart:389 -> return 'موبايل';
+step_3_review.dart:391 -> return 'تابلت';
+step_3_review.dart:393 -> return 'لابتوب';
+step_3_review.dart:395 -> return 'ساعة';
+step_3_review.dart:397 -> return 'ملحق';
+step_3_review.dart:399 -> return 'أخرى';
+step_3_review.dart:711 -> suffixText: 'ج.م',
+step_3_review.dart:790 -> ? 'تاريخ التسليم المتوقع (اختياري)'
+step_3_review.dart:843 -> label: 'الإجمالي',
+step_3_review.dart:850 -> label: 'المدفوع (عربون)',
+step_3_review.dart:856 -> label: 'المتبقي',
+wizard_nav_buttons.dart:12 -> /// - زر "السابق" (يظهر من الخطوة 2)
+wizard_nav_buttons.dart:13 -> /// - زر "التالي" (يظهر في الخطوات 1-2)
+wizard_nav_buttons.dart:14 -> /// - زر "حفظ الإيصال" (يظهر في الخطوة 3)
+wizard_nav_buttons.dart:71 -> label: const Text('السابق'),
+wizard_nav_buttons.dart:110 -> ? 'جاري الحفظ...'
+wizard_nav_buttons.dart:111 -> : (isLast ? 'حفظ الإيصال' : 'التالي'),
+reports_page.dart:132 -> method.contains('محفظ')) {
+reports_page.dart:183 -> label: const Text('سجل المراقبة'),
+reports_page.dart:306 -> 'ملخص الأرباح الصافية وحركة الخزن والمحافظ',
+reports_page.dart:313 -> label: const Text('سجل المراقبة'),
+reports_page.dart:327 -> 'صافي ربح الصيانة',
+reports_page.dart:333 -> 'مبيعات الشهر',
+reports_page.dart:338 -> 'صافي ربح المبيعات',
+reports_page.dart:345 -> 'صافي الربح الإجمالي',
+reports_page.dart:365 -> 'كاش الدرج: ${CurrencyFormatter.formatCompact(_cashCollected)}',
+reports_page.dart:371 -> 'إنستاباي: ${CurrencyFormatter.formatCompact(_instaPayCollected)}',
+reports_page.dart:376 -> 'محافظ إلكترونية: ${CurrencyFormatter.formatCompact(_walletCollected)}',
+reports_page.dart:383 -> 'آجل عند العملاء: ${CurrencyFormatter.formatCompact(_creditRemaining)}',
+reports_page.dart:434 -> modeTitle = 'وضع التشغيل: المحافظ الإلكترونية فقط';
+reports_page.dart:435 -> modeDesc = 'اشتراكك يتيح الوصول لتقارير وحسابات المحافظ الإلكترونية فقط.';
+reports_page.dart:437 -> modeTitle = 'وضع التشغيل: محل مبيعات فقط';
+reports_page.dart:439 -> 'تم إخفاء تقارير الصيانة تلقائياً والتركيز على المبيعات والمصروفات.';
+reports_page.dart:441 -> modeTitle = 'وضع التشغيل: مركز صيانة فقط';
+reports_page.dart:442 -> modeDesc = 'تعرض هذه الشاشة إيرادات وأرباح الصيانة والمصروفات بالكامل.';
+reports_page.dart:444 -> modeTitle = 'وضع التشغيل: محل مبيعات فقط';
+reports_page.dart:446 -> 'تم إخفاء تقارير الصيانة تلقائياً والتركيز على المبيعات والمصروفات.';
+reports_page.dart:448 -> modeTitle = 'وضع التشغيل: مركز صيانة فقط';
+reports_page.dart:449 -> modeDesc = 'تعرض هذه الشاشة إيرادات وأرباح الصيانة والمصروفات بالكامل.';
+reports_page.dart:451 -> modeTitle = 'وضع التشغيل: مبيعات + صيانة (مدمجين)';
+reports_page.dart:452 -> modeDesc = 'أرباح الصيانة والمبيعات مدمجة في حساب صافي الربح العام.';
+reports_page.dart:454 -> modeTitle = 'وضع التشغيل: مبيعات + صيانة (منفصلين)';
+reports_page.dart:455 -> modeDesc = 'تقرير الصيانة مستقل تماماً ولا يُدمج في أرباح المبيعات.';
+reports_page.dart:497 -> Text('محدّد بالاشتراك', style: TextStyle(fontSize: 11)),
+expenses_pie_chart.dart:214 -> // إذا في فئات مخفية → "أخرى"
+scanner_page.dart:157 -> hintText: 'ضع الباركود أو QR داخل الإطار',
+scanner_page.dart:163 -> hintText: 'ضع الكود داخل الإطار',
+scanner_page.dart:231 -> tooltip: 'إغلاق',
+scanner_page.dart:236 -> widget.popOnDetect ? 'مسح الكود' : 'الماسح الضوئي',
+scanner_page.dart:254 -> tooltip: 'الفلاش',
+scanner_page.dart:295 -> 'وضع المسح: ${state.mode.labelAr}',
+scanner_page.dart:358 -> tooltip: 'تبديل الكاميرا',
+scanner_page.dart:391 -> 'تعذّر الوصول للكاميرا',
+scanner_page.dart:400 -> error.errorDetails?.message ?? 'تأكد من صلاحيات الكاميرا',
+scanner_page.dart:413 -> label: const Text('رجوع'),
+scanner_page.dart:503 -> title: 'تم العثور على إيصال',
+scanner_page.dart:508 -> _infoRow('العميل', r.customerName, scheme),
+scanner_page.dart:510 -> 'الجهاز',
+scanner_page.dart:514 -> _infoRow('الحالة', r.status.labelAr, scheme),
+scanner_page.dart:515 -> _infoRow('الإجمالي', '${r.total.toStringAsFixed(0)} ج.م', scheme),
+scanner_page.dart:520 -> label: const Text('فتح الإيصال'),
+scanner_page.dart:526 -> label: const Text('مسح جديد'),
+scanner_page.dart:541 -> title: 'تم العثور على قطعة',
+scanner_page.dart:546 -> _infoRow('الكمية', '${item.quantity}', scheme),
+scanner_page.dart:548 -> 'سعر البيع',
+scanner_page.dart:556 -> label: const Text('فتح القطعة'),
+scanner_page.dart:562 -> label: const Text('مسح جديد'),
+scanner_page.dart:579 -> title: errorMessage ?? 'لا توجد نتيجة',
+scanner_page.dart:587 -> label: const Text('مسح جديد'),
+scanner_provider.dart:37 -> return 'تلقائي';
+scanner_provider.dart:41 -> return 'رقم إيصال';
+scanner_provider.dart:43 -> return 'قطعة مخزون';
+scanner_provider.dart:77 -> return 'رقم إيصال';
+scanner_provider.dart:79 -> return 'رمز تتبع';
+scanner_provider.dart:81 -> return 'باركود مخزون';
+scanner_provider.dart:83 -> return 'غير معروف';
+scanner_provider.dart:228 -> errorMessage: 'حدث خطأ أثناء البحث',
+scanner_provider.dart:276 -> errorMessage: receipt == null ? 'لا يوجد إيصال بهذا الرقم' : null,
+scanner_provider.dart:287 -> errorMessage: receipt == null ? 'رمز تتبع غير صالح' : null,
+scanner_provider.dart:303 -> errorMessage: receipt == null ? 'لا يوجد إيصال بهذا IMEI' : null,
+scanner_provider.dart:319 -> errorMessage: item == null ? 'لا توجد قطعة بهذا الباركود' : null,
+scanner_provider.dart:326 -> errorMessage: 'نوع الكود غير معروف',
+scanner_provider.dart:337 -> errorMessage: 'خطأ في البحث',
+scanner_overlay.dart:20 -> this.hintText = 'ضع الكود داخل الإطار',
+app_settings.dart:34 -> static const String defaultWelcome = 'مرحباً {customer_name} 👋\n'
+app_settings.dart:35 -> 'شكراً لاختيارك {shop_name}.\n'
+app_settings.dart:36 -> 'تم استلام جهازك: {device_name}\n'
+app_settings.dart:37 -> 'رقم الإيصال: {receipt_number}\n'
+app_settings.dart:38 -> 'يمكنك متابعة حالة الجهاز عبر الرابط:\n'
+app_settings.dart:41 -> static const String defaultStatusUpdate = 'مرحباً {customer_name} 👋\n'
+app_settings.dart:42 -> 'تحديث بخصوص جهازك: {device_name}\n'
+app_settings.dart:43 -> 'الحالة الجديدة: {status}\n'
+app_settings.dart:44 -> 'رقم الإيصال: {receipt_number}\n'
+app_settings.dart:47 -> static const String defaultReady = 'مرحباً {customer_name} 👋\n'
+app_settings.dart:48 -> 'خبر سعيد! جهازك جاهز للاستلام ✅\n'
+app_settings.dart:49 -> 'الجهاز: {device_name}\n'
+app_settings.dart:50 -> 'المبلغ المطلوب: {amount}\n'
+app_settings.dart:51 -> 'رقم الإيصال: {receipt_number}\n'
+app_settings.dart:52 -> 'في انتظارك في {shop_name} 🏪';
+app_settings.dart:55 -> 'شكراً لتعاملك معنا {customer_name} 🙏\n'
+app_settings.dart:56 -> 'تم تسليم جهازك: {device_name}\n'
+app_settings.dart:57 -> 'نتمنى لك تجربة ممتازة!';
+app_settings.dart:59 -> static const String defaultReminder = 'مرحباً {customer_name} 👋\n'
+app_settings.dart:60 -> 'تذكير بخصوص جهازك: {device_name}\n'
+app_settings.dart:61 -> 'رقم الإيصال: {receipt_number}\n'
+app_settings.dart:62 -> 'في انتظارك في {shop_name} 🏪';
+app_settings.dart:64 -> static const String defaultWarranty = 'مرحباً {customer_name} 👋\n'
+app_settings.dart:65 -> 'ضمان جهازك: {device_name}\n'
+app_settings.dart:66 -> 'ينتهي في: {warranty_end}\n'
+app_settings.dart:67 -> 'رقم الإيصال: {receipt_number}';
+app_settings.dart:409 -> 'shop_name': shopName ?? 'الورشة',
+about_page.dart:58 -> title: const Text('حول التطبيق'),
+about_page.dart:84 -> context, 'معلومات التطبيق', Icons.info_outline),
+about_page.dart:91 -> _buildSectionTitle(context, 'روابط', Icons.link_outlined),
+about_page.dart:149 -> 'تكة - TAKKA',
+about_page.dart:159 -> 'نظام إدارة ورش صيانة الموبايل',
+about_page.dart:184 -> 'الإصدار $version ($buildNumber)',
+about_page.dart:224 -> label: 'اسم التطبيق',
+about_page.dart:225 -> value: _info?.appName ?? 'تكة - TAKKA',
+about_page.dart:252 -> label: 'المطور',
+about_page.dart:345 -> label: 'سياسة الخصوصية',
+about_page.dart:346 -> onTap: () => _showComingSoon(context, 'سياسة الخصوصية'),
+about_page.dart:352 -> label: 'شروط الاستخدام',
+about_page.dart:353 -> onTap: () => _showComingSoon(context, 'شروط الاستخدام'),
+about_page.dart:359 -> label: 'قيّم التطبيق',
+about_page.dart:360 -> onTap: () => _showComingSoon(context, 'تقييم التطبيق'),
+about_page.dart:366 -> label: 'تواصل معنا',
+about_page.dart:367 -> onTap: () => _showComingSoon(context, 'تواصل معنا'),
+about_page.dart:434 -> 'صُنع بحب في مصر 🇪🇬',
+backup_settings_page.dart:52 -> ok ? 'تم إنشاء النسخة السحابية ✅' : 'فشل إنشاء النسخة',
+backup_settings_page.dart:64 -> _showSnack('تم إنشاء نسخة محلية', isError: false);
+backup_settings_page.dart:66 -> _showSnack('فشل إنشاء النسخة المحلية', isError: true);
+backup_settings_page.dart:103 -> title: const Text('النسخ الاحتياطي'),
+backup_settings_page.dart:108 -> tooltip: 'تحديث',
+backup_settings_page.dart:140 -> 'المزامنة التلقائية',
+backup_settings_page.dart:151 -> 'إجراءات سريعة',
+backup_settings_page.dart:203 -> 'تفعيل النسخ التلقائي',
+backup_settings_page.dart:210 -> 'إنشاء نسخة تلقائياً حسب الجدول',
+backup_settings_page.dart:224 -> 'التكرار',
+backup_settings_page.dart:233 -> child: Text('يومياً'),
+backup_settings_page.dart:237 -> child: Text('أسبوعياً'),
+backup_settings_page.dart:241 -> child: Text('شهرياً'),
+backup_settings_page.dart:266 -> 'لتوفير بيانات الجوال',
+backup_settings_page.dart:288 -> 'المزامنة التلقائية ميزة قادمة في تحديث قريب',
+backup_settings_page.dart:339 -> 'عرض كل النسخ السحابية',
+backup_settings_page.dart:346 -> 'إدارة، تحميل، استرجاع، حذف',
+issue_templates_page.dart:15 -> appBar: AppBar(title: const Text('قائمة الأعطال السريعة')),
+issue_templates_page.dart:19 -> label: const Text('إضافة عطل'),
+issue_templates_page.dart:24 -> Center(child: Text('تعذر تحميل الأعطال: $error')),
+issue_templates_page.dart:29 -> child: Text('لا توجد أعطال محفوظة حتى الآن'),
+issue_templates_page.dart:45 -> ? Text('التكلفة التقديرية: ${item.estimatedCost}')
+issue_templates_page.dart:51 -> tooltip: 'تعديل',
+issue_templates_page.dart:61 -> tooltip: 'حذف',
+issue_templates_page.dart:98 -> title: Text(current == null ? 'إضافة عطل' : 'تعديل العطل'),
+issue_templates_page.dart:107 -> labelText: 'اسم العطل *',
+issue_templates_page.dart:116 -> labelText: 'الوصف (اختياري)',
+issue_templates_page.dart:127 -> labelText: 'التكلفة التقديرية (اختياري)',
+issue_templates_page.dart:137 -> child: const Text('إلغاء'),
+issue_templates_page.dart:147 -> const SnackBar(content: Text('اكتب اسم العطل أولاً')),
+issue_templates_page.dart:154 -> const SnackBar(content: Text('أدخل تكلفة صحيحة')),
+issue_templates_page.dart:170 -> child: const Text('حفظ'),
+issue_templates_page.dart:191 -> const SnackBar(content: Text('هذا العطل موجود بالفعل')),
+issue_templates_page.dart:211 -> saved ? 'تم حفظ العطل' : 'تعذر حفظ العطل، حاول مرة أخرى',
+issue_templates_page.dart:226 -> title: const Text('حذف العطل'),
+issue_templates_page.dart:227 -> content: Text('هل تريد حذف "${templates[index].title}" من القائمة؟'),
+issue_templates_page.dart:231 -> child: const Text('إلغاء'),
+issue_templates_page.dart:235 -> child: const Text('حذف'),
+issue_templates_page.dart:250 -> SnackBar(content: Text(saved ? 'تم حذف العطل' : 'تعذر حذف العطل')),
+language_settings_page.dart:30 -> title: const Text('اللغة'),
+language_settings_page.dart:69 -> title: 'العربية',
+language_settings_page.dart:70 -> subtitle: 'اللغة العربية (RTL)',
+language_settings_page.dart:134 -> ? 'تم التحويل إلى العربية'
+language_settings_page.dart:243 -> 'معاينة',
+language_settings_page.dart:287 -> isArabic ? 'مرحباً بك في TAKKA' : 'Welcome to TAKKA',
+language_settings_page.dart:297 -> ? 'نظام إدارة ورش صيانة الموبايل'
+language_settings_page.dart:316 -> child: Text(isArabic ? 'حفظ' : 'Save'),
+language_settings_page.dart:328 -> child: Text(isArabic ? 'إلغاء' : 'Cancel'),
+language_settings_page.dart:366 -> 'التغيير يتم فوراً — بدون الحاجة لإعادة تشغيل التطبيق',
+security_settings_page.dart:73 -> title: 'تعطيل قفل PIN',
+security_settings_page.dart:75 -> 'هل أنت متأكد؟ سيتم إلغاء قفل التطبيق بكلمة PIN وسيتم حذف الـ PIN الحالي.',
+security_settings_page.dart:76 -> confirmText: 'تعطيل',
+security_settings_page.dart:89 -> _showSnack('تم تعطيل قفل PIN', isError: false);
+security_settings_page.dart:91 -> _showSnack('فشل التعطيل', isError: true);
+security_settings_page.dart:94 -> _showSnack('فشل التعطيل', isError: true);
+security_settings_page.dart:109 -> reason: 'تأكيد تفعيل البصمة',
+security_settings_page.dart:125 -> value ? 'تم تفعيل البصمة' : 'تم تعطيل البصمة',
+security_settings_page.dart:129 -> _showSnack('فشل العملية', isError: true);
+security_settings_page.dart:158 -> child: const Text('إلغاء'),
+security_settings_page.dart:204 -> title: const Text('الأمان والخصوصية'),
+security_settings_page.dart:230 -> 'قفل التطبيق',
+security_settings_page.dart:241 -> 'البصمة / Face ID',
+security_settings_page.dart:281 -> 'حماية بياناتك بقفل PIN أو البصمة',
+security_settings_page.dart:325 -> 'تفعيل قفل PIN',
+security_settings_page.dart:345 -> 'تغيير PIN',
+security_settings_page.dart:396 -> 'تفعيل البصمة',
+security_settings_page.dart:404 -> ? 'فتح التطبيق ببصمة الإصبع / Face ID'
+security_settings_page.dart:405 -> : 'البصمة غير متاحة على هذا الجهاز',
+settings_page.dart:28 -> title: const Text('الإعدادات'),
+settings_page.dart:58 -> title: 'المحل والحساب',
+settings_page.dart:63 -> title: 'معلومات الورشة / المحل',
+settings_page.dart:64 -> subtitle: 'الاسم، الرقم، العنوان، والشعار',
+settings_page.dart:69 -> title: 'الاشتراك والتفعيل',
+settings_page.dart:70 -> subtitle: 'حالة الاشتراك والأيام المتبقية',
+settings_page.dart:75 -> title: 'فريق العمل ودعوات الموظفين',
+settings_page.dart:76 -> subtitle: 'إدارة دعوات الانضمام للورشة',
+settings_page.dart:81 -> title: 'إعدادات الواتساب',
+settings_page.dart:82 -> subtitle: 'الرقم وقوالب رسائل العملاء',
+settings_page.dart:93 -> title: 'التطبيق والبيانات',
+settings_page.dart:98 -> title: 'المظهر والثيم',
+settings_page.dart:99 -> subtitle: 'الألوان والوضع الفاتح / الداكن',
+settings_page.dart:104 -> title: 'اللغة',
+settings_page.dart:105 -> subtitle: 'العربية / English',
+settings_page.dart:111 -> title: 'الأمان والقفل',
+settings_page.dart:112 -> subtitle: 'رمز PIN والبصمة',
+settings_page.dart:118 -> title: 'النسخ الاحتياطي والمزامنة',
+settings_page.dart:119 -> subtitle: 'حفظ واستعادة بياناتك سحابياً',
+settings_page.dart:124 -> title: 'تحديث البرنامج',
+settings_page.dart:125 -> subtitle: 'التحقق من وجود إصدار جديد وتثبيته',
+settings_page.dart:136 -> title: 'الأدمن',
+settings_page.dart:141 -> title: 'لوحة تحكم الأدمن',
+settings_page.dart:142 -> subtitle: 'إدارة الورش، الاشتراكات، والأوضاع',
+settings_page.dart:156 -> title: 'تسجيل الخروج',
+settings_page.dart:251 -> : 'اسم الورشة غير محدد',
+settings_page.dart:264 -> : 'اضغط لتحديث بيانات الورشة',
+settings_page.dart:301 -> title: const Text('تسجيل الخروج'),
+settings_page.dart:303 -> 'هل أنت متأكد من تسجيل الخروج؟\n'
+settings_page.dart:304 -> 'ستحتاج لتسجيل الدخول مرة أخرى للوصول لبياناتك.',
+settings_page.dart:309 -> child: const Text('إلغاء'),
+settings_page.dart:314 -> label: const Text('تسجيل الخروج'),
+settings_page.dart:331 -> content: Text('فشل تسجيل الخروج: $e'),
+shop_info_page.dart:102 -> _showSnack('تم حفظ معلومات الورشة بنجاح ✅', isError: false);
+shop_info_page.dart:104 -> _showSnack('فشل الحفظ. حاول مرة أخرى.', isError: true);
+shop_info_page.dart:139 -> title: const Text('معلومات الورشة'),
+shop_info_page.dart:154 -> tooltip: 'حفظ',
+shop_info_page.dart:169 -> 'فشل تحميل البيانات: $e',
+shop_info_page.dart:202 -> label: 'اسم الورشة',
+shop_info_page.dart:203 -> hint: 'مثال: ورشة النور للصيانة',
+shop_info_page.dart:206 -> ? 'اسم الورشة مطلوب'
+shop_info_page.dart:214 -> label: 'تليفون الورشة',
+shop_info_page.dart:224 -> label: 'واتساب الورشة',
+shop_info_page.dart:228 -> helper: 'الرقم المستخدم في رسائل الواتساب للعملاء',
+shop_info_page.dart:235 -> label: 'عنوان الورشة',
+shop_info_page.dart:236 -> hint: 'المحافظة، المدينة، الشارع...',
+shop_info_page.dart:245 -> label: 'رابط الشعار (URL)',
+shop_info_page.dart:249 -> helper: 'رفع صورة مباشر قادم قريباً — استخدم رابط مؤقتاً',
+shop_info_page.dart:271 -> label: Text(_isSaving ? 'جارٍ الحفظ...' : 'حفظ'),
+shop_info_page.dart:316 -> 'هذه البيانات تظهر في الفواتير ورسائل الواتساب للعملاء',
+subscription_settings_page.dart:39 -> : 'غير محدد');
+subscription_settings_page.dart:47 -> : 'غير محدد'));
+subscription_settings_page.dart:67 -> content: Text('تعذر فتح واتساب. تواصل على الرقم: 01038084846'),
+subscription_settings_page.dart:89 -> ? 'تم تفعيل اشتراكك بنجاح! جاري الدخول...'
+subscription_settings_page.dart:90 -> : 'لا يزال الاشتراك غير مفعّل. تواصل معنا عبر واتساب للتفعيل.',
+subscription_settings_page.dart:111 -> title: const Text('الاشتراك'),
+subscription_settings_page.dart:169 -> label: const Text('تفعيل عبر واتساب'),
+subscription_settings_page.dart:191 -> label: const Text('تحديث'),
+subscription_settings_page.dart:202 -> 'الأنظمة والأوضاع المتاحة',
+subscription_settings_page.dart:222 -> label: const Text('تسجيل الخروج'),
+subscription_settings_page.dart:266 -> ? 'انتهت الفترة التجريبية / الاشتراك'
+subscription_settings_page.dart:267 -> : 'تم إيقاف الحساب مؤقتاً',
+subscription_settings_page.dart:277 -> 'للاستمرار في استخدام تطبيق تكة (TAKKA) وفتح كافة بياناتك بأمان، '
+subscription_settings_page.dart:278 -> 'يرجى التواصل معنا عبر واتساب لتفعيل اشتراكك واختيار الباقة المناسبة لمحلك أو ورشتك.',
+subscription_settings_page.dart:311 -> statusText = 'غير محدد';
+subscription_settings_page.dart:315 -> statusText = 'موقوف';
+subscription_settings_page.dart:319 -> statusText = 'منتهي';
+subscription_settings_page.dart:323 -> statusText = 'قريب الانتهاء';
+subscription_settings_page.dart:327 -> statusText = 'نشط';
+subscription_settings_page.dart:377 -> tenant?.name ?? 'الخطة الحالية',
+subscription_settings_page.dart:435 -> 'تاريخ الانتهاء',
+subscription_settings_page.dart:463 -> isExpired ? 'انتهى الاشتراك' : 'متبقي $daysLeft يوم',
+subscription_settings_page.dart:499 -> 'وضع الصيانة فقط',
+subscription_settings_page.dart:500 -> 'استلام الأجهزة، تتبع الأعطال، مخزن قطع الغيار، وتقارير الصيانة.',
+subscription_settings_page.dart:505 -> 'وضع المبيعات فقط',
+subscription_settings_page.dart:506 -> 'بيع وشراء الأجهزة الجديدة والمستعملة، الإكسسوارات، والكاشير (POS).',
+subscription_settings_page.dart:511 -> 'الصيانة والمبيعات (منفصلين)',
+subscription_settings_page.dart:512 -> 'كل قسم له شاشاته وحساباته ومخزنه المستقل داخل نفس التطبيق.',
+subscription_settings_page.dart:517 -> 'الصيانة والمبيعات (مدمجين)',
+subscription_settings_page.dart:518 -> 'كل عمليات المحل والورشة في مكان واحد وحسابات موحّدة.',
+subscription_settings_page.dart:523 -> 'المحافظ الإلكترونية (مستقل)',
+subscription_settings_page.dart:524 -> 'إدارة فودافون كاش، إنستاباي، ومكن فوري. متاح إضافته مع أي خطة.',
+subscription_settings_page.dart:618 -> 'يتم تحديد سعر الاشتراك عبر واتساب (01038084846) حسب الأوضاع المختارة وحجم المحل/الورشة، ويُفعّل الحساب فوراً بعد التأكيد.',
+subscription_settings_page.dart:658 -> if (plan == null) return 'فترة تجريبية';
+subscription_settings_page.dart:661 -> return 'فترة تجريبية (شهر مجاني)';
+subscription_settings_page.dart:663 -> return 'أساسية (Basic)';
+subscription_settings_page.dart:665 -> return 'احترافية (Pro)';
+subscription_settings_page.dart:667 -> return 'متقدمة (Enterprise)';
+subscription_settings_page.dart:672 -> if (d == null) return 'غير محدد';
+theme_settings_page.dart:24 -> title: const Text('المظهر والثيم'),
+theme_settings_page.dart:28 -> tooltip: 'إعادة للافتراضي',
+theme_settings_page.dart:40 -> const _SectionTitle(title: 'وضع العرض'),
+theme_settings_page.dart:46 -> label: Text('فاتح'),
+theme_settings_page.dart:51 -> label: Text('داكن'),
+theme_settings_page.dart:56 -> label: Text('تلقائي'),
+theme_settings_page.dart:66 -> const _SectionTitle(title: 'اللون الأساسي'),
+theme_settings_page.dart:146 -> const _SectionTitle(title: 'حجم الخط'),
+theme_settings_page.dart:163 -> const _SectionTitle(title: 'شكل الحواف'),
+theme_settings_page.dart:190 -> title: const Text('إعادة للافتراضي'),
+theme_settings_page.dart:192 -> const Text('هل أنت متأكد من إعادة كل إعدادات المظهر للافتراضي؟'),
+theme_settings_page.dart:196 -> child: const Text('إلغاء'),
+theme_settings_page.dart:200 -> child: const Text('إعادة'),
+whatsapp_settings_page.dart:75 -> 'welcome': 'رسالة الترحيب',
+whatsapp_settings_page.dart:76 -> 'statusUpdate': 'تحديث الحالة',
+whatsapp_settings_page.dart:77 -> 'ready': 'الجهاز جاهز',
+whatsapp_settings_page.dart:78 -> 'delivered': 'تم التسليم',
+whatsapp_settings_page.dart:79 -> 'reminder': 'تذكير',
+whatsapp_settings_page.dart:80 -> 'warranty': 'الضمان',
+whatsapp_settings_page.dart:149 -> _showSnack('تم حفظ إعدادات الواتساب ✅', isError: false);
+whatsapp_settings_page.dart:151 -> _showSnack('فشل الحفظ. حاول مرة أخرى.', isError: true);
+whatsapp_settings_page.dart:181 -> _showSnack('تم استرجاع القالب الافتراضي', isError: false);
+whatsapp_settings_page.dart:215 -> child: const Text('إغلاق'),
+whatsapp_settings_page.dart:225 -> '{customer_name}': 'أحمد محمد',
+whatsapp_settings_page.dart:226 -> '{shop_name}': 'ورشة النور',
+whatsapp_settings_page.dart:230 -> '{status}': 'قيد الإصلاح',
+whatsapp_settings_page.dart:231 -> '{notes}': 'تم استبدال الشاشة',
+whatsapp_settings_page.dart:276 -> title: const Text('إعدادات الواتساب'),
+whatsapp_settings_page.dart:291 -> tooltip: 'حفظ',
+whatsapp_settings_page.dart:302 -> error: (e, _) => Center(child: Text('فشل التحميل: $e')),
+whatsapp_settings_page.dart:327 -> _sectionTitle(context, 'رقم الواتساب', Icons.chat),
+whatsapp_settings_page.dart:333 -> labelText: 'رقم واتساب الورشة',
+whatsapp_settings_page.dart:335 -> helperText: 'يُستخدم في زر "إرسال واتساب" من صفحة الإيصال',
+whatsapp_settings_page.dart:349 -> 'قوالب الرسائل',
+whatsapp_settings_page.dart:381 -> label: Text(_isSaving ? 'جارٍ الحفظ...' : 'حفظ'),
+whatsapp_settings_page.dart:496 -> label: const Text('استرجاع الافتراضي'),
+whatsapp_settings_page.dart:507 -> label: const Text('معاينة'),
+whatsapp_settings_page.dart:584 -> 'النصوص بين { } يتم استبدالها تلقائياً ببيانات العميل والجهاز',
+settings_tile.dart:54 -> /// شارة صغيرة (مثلاً "جديد" أو عدد)
+staff_member.dart:33 -> return 'راتب شهري ثابت';
+staff_member.dart:35 -> return 'راتب أسبوعي';
+staff_member.dart:37 -> return 'نظام اليومية الثابتة';
+staff_member.dart:39 -> return 'بالقطعة / فريلانسر';
+staff_member.dart:41 -> return 'سحب / عجز من الخزنة';
+staff_member.dart:48 -> return 'شهري';
+staff_member.dart:50 -> return 'أسبوعي';
+staff_member.dart:52 -> return 'يومية';
+staff_member.dart:54 -> return 'بالقطعة';
+staff_member.dart:56 -> return 'سحب/عجز';
+daily_attendance_payroll_page.dart:40 -> if (user == null) throw 'غير مسجل دخول';
+daily_attendance_payroll_page.dart:49 -> throw 'لم يتم العثور على بيانات المركز';
+daily_attendance_payroll_page.dart:78 -> SnackBar(content: Text('خطأ: $e'), backgroundColor: Colors.red),
+daily_attendance_payroll_page.dart:96 -> return (member['full_name'] ?? 'فني').toString();
+daily_attendance_payroll_page.dart:157 -> ? 'يومية حضور مدفوعة - $name ($dateStr)'
+daily_attendance_payroll_page.dart:158 -> : 'تسجيل حضور يومية - $name ($dateStr)',
+daily_attendance_payroll_page.dart:172 -> ? 'تم تسجيل حضور $name وصرف يوميته (${CurrencyFormatter.format(rate)})'
+daily_attendance_payroll_page.dart:173 -> : 'تم تسجيل حضور $name ليوم $dateStr',
+daily_attendance_payroll_page.dart:181 -> SnackBar(content: Text('خطأ: $e'), backgroundColor: Colors.red),
+daily_attendance_payroll_page.dart:208 -> ? 'تصفية مستحقات: $name'
+daily_attendance_payroll_page.dart:209 -> : 'تسجيل سلفة / صرف نقدي: $name',
+daily_attendance_payroll_page.dart:219 -> labelText: 'المبلغ المصروف (ج.م) *',
+daily_attendance_payroll_page.dart:227 -> labelText: 'طريقة الصرف',
+daily_attendance_payroll_page.dart:232 -> value: 'cash', child: Text('نقداً من الدرج')),
+daily_attendance_payroll_page.dart:234 -> value: 'mobileWallet', child: Text('محفظة إلكترونية')),
+daily_attendance_payroll_page.dart:237 -> child: Text('تحويل بنكي / إنستاباي')),
+daily_attendance_payroll_page.dart:247 -> labelText: 'ملاحظة (اختياري)',
+daily_attendance_payroll_page.dart:256 -> child: const Text('إلغاء'),
+daily_attendance_payroll_page.dart:260 -> child: Text(isSettlement ? 'صرف وتقفيل' : 'حفظ السلفة'),
+daily_attendance_payroll_page.dart:275 -> ? 'تقفيل مستحقات يومية - $name'
+daily_attendance_payroll_page.dart:276 -> : 'سلفة / صرف نقدي - $name';
+daily_attendance_payroll_page.dart:295 -> 'تم تسجيل صرف ${CurrencyFormatter.format(amount)} لـ $name وترحيله للمصروفات',
+daily_attendance_payroll_page.dart:303 -> SnackBar(content: Text('خطأ: $e'), backgroundColor: Colors.red),
+daily_attendance_payroll_page.dart:328 -> title: const Text('الحضور اليومي ويومية الفنيين'),
+daily_attendance_payroll_page.dart:336 -> tooltip: 'تحديث',
+daily_attendance_payroll_page.dart:346 -> child: Text('لا يوجد فنيين أو موظفين نشطين حالياً'),
+daily_attendance_payroll_page.dart:409 -> 'قيمة اليومية: ${CurrencyFormatter.format(rate)}',
+daily_attendance_payroll_page.dart:432 -> ? 'حاضر ($dateStr)'
+daily_attendance_payroll_page.dart:433 -> : 'لم يسجل حضور',
+daily_attendance_payroll_page.dart:458 -> _miniStat('أيام الشهر', '$daysCount يوم'),
+daily_attendance_payroll_page.dart:460 -> 'إجمالي المستحق',
+daily_attendance_payroll_page.dart:465 -> 'سلف/مدفوع',
+daily_attendance_payroll_page.dart:469 -> 'الصافي المتبقي',
+daily_attendance_payroll_page.dart:489 -> label: const Text('تسجيل حضور'),
+daily_attendance_payroll_page.dart:498 -> label: const Text('حضور + صرف اليومية'),
+daily_attendance_payroll_page.dart:504 -> label: const Text('سلفة'),
+daily_attendance_payroll_page.dart:516 -> 'تقفيل (${CurrencyFormatter.formatCompact(netDue)})',
+staff_form_page.dart:138 -> _isEditing ? 'تعديل الموظف' : 'موظف جديد',
+staff_form_page.dart:150 -> _SectionTitle(title: 'المعلومات الأساسية', scheme: scheme),
+staff_form_page.dart:155 -> label: 'الاسم الكامل *',
+staff_form_page.dart:156 -> hint: 'مثال: أحمد محمود',
+staff_form_page.dart:161 -> (v == null || v.trim().isEmpty) ? 'الاسم مطلوب' : null,
+staff_form_page.dart:167 -> label: 'الاسم بالعربي (اختياري)',
+staff_form_page.dart:168 -> hint: 'مثال: أحمد محمود',
+staff_form_page.dart:178 -> _SectionTitle(title: 'بيانات التواصل', scheme: scheme),
+staff_form_page.dart:183 -> label: 'رقم التليفون',
+staff_form_page.dart:196 -> label: 'البريد الإلكتروني',
+staff_form_page.dart:209 -> _SectionTitle(title: 'الدور الوظيفي *', scheme: scheme),
+staff_form_page.dart:223 -> title: 'نظام الراتب والمحاسبة (5 أنظمة)', scheme: scheme),
+staff_form_page.dart:248 -> label: 'تاريخ التعيين (اختياري)',
+staff_form_page.dart:261 -> title: 'صلاحيات الموظف (للأونر فقط)', scheme: scheme),
+staff_form_page.dart:269 -> _SectionTitle(title: 'ملاحظات', scheme: scheme),
+staff_form_page.dart:274 -> label: 'ملاحظات (اختياري)',
+staff_form_page.dart:275 -> hint: 'أي تفاصيل إضافية عن الاتفاق أو المواعيد',
+staff_form_page.dart:309 -> ? 'جاري الحفظ...'
+staff_form_page.dart:310 -> : (_isEditing ? 'حفظ التعديلات' : 'إضافة الموظف'),
+staff_form_page.dart:345 -> 'اختر طريقة محاسبة الموظف / الفني:',
+staff_form_page.dart:374 -> return 'الراتب الشهري الثابت (ج.م)';
+staff_form_page.dart:376 -> return 'الأجر الأسبوعي (ج.م)';
+staff_form_page.dart:378 -> return 'قيمة اليومية الواحدة (ج.م)';
+staff_form_page.dart:380 -> return 'قيمة القطعة الافتراضية (ج.م)';
+staff_form_page.dart:382 -> return 'الحد الأقصى للسحب النقدي (اختياري)';
+staff_form_page.dart:389 -> return 'مثال: 6000';
+staff_form_page.dart:391 -> return 'مثال: 1500';
+staff_form_page.dart:393 -> return 'مثال: 250';
+staff_form_page.dart:395 -> return 'مثال: 100';
+staff_form_page.dart:397 -> return 'مثال: 3000';
+staff_form_page.dart:423 -> 'صلاحيات الموظفين محمية — الأونر (المالك) فقط هو من يمكنه عرض أو تعديل صلاحيات الموظفين.',
+staff_form_page.dart:464 -> 'تحكم الأونر في صلاحيات هذا الموظف:',
+staff_form_page.dart:472 -> const Text('تحديد الكل', style: TextStyle(fontSize: 11)),
+staff_form_page.dart:479 -> 'إدارة الصيانة والاستلام والتسليم',
+staff_form_page.dart:480 -> 'إنشاء إيصالات صيانة وتحديث حالتها وتسليمها',
+staff_form_page.dart:485 -> 'إدارة المبيعات والكاشير (POS)',
+staff_form_page.dart:486 -> 'البيع المباشر وإصدار فواتير المبيعات',
+staff_form_page.dart:491 -> 'إدارة المخزن وقطع الغيار',
+staff_form_page.dart:492 -> 'إضافة وتعديل الأصناف والكميات',
+staff_form_page.dart:497 -> 'إدارة اليومية والخزن والتحصيل',
+staff_form_page.dart:498 -> 'تسجيل حركات الخزنة والمحافظ والتحويلات',
+staff_form_page.dart:503 -> 'إدارة المصروفات',
+staff_form_page.dart:504 -> 'تسجيل مصروفات المحل والورشة',
+staff_form_page.dart:509 -> 'منح خصومات للعملاء',
+staff_form_page.dart:510 -> 'إمكانية عمل خصم على الفاتورة أو الصيانة',
+staff_form_page.dart:515 -> 'إدارة الموردين وفواتير الشراء',
+staff_form_page.dart:516 -> 'إضافة موردين وتسجيل مشتريات',
+staff_form_page.dart:521 -> 'الاطلاع على التقارير والأرباح',
+staff_form_page.dart:522 -> 'رؤية صافي الربح والإيرادات والإحصائيات',
+staff_form_page.dart:527 -> 'إدارة الموظفين والرواتب',
+staff_form_page.dart:528 -> 'إضافة موظفين وتسجيل يوميات وسلف',
+staff_form_page.dart:533 -> 'تعديل إعدادات النظام',
+staff_form_page.dart:534 -> 'تغيير بيانات المحل وأوضاع التشغيل',
+staff_form_page.dart:560 -> ? 'تم تعديل بيانات وصلاحيات الموظف ✅'
+staff_form_page.dart:561 -> : 'تم إضافة الموظف بنجاح ✅'),
+staff_form_page.dart:572 -> content: Text(error ?? 'فشل الحفظ'),
+staff_form_page.dart:785 -> 'الحالة',
+staff_form_page.dart:793 -> value ? 'الموظف نشط' : 'الموظف معطّل',
+staff_list_page.dart:54 -> 'الموظفين والفنيين',
+staff_list_page.dart:61 -> label: const Text('الحضور واليومية'),
+staff_list_page.dart:64 -> tooltip: 'تحديث',
+staff_list_page.dart:98 -> 'سجل الحضور اليومي وتقفيل يومية الفنيين',
+staff_list_page.dart:102 -> 'تسجيل حضور اليوم بضغطة + تسجيل السلف وتصفية صافي المستحق',
+staff_list_page.dart:143 -> label: const Text('موظف / فني جديد'),
+staff_list_page.dart:205 -> title: const Text('عرض التفاصيل'),
+staff_list_page.dart:210 -> title: const Text('تعديل'),
+staff_list_page.dart:221 -> member.isActive ? 'تعطيل' : 'تفعيل',
+staff_list_page.dart:228 -> title: const Text('حذف'),
+staff_list_page.dart:257 -> title: const Text('حذف الموظف؟'),
+staff_list_page.dart:259 -> 'هل أنت متأكد من حذف "${member.displayName()}"؟',
+staff_list_page.dart:264 -> child: const Text('إلغاء'),
+staff_list_page.dart:269 -> child: const Text('حذف'),
+staff_list_page.dart:283 -> content: Text(ok ? 'تم الحذف' : 'فشل الحذف'),
+staff_list_page.dart:315 -> label: 'الموظفين',
+staff_list_page.dart:329 -> label: 'نشطين',
+staff_list_page.dart:343 -> label: 'رواتب أساسية',
+staff_list_page.dart:425 -> hasFilters ? 'مفيش نتائج للفلتر الحالي' : 'مفيش موظفين لسه',
+staff_list_page.dart:436 -> ? 'جرب تغير الفلتر أو امسحه'
+staff_list_page.dart:437 -> : 'ابدأ بإضافة أول موظف أو فني',
+staff_list_page.dart:450 -> label: const Text('مسح الفلاتر'),
+staff_list_page.dart:456 -> label: const Text('موظف جديد'),
+staff_list_page.dart:492 -> label: const Text('حاول تاني'),
+staff_detail_provider.dart:74 -> errorMessage: 'الموظف غير موجود',
+staff_detail_provider.dart:83 -> errorMessage: 'فشل تحميل الموظف',
+staff_detail_provider.dart:109 -> errorMessage: 'فشل تحديث الموظف',
+staff_detail_provider.dart:119 -> errorMessage: 'فشل تحديث الموظف',
+staff_detail_provider.dart:136 -> errorMessage: 'فشل تحديث الحالة',
+staff_detail_provider.dart:147 -> errorMessage: 'فشل تحديث الحالة',
+staff_detail_provider.dart:164 -> errorMessage: 'فشل تغيير الدور',
+staff_detail_provider.dart:175 -> errorMessage: 'فشل تغيير الدور',
+staff_detail_provider.dart:195 -> errorMessage: 'فشل تحديث الصلاحيات',
+staff_detail_provider.dart:206 -> errorMessage: 'فشل تحديث الصلاحيات',
+staff_form_provider.dart:133 -> errorMessage: 'الموظف غير موجود',
+staff_form_provider.dart:159 -> errorMessage: 'فشل تحميل بيانات الموظف',
+staff_form_provider.dart:216 -> errorMessage: 'الرجاء إدخال الاسم + (رقم التليفون أو الإيميل)',
+staff_form_provider.dart:251 -> errorMessage: 'فشل الحفظ — حاول مرة أخرى',
+staff_form_provider.dart:266 -> errorMessage: 'حدث خطأ غير متوقع',
+staff_list_provider.dart:82 -> errorMessage: 'فشل تحميل الموظفين',
+staff_card.dart:100 -> 'معطّل',
+staff_card.dart:155 -> tooltip: 'تعديل صلاحيات الموظف (للأونر فقط)',
+staff_card.dart:273 -> title: Text('صلاحيات: ${member.displayName()}'),
+staff_card.dart:280 -> tile('الصيانة والاستلام والتسليم', perms.canManageReceipts,
+staff_card.dart:282 -> tile('المبيعات والكاشير (POS)', perms.canManageSales,
+staff_card.dart:284 -> tile('المخزن وقطع الغيار', perms.canManageInventory,
+staff_card.dart:286 -> tile('اليومية والخزن والتحصيل', perms.canManageLedger,
+staff_card.dart:288 -> tile('المصروفات', perms.canManageExpenses,
+staff_card.dart:290 -> tile('منح خصومات للعملاء', perms.canGiveDiscounts,
+staff_card.dart:292 -> tile('الموردين والمشتريات', perms.canManageSuppliers,
+staff_card.dart:294 -> tile('التقارير والأرباح', perms.canViewReports,
+staff_card.dart:296 -> tile('إدارة الموظفين والرواتب', perms.canManageStaff,
+staff_card.dart:298 -> tile('تعديل الإعدادات', perms.canManageSettings,
+staff_card.dart:307 -> child: const Text('إلغاء'),
+staff_card.dart:311 -> child: const Text('حفظ الصلاحيات'),
+staff_card.dart:330 -> content: Text('تم تحديث صلاحيات ${member.displayName()} ✅'),
+staff_filters_bar.dart:67 -> hintText: 'ابحث بالاسم، التليفون، الإيميل',
+staff_filters_bar.dart:137 -> label: 'النشطين',
+staff_filters_bar.dart:177 -> 'مسح',
+staff_filters_bar.dart:215 -> label: 'الكل',
+staff_filters_bar.dart:461 -> tooltip: 'ترتيب',
+staff_filters_bar.dart:465 -> _sortItem(StaffSortBy.name, 'الاسم', Icons.sort_by_alpha),
+staff_filters_bar.dart:466 -> _sortItem(StaffSortBy.role, 'الدور', Icons.badge_outlined),
+staff_filters_bar.dart:469 -> 'تاريخ التعيين',
+staff_filters_bar.dart:472 -> _sortItem(StaffSortBy.salary, 'الراتب', Icons.attach_money),
+staff_filters_bar.dart:547 -> return 'الاسم';
+staff_filters_bar.dart:549 -> return 'الدور';
+staff_filters_bar.dart:551 -> return 'التعيين';
+staff_filters_bar.dart:553 -> return 'الراتب';
+staff_filters_bar.dart:555 -> return 'الأحدث';
+supplier.dart:39 -> return 'في انتظار الدفع';
+supplier.dart:41 -> return 'مدفوع جزئياً';
+supplier.dart:43 -> return 'مدفوع';
+supplier.dart:45 -> return 'متأخر';
+supplier.dart:47 -> return 'ملغي';
+supplier.dart:99 -> return 'في انتظار الموافقة';
+supplier.dart:101 -> return 'تمت الموافقة';
+supplier.dart:103 -> return 'تم الاستلام';
+supplier.dart:105 -> return 'مرفوض';
+supplier.dart:147 -> return 'نقداً';
+supplier.dart:149 -> return 'تحويل بنكي';
+supplier.dart:151 -> return 'بطاقة ائتمانية';
+supplier.dart:153 -> return 'محفظة إلكترونية';
+supplier.dart:155 -> return 'شيك';
+supplier.dart:157 -> return 'أخرى';
+suppliers_list_page.dart:47 -> 'الموردين',
+suppliers_list_page.dart:52 -> tooltip: 'تحديث',
+suppliers_list_page.dart:97 -> label: const Text('مورد جديد'),
+suppliers_list_page.dart:159 -> title: const Text('عرض التفاصيل'),
+suppliers_list_page.dart:164 -> title: const Text('تعديل'),
+suppliers_list_page.dart:174 -> supplier.isActive ? 'تعطيل' : 'تفعيل',
+suppliers_list_page.dart:180 -> title: const Text('حذف'),
+suppliers_list_page.dart:209 -> title: const Text('حذف المورد؟'),
+suppliers_list_page.dart:211 -> 'هل أنت متأكد من حذف "${supplier.name}"؟ '
+suppliers_list_page.dart:212 -> 'سيتم حذف كل الفواتير والمدفوعات المرتبطة.',
+suppliers_list_page.dart:217 -> child: const Text('إلغاء'),
+suppliers_list_page.dart:222 -> child: const Text('حذف'),
+suppliers_list_page.dart:237 -> content: Text(ok ? 'تم الحذف' : 'فشل الحذف'),
+suppliers_list_page.dart:273 -> label: 'موردين',
+suppliers_list_page.dart:287 -> label: 'مستحق',
+suppliers_list_page.dart:301 -> label: 'دفعات',
+suppliers_list_page.dart:387 -> hasFilters ? 'مفيش نتائج للفلتر الحالي' : 'مفيش موردين لسه',
+suppliers_list_page.dart:397 -> hasFilters ? 'جرب تغير الفلتر أو امسحه' : 'ابدأ بإضافة أول مورد',
+suppliers_list_page.dart:410 -> label: const Text('مسح الفلاتر'),
+suppliers_list_page.dart:416 -> label: const Text('مورد جديد'),
+suppliers_list_page.dart:456 -> label: const Text('حاول تاني'),
+supplier_detail_page.dart:60 -> state.supplier?.name ?? 'تفاصيل المورد',
+supplier_detail_page.dart:68 -> tooltip: 'تعديل',
+supplier_detail_page.dart:76 -> tooltip: 'تحديث',
+supplier_detail_page.dart:88 -> text: 'الفواتير (${state.invoices.length})',
+supplier_detail_page.dart:92 -> text: 'المدفوعات (${state.payments.length})',
+supplier_detail_page.dart:96 -> text: 'المرتجعات (${state.returns.length})',
+supplier_detail_page.dart:108 -> ? 'فاتورة جديدة'
+supplier_detail_page.dart:110 -> ? 'تسجيل دفعة'
+supplier_detail_page.dart:111 -> : 'مرتجع جديد',
+supplier_detail_page.dart:147 -> const Text('فاتورة جديدة (آجل)',
+supplier_detail_page.dart:158 -> labelText: 'إجمالي الفاتورة *',
+supplier_detail_page.dart:159 -> suffixText: 'ج.م',
+supplier_detail_page.dart:167 -> labelText: 'رقم الفاتورة / البيان (اختياري)',
+supplier_detail_page.dart:175 -> labelText: 'ملاحظات (اختياري)',
+supplier_detail_page.dart:182 -> label: const Text('حفظ الفاتورة'),
+supplier_detail_page.dart:227 -> const Text('تسجيل دفعة للمورد',
+supplier_detail_page.dart:238 -> labelText: 'مبلغ الدفعة *',
+supplier_detail_page.dart:239 -> suffixText: 'ج.م',
+supplier_detail_page.dart:247 -> labelText: 'ملاحظات (اختياري)',
+supplier_detail_page.dart:254 -> label: const Text('حفظ الدفعة'),
+supplier_detail_page.dart:281 -> String reason = 'تالف';
+supplier_detail_page.dart:298 -> const Text('مرتجع جديد للمورد',
+supplier_detail_page.dart:305 -> label: const Text('تالف'),
+supplier_detail_page.dart:306 -> selected: reason == 'تالف',
+supplier_detail_page.dart:307 -> onSelected: (_) => setSheetState(() => reason = 'تالف'),
+supplier_detail_page.dart:313 -> label: const Text('غير مرغوب'),
+supplier_detail_page.dart:314 -> selected: reason == 'غير مرغوب',
+supplier_detail_page.dart:316 -> setSheetState(() => reason = 'غير مرغوب'),
+supplier_detail_page.dart:330 -> labelText: 'قيمة المرتجع *',
+supplier_detail_page.dart:331 -> suffixText: 'ج.م',
+supplier_detail_page.dart:339 -> labelText: 'ملاحظات (اختياري)',
+supplier_detail_page.dart:346 -> label: const Text('حفظ المرتجع'),
+supplier_detail_page.dart:388 -> state.errorMessage ?? 'خطأ',
+supplier_detail_page.dart:398 -> label: const Text('حاول تاني'),
+supplier_detail_page.dart:408 -> return const Center(child: Text('لا توجد بيانات'));
+supplier_detail_page.dart:548 -> title: 'مفيش فواتير',
+supplier_detail_page.dart:549 -> subtitle: 'ابدأ بإضافة فاتورة جديدة',
+supplier_detail_page.dart:550 -> actionLabel: 'فاتورة جديدة',
+supplier_detail_page.dart:591 -> title: 'مفيش مدفوعات',
+supplier_detail_page.dart:592 -> subtitle: 'ابدأ بتسجيل دفعة',
+supplier_detail_page.dart:593 -> actionLabel: 'تسجيل دفعة',
+supplier_detail_page.dart:631 -> title: 'مفيش مرتجعات',
+supplier_detail_page.dart:632 -> subtitle: 'ابدأ بإنشاء مرتجع',
+supplier_detail_page.dart:633 -> actionLabel: 'مرتجع جديد',
+supplier_detail_page.dart:700 -> ret.returnNumber ?? 'مرتجع',
+supplier_form_page.dart:87 -> _isEditing ? 'تعديل المورد' : 'مورد جديد',
+supplier_form_page.dart:99 -> _SectionTitle(title: 'المعلومات الأساسية', scheme: scheme),
+supplier_form_page.dart:104 -> label: 'اسم المورد *',
+supplier_form_page.dart:105 -> hint: 'مثال: شركة النور للقطع',
+supplier_form_page.dart:110 -> (v == null || v.trim().isEmpty) ? 'الاسم مطلوب' : null,
+supplier_form_page.dart:116 -> label: 'اسم المسؤول (اختياري)',
+supplier_form_page.dart:117 -> hint: 'مثال: أحمد محمود',
+supplier_form_page.dart:127 -> _SectionTitle(title: 'بيانات التواصل', scheme: scheme),
+supplier_form_page.dart:132 -> label: 'رقم التليفون',
+supplier_form_page.dart:145 -> label: 'البريد الإلكتروني',
+supplier_form_page.dart:158 -> label: 'العنوان (اختياري)',
+supplier_form_page.dart:159 -> hint: 'مثال: شارع الجمهورية، القاهرة',
+supplier_form_page.dart:170 -> _SectionTitle(title: 'ملاحظات', scheme: scheme),
+supplier_form_page.dart:175 -> label: 'ملاحظات (اختياري)',
+supplier_form_page.dart:176 -> hint: 'أي تفاصيل إضافية عن المورد',
+supplier_form_page.dart:202 -> ? 'جاري الحفظ...'
+supplier_form_page.dart:203 -> : (_isEditing ? 'حفظ التعديلات' : 'إضافة المورد'),
+supplier_form_page.dart:240 -> content: Text(_isEditing ? 'تم تعديل المورد' : 'تم إضافة المورد'),
+supplier_form_page.dart:251 -> content: Text(error ?? 'فشل الحفظ'),
+suppliers_list_provider.dart:77 -> errorMessage: 'فشل تحميل الموردين',
+supplier_detail_provider.dart:106 -> errorMessage: 'المورد غير موجود',
+supplier_detail_provider.dart:128 -> errorMessage: 'فشل تحميل المورد',
+supplier_detail_provider.dart:166 -> errorMessage: 'فشل تحديث المورد',
+supplier_detail_provider.dart:176 -> errorMessage: 'فشل تحديث المورد',
+supplier_detail_provider.dart:193 -> errorMessage: 'فشل إنشاء الفاتورة',
+supplier_detail_provider.dart:204 -> errorMessage: 'فشل إنشاء الفاتورة',
+supplier_detail_provider.dart:235 -> errorMessage: 'فشل تسجيل الدفعة',
+supplier_detail_provider.dart:246 -> errorMessage: 'فشل تسجيل الدفعة',
+supplier_detail_provider.dart:277 -> errorMessage: 'فشل إنشاء المرتجع',
+supplier_detail_provider.dart:288 -> errorMessage: 'فشل إنشاء المرتجع',
+supplier_detail_provider.dart:309 -> errorMessage: 'فشل تحديث حالة المرتجع',
+supplier_detail_provider.dart:320 -> errorMessage: 'فشل تحديث حالة المرتجع',
+supplier_form_provider.dart:120 -> errorMessage: 'المورد غير موجود',
+supplier_form_provider.dart:137 -> errorMessage: 'فشل تحميل المورد',
+supplier_form_provider.dart:185 -> errorMessage: 'الرجاء إدخال الاسم + (رقم أو إيميل)',
+supplier_form_provider.dart:212 -> errorMessage: 'فشل الحفظ — حاول تاني',
+supplier_form_provider.dart:223 -> errorMessage: 'حدث خطأ غير متوقع',
+supplier_invoices_provider.dart:116 -> errorMessage: 'فشل تحميل الفواتير',
+supplier_invoices_provider.dart:156 -> errorMessage: 'فشل إنشاء الفاتورة',
+supplier_invoices_provider.dart:167 -> errorMessage: 'فشل إنشاء الفاتورة',
+supplier_invoices_provider.dart:212 -> errorMessage: 'فشل حذف الفاتورة',
+supplier_invoices_provider.dart:241 -> errorMessage: 'فشل تسجيل الدفعة',
+supplier_invoices_provider.dart:252 -> errorMessage: 'فشل تسجيل الدفعة',
+supplier_payments_provider.dart:131 -> errorMessage: 'فشل تحميل المدفوعات',
+supplier_payments_provider.dart:154 -> errorMessage: 'فشل تسجيل الدفعة',
+supplier_payments_provider.dart:165 -> errorMessage: 'فشل تسجيل الدفعة',
+supplier_payments_provider.dart:206 -> errorMessage: 'فشل حذف الدفعة',
+supplier_returns_provider.dart:114 -> errorMessage: 'فشل تحميل المرتجعات',
+supplier_returns_provider.dart:137 -> errorMessage: 'فشل إنشاء المرتجع',
+supplier_returns_provider.dart:148 -> errorMessage: 'فشل إنشاء المرتجع',
+supplier_returns_provider.dart:191 -> errorMessage: 'فشل تحديث الحالة',
+supplier_returns_provider.dart:202 -> errorMessage: 'فشل تحديث الحالة',
+supplier_returns_provider.dart:239 -> errorMessage: 'فشل حذف المرتجع',
+supplier_card.dart:114 -> 'معطّل',
+supplier_card.dart:203 -> supplier.balance > 0 ? 'مستحق للمورد' : 'دفعة مقدمة',
+supplier_card.dart:244 -> 'لا يوجد رصيد',
+supplier_filters_bar.dart:66 -> hintText: 'ابحث بالاسم، التليفون، الإيميل، أو المسؤول',
+supplier_filters_bar.dart:118 -> label: 'النشطين فقط',
+supplier_filters_bar.dart:128 -> label: 'عليهم رصيد',
+supplier_filters_bar.dart:242 -> tooltip: 'ترتيب',
+supplier_filters_bar.dart:246 -> _sortItem(SupplierSortBy.name, 'الاسم', Icons.sort_by_alpha),
+supplier_filters_bar.dart:247 -> _sortItem(SupplierSortBy.balance, 'الرصيد', Icons.trending_up),
+supplier_filters_bar.dart:250 -> 'الأحدث',
+supplier_filters_bar.dart:327 -> return 'الاسم';
+supplier_filters_bar.dart:329 -> return 'الرصيد';
+supplier_filters_bar.dart:331 -> return 'الأحدث';
+supplier_filters_bar.dart:369 -> 'مسح',
+supplier_invoice_card.dart:127 -> label: 'الإجمالي',
+supplier_invoice_card.dart:136 -> label: 'المدفوع',
+supplier_invoice_card.dart:145 -> label: 'المتبقي',
+supplier_invoice_card.dart:191 -> ? 'متأخرة — ${_fmtDate(invoice.dueDate!)}'
+supplier_invoice_card.dart:192 -> : 'الاستحقاق: ${_fmtDate(invoice.dueDate!)}',
+supplier_invoice_card.dart:241 -> 'تسجيل دفعة',
+supplier_payment_card.dart:131 -> 'فاتورة',
+supplier_payment_card.dart:204 -> return 'نقدي';
+supplier_payment_card.dart:206 -> return 'تحويل';
+supplier_payment_card.dart:208 -> return 'بطاقة';
+supplier_payment_card.dart:210 -> return 'محفظة';
+supplier_payment_card.dart:212 -> return 'شيك';
+supplier_payment_card.dart:214 -> return 'أخرى';
+supplier_stats_bar.dart:55 -> label: 'إجمالي الفواتير',
+supplier_stats_bar.dart:69 -> label: 'إجمالي المدفوع',
+supplier_stats_bar.dart:83 -> label: 'فواتير متأخرة',
+supplier_stats_bar.dart:157 -> 'مستحق للمورد',
+supplier_stats_bar.dart:166 -> 'دفعة مقدمة',
+supplier_stats_bar.dart:173 -> 'لا يوجد رصيد',
+tracking_detail_page.dart:58 -> _errorMessage = 'رابط التتبع غير صالح أو تم إلغاؤه';
+tracking_detail_page.dart:71 -> _errorMessage = 'تعذّر تحميل بيانات الإيصال';
+tracking_detail_page.dart:80 -> title: const Text('تتبع الإيصال'),
+tracking_detail_page.dart:85 -> tooltip: 'تحديث',
+tracking_detail_page.dart:221 -> 'مرحباً ${receipt.customerName}',
+tracking_detail_page.dart:232 -> 'يمكنك متابعة حالة جهازك من هنا',
+tracking_detail_page.dart:259 -> 'رقم الإيصال:',
+tracking_detail_page.dart:324 -> 'الحالة الحالية',
+tracking_detail_page.dart:389 -> 'مراحل الإصلاح',
+tracking_detail_page.dart:479 -> 'الحالة الحالية',
+tracking_detail_page.dart:536 -> 'معلومات الجهاز',
+tracking_detail_page.dart:550 -> label: 'الجهاز',
+tracking_detail_page.dart:570 -> label: 'اللون',
+tracking_detail_page.dart:611 -> 'الأعراض المُبلّغ عنها',
+tracking_detail_page.dart:696 -> 'المبالغ',
+tracking_detail_page.dart:710 -> label: 'الإجمالي',
+tracking_detail_page.dart:718 -> label: 'العربون',
+tracking_detail_page.dart:731 -> label: 'المتبقي',
+tracking_detail_page.dart:775 -> 'التواريخ',
+tracking_detail_page.dart:790 -> label: 'الاستلام',
+tracking_detail_page.dart:800 -> label: 'التسليم المتوقع',
+tracking_detail_page.dart:811 -> label: 'تاريخ التسليم',
+tracking_detail_page.dart:864 -> 'الضمان ساري',
+tracking_detail_page.dart:874 -> ? 'ينتهي بعد $remainingDays يوم '
+tracking_detail_page.dart:876 -> : 'انتهى الضمان بتاريخ ${_formatDate(warrantyEnd)}',
+tracking_detail_page.dart:910 -> _errorMessage ?? 'حدث خطأ',
+tracking_detail_page.dart:920 -> 'تأكد من صحة الرابط، أو تواصل مع الورشة',
+tracking_detail_page.dart:931 -> label: const Text('إعادة المحاولة'),
+tracking_page.dart:60 -> _showSnack('تم نسخ الرابط', isError: false);
+tracking_page.dart:79 -> 'لم يتم تعيين رقم واتساب في الإعدادات',
+tracking_page.dart:89 -> _showSnack('لا يوجد رقم للعميل', isError: true);
+tracking_page.dart:102 -> deviceName: deviceName.isEmpty ? 'الجهاز' : deviceName,
+tracking_page.dart:115 -> _showSnack('تعذّر فتح واتساب', isError: true);
+tracking_page.dart:119 -> _showSnack('تعذّر فتح واتساب', isError: true);
+tracking_page.dart:130 -> title: 'تجديد الرابط',
+tracking_page.dart:131 -> message: 'سيتم إنشاء رابط تتبع جديد. الرابط القديم سيتوقف عن العمل.',
+tracking_page.dart:132 -> confirmText: 'تجديد',
+tracking_page.dart:146 -> newToken != null ? 'تم تجديد الرابط' : 'فشل التجديد',
+tracking_page.dart:158 -> title: 'إلغاء الرابط',
+tracking_page.dart:160 -> 'هل تريد إلغاء رابط التتبع؟\n\nلن يستطيع العميل متابعة الإيصال بعد الآن.',
+tracking_page.dart:161 -> confirmText: 'إلغاء الرابط',
+tracking_page.dart:175 -> ok ? 'تم إلغاء الرابط' : 'فشل الإلغاء',
+tracking_page.dart:209 -> title: const Text('روابط التتبع'),
+tracking_page.dart:214 -> tooltip: 'تحديث',
+tracking_page.dart:321 -> label: 'إجمالي',
+tracking_page.dart:336 -> label: 'نشطة',
+tracking_page.dart:351 -> label: 'مسلّمة',
+tracking_page.dart:403 -> hintText: 'بحث بالاسم / التليفون / IMEI / رقم الإيصال',
+tracking_page.dart:484 -> hasSearch ? 'لا توجد نتائج' : 'لا توجد روابط تتبع',
+tracking_page.dart:494 -> ? 'جرّب كلمة بحث مختلفة'
+tracking_page.dart:495 -> : 'ستظهر هنا الإيصالات التي عندها رابط تتبع',
+tracking_page.dart:532 -> child: const Text('إلغاء'),
+tracking_page.dart:621 -> 'معاينة صفحة العميل',
+tracking_page.dart:641 -> 'هذه هي المعلومات التي سيراها العميل عند فتح رابط التتبع. '
+tracking_page.dart:642 -> 'الصفحة الفعلية على الويب ستكون في Phase 10.',
+tracking_page.dart:818 -> 'الحالة الحالية',
+tracking_provider.dart:133 -> errorMessage: 'فشل تحميل روابط التتبع',
+tracking_provider.dart:161 -> errorMessage: 'فشل تجديد الرابط',
+tracking_provider.dart:181 -> successMessage: 'تم تجديد الرابط',
+tracking_provider.dart:191 -> errorMessage: 'حدث خطأ أثناء التجديد',
+tracking_provider.dart:217 -> errorMessage: 'فشل إلغاء الرابط',
+tracking_provider.dart:228 -> successMessage: 'تم إلغاء رابط التتبع',
+tracking_provider.dart:238 -> errorMessage: 'حدث خطأ أثناء الإلغاء',
+tracking_receipt_card.dart:149 -> const Text('تجديد الرابط'),
+tracking_receipt_card.dart:165 -> 'إلغاء الرابط',
+tracking_receipt_card.dart:190 -> label: 'العميل',
+tracking_receipt_card.dart:198 -> label: 'الجهاز',
+tracking_receipt_card.dart:246 -> tooltip: 'نسخ الرابط',
+tracking_receipt_card.dart:277 -> 'لا يوجد رابط تتبع',
+tracking_receipt_card.dart:298 -> label: const Text('معاينة'),
+tracking_receipt_card.dart:313 -> label: const Text('واتساب'),
+add_edit_line_page.dart:93 -> SnackBar(content: Text('خطأ: $e'), backgroundColor: Colors.red),
+add_edit_line_page.dart:106 -> title: Text(_isEditing ? 'تعديل المكنة' : 'إضافة مكنة جديدة'),
+add_edit_line_page.dart:116 -> labelText: 'اسم المكنة',
+add_edit_line_page.dart:117 -> hintText: 'مثال: فوري 1، أمان، مصاري...',
+add_edit_line_page.dart:122 -> (v == null || v.trim().isEmpty) ? 'اكتب اسم المكنة' : null,
+add_edit_line_page.dart:132 -> ? 'الرصيد الحالي (مقفول - يُعدّل عبر الشحن)'
+add_edit_line_page.dart:133 -> : 'الرصيد الافتتاحي (ج.م)',
+add_edit_line_page.dart:155 -> ? 'جاري الحفظ...'
+add_edit_line_page.dart:156 -> : (_isEditing ? 'حفظ التعديلات' : 'إضافة المكنة'),
+new_transaction_page.dart:108 -> label: 'فودافون كاش',
+new_transaction_page.dart:114 -> label: 'أورانج كاش',
+new_transaction_page.dart:120 -> label: 'اتصالات كاش',
+new_transaction_page.dart:151 -> 'رصيد المحفظة غير كافٍ! المطلوب: ${totalWalletDeduction.toStringAsFixed(2)} ج.م',
+new_transaction_page.dart:162 -> final feeTag = 'رسوم الشركة: ${providerFee.toStringAsFixed(2)} ج.م';
+new_transaction_page.dart:191 -> ? 'تم الإيداع ✅ | عمولة الشركة: ${deductedFee.toStringAsFixed(2)} | الرصيد الجديد: ${newBal.toStringAsFixed(2)}'
+new_transaction_page.dart:192 -> : 'تم السحب ✅ | الرصيد الجديد: ${newBal.toStringAsFixed(2)}',
+new_transaction_page.dart:201 -> SnackBar(content: Text('خطأ: $e'), backgroundColor: Colors.red),
+new_transaction_page.dart:215 -> title: const Text('تسجيل عملية سحب / إيداع'),
+new_transaction_page.dart:219 -> error: (e, _) => Center(child: Text('خطأ في تحميل الخطوط: $e')),
+new_transaction_page.dart:222 -> return const Center(child: Text('لا توجد خطوط مضافة بعد'));
+new_transaction_page.dart:244 -> label: Text('إيداع (تحويل للعميل)'),
+new_transaction_page.dart:249 -> label: Text('سحب (من العميل)'),
+new_transaction_page.dart:270 -> labelText: 'اختر خط المحفظة',
+new_transaction_page.dart:328 -> 'الرصيد: ${selectedLine.currentBalance.toStringAsFixed(2)} ج.م',
+new_transaction_page.dart:337 -> 'المتبقي يومياً: ${selectedLine.dailyLimitRemaining.toStringAsFixed(0)}',
+new_transaction_page.dart:341 -> 'المتبقي شهرياً: ${selectedLine.monthlyLimitRemaining.toStringAsFixed(0)}',
+new_transaction_page.dart:356 -> labelText: 'المبلغ (ج.م)',
+new_transaction_page.dart:363 -> return 'أدخل مبلغ صحيح أكبر من 0';
+new_transaction_page.dart:380 -> 'رسوم الشركة (يدوي / تلقائي ${selectedLine.providerFeePercent}% + ${selectedLine.providerFeeFixed})',
+new_transaction_page.dart:387 -> return 'أدخل رقم صحيح 0 أو أكبر';
+new_transaction_page.dart:401 -> labelText: 'عمولتك (ربح المحل) - تلقائي $displayRate%',
+new_transaction_page.dart:411 -> labelText: 'ملاحظة / رقم العميل (اختياري)',
+new_transaction_page.dart:427 -> const Text('مبلغ العملية:'),
+new_transaction_page.dart:437 -> 'عمولة الشركة (المخصومة):',
+new_transaction_page.dart:454 -> 'المخصوم فعلياً من المحفظة:',
+new_transaction_page.dart:471 -> const Text('ربح المحل (عمولتك):'),
+new_transaction_page.dart:500 -> ? 'جاري التنفيذ...'
+new_transaction_page.dart:502 -> ? 'تأكيد الإيداع'
+new_transaction_page.dart:503 -> : 'تأكيد السحب')),
+wallets_home_page.dart:73 -> String selectedSource = 'المندوب';
+wallets_home_page.dart:76 -> 'المندوب',
+wallets_home_page.dart:77 -> 'الكارت الأصفر (فوري)',
+wallets_home_page.dart:78 -> 'فودافون كاش (سحب)',
+wallets_home_page.dart:88 -> 'زيادة رصيد: ${(line.displayName?.isNotEmpty ?? false) ? line.displayName : line.providerName}',
+wallets_home_page.dart:100 -> labelText: 'المبلغ المضاف (ج.م)',
+wallets_home_page.dart:107 -> 'مصدر الرصيد:',
+wallets_home_page.dart:130 -> child: const Text('إلغاء'),
+wallets_home_page.dart:134 -> label: const Text('متابعة الشحن'),
+wallets_home_page.dart:159 -> content: Text('تم فتح شحن المكنة (المصدر: $selectedSource)'),
+wallets_home_page.dart:175 -> title: const Text('تأكيد حذف المكنة'),
+wallets_home_page.dart:176 -> content: Text('هل أنت متأكد من حذف "$name" نهائياً؟'),
+wallets_home_page.dart:180 -> child: const Text('إلغاء'),
+wallets_home_page.dart:185 -> child: const Text('حذف'),
+wallets_home_page.dart:202 -> content: Text('تم حذف المكنة بنجاح'),
+wallets_home_page.dart:211 -> content: Text('فشل حذف المكنة: $e'),
+wallets_home_page.dart:228 -> title: const Text('الماكينات'),
+wallets_home_page.dart:233 -> tooltip: 'تحديث',
+wallets_home_page.dart:247 -> label: const Text('إضافة مكنة'),
+wallets_home_page.dart:259 -> 'حصل خطأ في تحميل الماكينات:\n$err',
+wallets_home_page.dart:266 -> label: const Text('إعادة المحاولة'),
+wallets_home_page.dart:284 -> hintText: 'ابحث باسم المكنة...',
+wallets_home_page.dart:325 -> ? 'لا توجد ماكينات مطابقة للبحث'
+wallets_home_page.dart:326 -> : 'مفيش ماكينات مضافة لسه',
+wallets_home_page.dart:385 -> ? 'إلغاء التثبيت'
+wallets_home_page.dart:386 -> : 'تثبيت المكنة',
+wallets_home_page.dart:399 -> 'الرصيد: ${_fmtBal(line.currentBalance)} ج.م',
+wallets_home_page.dart:428 -> 'شحن',
+wallets_home_page.dart:437 -> tooltip: 'تعديل المكنة',
+wallets_home_page.dart:446 -> tooltip: 'حذف المكنة',
+wallets_page.dart:13 -> return 'تحويل صادر';
+wallets_page.dart:15 -> return 'سحب عميل';
+wallets_page.dart:17 -> return 'تغذية رصيد';
+wallets_page.dart:26 -> return 'الكل';
+wallets_page.dart:28 -> return 'فودافون كاش';
+wallets_page.dart:30 -> return 'أورانج كاش';
+wallets_page.dart:32 -> return 'اتصالات كاش';
+wallets_page.dart:36 -> return 'إنستا باي';
+wallets_page.dart:38 -> return 'قريب الليمت';
+wallets_page.dart:52 -> title: const Text('تأكيد حذف العملية'),
+wallets_page.dart:54 -> 'هل أنت متأكد من حذف عملية "${_txTypeLabel(tx.txType)}" بمبلغ ${tx.amount.toStringAsFixed(0)} ج.م نهائياً؟',
+wallets_page.dart:59 -> child: const Text('إلغاء'),
+wallets_page.dart:64 -> child: const Text('حذف نهائياً'),
+wallets_page.dart:78 -> content: Text('تم حذف العملية بنجاح'),
+wallets_page.dart:92 -> title: const Text('المحافظ الإلكترونية وإنستا باي'),
+wallets_page.dart:100 -> label: const Text('إضافة خط / محفظة'),
+wallets_page.dart:114 -> 'المحافظ',
+wallets_page.dart:119 -> 'إنستا باي',
+wallets_page.dart:124 -> 'ربح العمولات',
+wallets_page.dart:129 -> 'قريب الليمت',
+wallets_page.dart:139 -> hintText: 'بحث بالاسم أو الرقم...',
+wallets_page.dart:177 -> 'لا توجد محافظ أو خطوط مضافة بعد — اضغط "إضافة خط / محفظة" للبدء',
+wallets_page.dart:191 -> 'أحدث العمليات المسجلة',
+wallets_page.dart:201 -> 'لا توجد عمليات مسجلة بعد',
+wallets_page.dart:273 -> 'يومي: ${a.dailyOutUsed.toStringAsFixed(0)} / ${a.dailyOutLimit.toStringAsFixed(0)} (متبقي ${a.dailyOutRemaining.toStringAsFixed(0)})',
+wallets_page.dart:282 -> 'شهري: ${a.monthlyOutUsed.toStringAsFixed(0)} / ${a.monthlyOutLimit.toStringAsFixed(0)} (متبقي ${a.monthlyOutRemaining.toStringAsFixed(0)})',
+wallets_page.dart:295 -> label: const Text('تحويل / سحب'),
+wallets_page.dart:301 -> label: const Text('تسوية'),
+wallets_page.dart:305 -> tooltip: 'تعديل / حذف المحفظة',
+wallets_page.dart:343 -> 'عمولة: ${tx.shopCommission.toStringAsFixed(0)} ج.م • ${tx.createdAt.year}/${tx.createdAt.month}/${tx.createdAt.day}',
+wallets_page.dart:348 -> tooltip: 'حذف العملية',
+wallet_dialogs.dart:16 -> title: const Text('إضافة خط / حساب جديد'),
+wallet_dialogs.dart:25 -> value: 'vodafone_cash', child: Text('فودافون كاش')),
+wallet_dialogs.dart:27 -> value: 'orange_cash', child: Text('أورنج كاش')),
+wallet_dialogs.dart:29 -> value: 'etisalat_cash', child: Text('اتصالات كاش')),
+wallet_dialogs.dart:30 -> DropdownMenuItem(value: 'we_pay', child: Text('وي باي')),
+wallet_dialogs.dart:31 -> DropdownMenuItem(value: 'instapay', child: Text('إنستا باي')),
+wallet_dialogs.dart:37 -> decoration: const InputDecoration(labelText: 'اسم الخط')),
+wallet_dialogs.dart:41 -> const InputDecoration(labelText: 'رقم الخط / IPA')),
+wallet_dialogs.dart:45 -> const InputDecoration(labelText: 'اسم صاحب الخط')),
+wallet_dialogs.dart:50 -> const InputDecoration(labelText: 'الرصيد الافتتاحي')),
+wallet_dialogs.dart:56 -> onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+wallet_dialogs.dart:69 -> child: const Text('حفظ'),
+wallet_dialogs.dart:111 -> 'عملية على ${a.name}',
+wallet_dialogs.dart:120 -> value: 'transfer_out', label: Text('تحويل صادر')),
+wallet_dialogs.dart:121 -> ButtonSegment(value: 'cash_in', label: Text('سحب عميل')),
+wallet_dialogs.dart:122 -> ButtonSegment(value: 'topup', label: Text('تغذية خط')),
+wallet_dialogs.dart:130 -> 'مصدر سداد المندوب:',
+wallet_dialogs.dart:138 -> label: Text('كاش من الدرج'),
+wallet_dialogs.dart:143 -> label: Text('فودافون كاش'),
+wallet_dialogs.dart:155 -> 'لا يوجد خط فودافون كاش مسجل للخصم منه',
+wallet_dialogs.dart:162 -> labelText: 'اختر خط فودافون كاش للدفع منه',
+wallet_dialogs.dart:181 -> decoration: const InputDecoration(labelText: 'المبلغ'),
+wallet_dialogs.dart:197 -> const InputDecoration(labelText: 'عمولة المحل'),
+wallet_dialogs.dart:206 -> const InputDecoration(labelText: 'رسوم الشبكة'),
+wallet_dialogs.dart:212 -> title: const Text('العمولة على العميل'),
+wallet_dialogs.dart:219 -> const InputDecoration(labelText: 'رقم العميل / المندوب')),
+wallet_dialogs.dart:223 -> const InputDecoration(labelText: 'رقم العملية المرجعي')),
+wallet_dialogs.dart:241 -> Text('يرجى إضافة أو اختيار خط فودافون كاش أولاً'),
+wallet_dialogs.dart:262 -> child: const Text('تنفيذ العملية'),
+wallet_dialogs.dart:279 -> title: Text('تسوية رصيد ${a.name}'),
+wallet_dialogs.dart:283 -> Text('رصيد النظام: ${a.currentBalance.toStringAsFixed(0)} ج.م'),
+wallet_dialogs.dart:287 -> decoration: const InputDecoration(labelText: 'الرصيد الفعلي'),
+wallet_dialogs.dart:291 -> decoration: const InputDecoration(labelText: 'ملاحظة'),
+wallet_dialogs.dart:297 -> onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+wallet_dialogs.dart:310 -> child: const Text('اعتماد'),
+wallet_dialogs.dart:324 -> title: const Text('تعديل / حذف المحفظة أو المكنة'),
+wallet_dialogs.dart:331 -> const InputDecoration(labelText: 'اسم المحفظة / الخط')),
+wallet_dialogs.dart:334 -> decoration: const InputDecoration(labelText: 'رقم الخط / IPA')),
+wallet_dialogs.dart:337 -> decoration: const InputDecoration(labelText: 'اسم صاحب الخط')),
+wallet_dialogs.dart:344 -> label: const Text('حذف'),
+wallet_dialogs.dart:349 -> title: const Text('تأكيد الحذف'),
+wallet_dialogs.dart:350 -> content: Text('هل أنت متأكد من حذف "${a.name}" نهائياً؟'),
+wallet_dialogs.dart:354 -> child: const Text('إلغاء')),
+wallet_dialogs.dart:358 -> child: const Text('حذف نهائياً'),
+wallet_dialogs.dart:371 -> onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+wallet_dialogs.dart:383 -> child: const Text('حفظ التعديل'),
+adaptive_nav_bar.dart:138 -> 'تكة - TAKKA',
+adaptive_nav_bar.dart:167 -> tooltip: 'تغيير اللغة',
+responsive_layout.dart:39 -> 'لازم تحدد widget واحد على الأقل',
+responsive_layout.dart:127 -> 'استخدم valueOf(context) بدل value',
+searchable_dropdown.dart:55 -> /// نص رسالة "قيمة جديدة"
+searchable_dropdown.dart:81 -> this.newValueLabel = 'إضافة قيمة جديدة',
+searchable_dropdown.dart:212 -> 'مفيش نتائج',
+searchable_dropdown.dart:239 -> // ─── زر "إضافة قيمة جديدة" ───
+searchable_dropdown.dart:309 -> : (widget.hint ?? 'اختر أو اكتب...'),
+searchable_dropdown.dart:315 -> tooltip: 'مسح',

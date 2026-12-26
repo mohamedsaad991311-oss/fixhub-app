@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "en",
   "appTitle": "TAKKA",
   "welcome": "Welcome",
@@ -143,14 +143,14 @@
   "receiptStatusWaitingParts": "Waiting for Parts",
   "receiptStatusReady": "Ready",
   "receiptStatusDelivered": "Delivered",
-    "receiptStatusRejected": "Rejected",
+  "receiptStatusRejected": "Rejected",
   "reportsReceiptsByStatus": "Receipts by Status",
   "receiptStatusReceivedShort": "Received",
   "receiptStatusInProgressShort": "Repair",
   "receiptStatusWaitingPartsShort": "Waiting",
   "receiptStatusReadyShort": "Ready",
   "receiptStatusDeliveredShort": "Delivered",
-    "receiptStatusRejectedShort": "Rejected",
+  "receiptStatusRejectedShort": "Rejected",
   "reportsExpensesDistribution": "Expenses Distribution",
   "reportsNoExpensesInPeriod": "No expenses in this period",
   "reportsOthers": "Others ({count})",
@@ -169,6 +169,148 @@
   "expenseCategoryTraining": "Training",
   "expenseCategorySubscriptions": "Subscriptions",
   "expenseCategoryCharity": "Charity",
-    "expenseCategoryOther": "Other",
-  "reportsItemsCount": "items"
+  "expenseCategoryOther": "Other",
+  "reportsItemsCount": "items",
+  "navHome": "Home",
+  "navSales": "Sales",
+  "navReceipts": "Receipts",
+  "navRepairInventory": "Repair Inventory",
+  "navSalesInventory": "Sales Inventory",
+  "navExpenses": "Expenses",
+  "navDelivery": "Delivery",
+  "navReports": "Reports",
+  "navSettings": "Settings",
+  "navSuppliers": "Suppliers",
+  "navSuppliersSubtitle": "Purchase invoices, payments & returns",
+  "navWallets": "Wallets & POS Machines",
+  "navWalletsSubtitle": "Vodafone Cash, InstaPay, Fawry & fees",
+  "navRecycleBin": "Recycle Bin",
+  "navAdminPanel": "Admin Panel",
+  "navAdminSubtitle": "Manage workshops, subscriptions & modes",
+  "appSubtitle": "Shop & Repair Management",
+  "tooltipMenu": "Menu",
+  "tooltipTheme": "Theme Settings",
+  "tooltipLanguage": "Change Language",
+  "badgeNew": "New",
+  "subExpired": "Subscription Expired",
+  "subLastDay": "Last Day",
+  "subDaysLeft": "{days} days left",
+  "@subDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAvailableTooltip": "New update available ({version})",
+  "@updateAvailableTooltip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWelcomeFallback": "Welcome",
+  "homeQuickActions": "Quick Actions",
+  "homeModeMaintenance": "Maintenance",
+  "homeModeSales": "Sales",
+  "homeModeInventory": "Inventory",
+  "homeAccountDisabledMsg": "Workshop account is currently disabled. Contact support.",
+  "homeSubExpiredMsg": "Your subscription has expired. Please contact support to renew.",
+  "homeModeNotEnabledMsg": "{mode} mode is not enabled in your current plan.",
+  "@homeModeNotEnabledMsg": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBannerDisabledTitle": "Account Temporarily Disabled",
+  "homeBannerExpiredTitle": "Subscription Expired",
+  "homeBannerAlertTitle": "Subscription Alert",
+  "homeBannerDisabledSubtitle": "Your account has been suspended by admin. Please contact us to reactivate.",
+  "homeBannerRenewSubtitle": "Please renew your subscription to continue using all features.",
+  "greetingMorning": "Good Morning 👋",
+  "greetingAfternoon": "Good Afternoon 👋",
+  "greetingEvening": "Good Evening 👋",
+  "settingsTitle": "Settings",
+  "settingsSectionShopAccount": "Shop & Account",
+  "settingsShopInfoTitle": "Workshop / Shop Info",
+  "settingsShopInfoSubtitle": "Name, phone, address & logo",
+  "settingsSubscriptionTitle": "Subscription & Activation",
+  "settingsSubscriptionSubtitle": "Subscription status & days left",
+  "settingsTeamTitle": "Team & Staff Invitations",
+  "settingsTeamSubtitle": "Manage workshop join invitations",
+  "settingsWhatsappTitle": "WhatsApp Settings",
+  "settingsWhatsappSubtitle": "Number & customer message templates",
+  "settingsSectionAppData": "App & Data",
+  "settingsThemeTitle": "Appearance & Theme",
+  "settingsThemeSubtitle": "Colors & light / dark mode",
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageSubtitle": "العربية / English",
+  "settingsSecurityTitle": "Security & Lock",
+  "settingsSecuritySubtitle": "PIN code & biometrics",
+  "settingsBackupTitle": "Backup & Sync",
+  "settingsBackupSubtitle": "Save & restore your data in the cloud",
+  "settingsUpdateTitle": "App Update",
+  "settingsUpdateSubtitle": "Check for a new version & install it",
+  "settingsSectionAdmin": "Admin",
+  "settingsAdminDashboardTitle": "Admin Control Panel",
+  "settingsAdminDashboardSubtitle": "Manage workshops, subscriptions & modes",
+  "settingsLogoutTitle": "Sign Out",
+  "settingsShopNameUnset": "Workshop name not set",
+  "settingsTapToUpdateShop": "Tap to update workshop details",
+  "settingsLogoutConfirmContent": "Are you sure you want to sign out?\nYou will need to sign in again to access your data.",
+  "commonCancel": "Cancel",
+  "settingsLogoutFailed": "Sign out failed: {error}",
+  "@settingsLogoutFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTodayReceipts": "Today's Receipts",
+  "statsTodaySales": "Today's Sales",
+  "quickActionPos": "POS",
+  "quickActionAddItem": "Add Item",
+  "quickActionAddExpense": "Add Expense",
+  "quickActionSupplierInvoice": "Supplier Invoice",
+  "recentReceiptsTitle": "Recent Receipts",
+  "recentReceiptsViewAll": "View All",
+  "recentReceiptsEmpty": "No receipts yet",
+  "lowStockGoodTitle": "Stock looks good",
+  "lowStockGoodSubtitle": "No low stock items right now",
+  "lowStockNoDetails": "No details to display",
+  "lowStockRunningLowCount": "{count} running low",
+  "@lowStockRunningLowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStockOutOfStockCount": "{count} out of stock",
+  "@lowStockOutOfStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStockOutBadge": "Out",
+  "revenueChartTitle": "Last 7 Days Revenue",
+  "revenueChartAverage": "Average",
+  "revenueChartEmpty": "No revenue recorded",
+  "dayMon": "Mon",
+  "dayTue": "Tue",
+  "dayWed": "Wed",
+  "dayThu": "Thu",
+  "dayFri": "Fri",
+  "daySat": "Sat",
+  "daySun": "Sun",
+  "languageInfoBanner": "Changes apply immediately — no restart required",
+  "languagePreviewTitle": "Preview",
+  "languagePreviewWelcome": "Welcome to TAKKA",
+  "languagePreviewSubtitle": "Repair shop management system"
 }

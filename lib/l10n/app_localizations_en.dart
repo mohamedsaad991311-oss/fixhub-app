@@ -534,4 +534,323 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportsItemsCount => 'items';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navSales => 'Sales';
+
+  @override
+  String get navReceipts => 'Receipts';
+
+  @override
+  String get navRepairInventory => 'Repair Inventory';
+
+  @override
+  String get navSalesInventory => 'Sales Inventory';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get navDelivery => 'Delivery';
+
+  @override
+  String get navReports => 'Reports';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get navSuppliers => 'Suppliers';
+
+  @override
+  String get navSuppliersSubtitle => 'Purchase invoices, payments & returns';
+
+  @override
+  String get navWallets => 'Wallets & POS Machines';
+
+  @override
+  String get navWalletsSubtitle => 'Vodafone Cash, InstaPay, Fawry & fees';
+
+  @override
+  String get navRecycleBin => 'Recycle Bin';
+
+  @override
+  String get navAdminPanel => 'Admin Panel';
+
+  @override
+  String get navAdminSubtitle => 'Manage workshops, subscriptions & modes';
+
+  @override
+  String get appSubtitle => 'Shop & Repair Management';
+
+  @override
+  String get tooltipMenu => 'Menu';
+
+  @override
+  String get tooltipTheme => 'Theme Settings';
+
+  @override
+  String get tooltipLanguage => 'Change Language';
+
+  @override
+  String get badgeNew => 'New';
+
+  @override
+  String get subExpired => 'Subscription Expired';
+
+  @override
+  String get subLastDay => 'Last Day';
+
+  @override
+  String subDaysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String updateAvailableTooltip(String version) {
+    return 'New update available ($version)';
+  }
+
+  @override
+  String get homeWelcomeFallback => 'Welcome';
+
+  @override
+  String get homeQuickActions => 'Quick Actions';
+
+  @override
+  String get homeModeMaintenance => 'Maintenance';
+
+  @override
+  String get homeModeSales => 'Sales';
+
+  @override
+  String get homeModeInventory => 'Inventory';
+
+  @override
+  String get homeAccountDisabledMsg =>
+      'Workshop account is currently disabled. Contact support.';
+
+  @override
+  String get homeSubExpiredMsg =>
+      'Your subscription has expired. Please contact support to renew.';
+
+  @override
+  String homeModeNotEnabledMsg(String mode) {
+    return '$mode mode is not enabled in your current plan.';
+  }
+
+  @override
+  String get homeBannerDisabledTitle => 'Account Temporarily Disabled';
+
+  @override
+  String get homeBannerExpiredTitle => 'Subscription Expired';
+
+  @override
+  String get homeBannerAlertTitle => 'Subscription Alert';
+
+  @override
+  String get homeBannerDisabledSubtitle =>
+      'Your account has been suspended by admin. Please contact us to reactivate.';
+
+  @override
+  String get homeBannerRenewSubtitle =>
+      'Please renew your subscription to continue using all features.';
+
+  @override
+  String get greetingMorning => 'Good Morning 👋';
+
+  @override
+  String get greetingAfternoon => 'Good Afternoon 👋';
+
+  @override
+  String get greetingEvening => 'Good Evening 👋';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionShopAccount => 'Shop & Account';
+
+  @override
+  String get settingsShopInfoTitle => 'Workshop / Shop Info';
+
+  @override
+  String get settingsShopInfoSubtitle => 'Name, phone, address & logo';
+
+  @override
+  String get settingsSubscriptionTitle => 'Subscription & Activation';
+
+  @override
+  String get settingsSubscriptionSubtitle => 'Subscription status & days left';
+
+  @override
+  String get settingsTeamTitle => 'Team & Staff Invitations';
+
+  @override
+  String get settingsTeamSubtitle => 'Manage workshop join invitations';
+
+  @override
+  String get settingsWhatsappTitle => 'WhatsApp Settings';
+
+  @override
+  String get settingsWhatsappSubtitle => 'Number & customer message templates';
+
+  @override
+  String get settingsSectionAppData => 'App & Data';
+
+  @override
+  String get settingsThemeTitle => 'Appearance & Theme';
+
+  @override
+  String get settingsThemeSubtitle => 'Colors & light / dark mode';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageSubtitle => 'العربية / English';
+
+  @override
+  String get settingsSecurityTitle => 'Security & Lock';
+
+  @override
+  String get settingsSecuritySubtitle => 'PIN code & biometrics';
+
+  @override
+  String get settingsBackupTitle => 'Backup & Sync';
+
+  @override
+  String get settingsBackupSubtitle => 'Save & restore your data in the cloud';
+
+  @override
+  String get settingsUpdateTitle => 'App Update';
+
+  @override
+  String get settingsUpdateSubtitle => 'Check for a new version & install it';
+
+  @override
+  String get settingsSectionAdmin => 'Admin';
+
+  @override
+  String get settingsAdminDashboardTitle => 'Admin Control Panel';
+
+  @override
+  String get settingsAdminDashboardSubtitle =>
+      'Manage workshops, subscriptions & modes';
+
+  @override
+  String get settingsLogoutTitle => 'Sign Out';
+
+  @override
+  String get settingsShopNameUnset => 'Workshop name not set';
+
+  @override
+  String get settingsTapToUpdateShop => 'Tap to update workshop details';
+
+  @override
+  String get settingsLogoutConfirmContent =>
+      'Are you sure you want to sign out?\nYou will need to sign in again to access your data.';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String settingsLogoutFailed(String error) {
+    return 'Sign out failed: $error';
+  }
+
+  @override
+  String get statsTodayReceipts => 'Today\'s Receipts';
+
+  @override
+  String get statsTodaySales => 'Today\'s Sales';
+
+  @override
+  String get quickActionPos => 'POS';
+
+  @override
+  String get quickActionAddItem => 'Add Item';
+
+  @override
+  String get quickActionAddExpense => 'Add Expense';
+
+  @override
+  String get quickActionSupplierInvoice => 'Supplier Invoice';
+
+  @override
+  String get recentReceiptsTitle => 'Recent Receipts';
+
+  @override
+  String get recentReceiptsViewAll => 'View All';
+
+  @override
+  String get recentReceiptsEmpty => 'No receipts yet';
+
+  @override
+  String get lowStockGoodTitle => 'Stock looks good';
+
+  @override
+  String get lowStockGoodSubtitle => 'No low stock items right now';
+
+  @override
+  String get lowStockNoDetails => 'No details to display';
+
+  @override
+  String lowStockRunningLowCount(int count) {
+    return '$count running low';
+  }
+
+  @override
+  String lowStockOutOfStockCount(int count) {
+    return '$count out of stock';
+  }
+
+  @override
+  String get lowStockOutBadge => 'Out';
+
+  @override
+  String get revenueChartTitle => 'Last 7 Days Revenue';
+
+  @override
+  String get revenueChartAverage => 'Average';
+
+  @override
+  String get revenueChartEmpty => 'No revenue recorded';
+
+  @override
+  String get dayMon => 'Mon';
+
+  @override
+  String get dayTue => 'Tue';
+
+  @override
+  String get dayWed => 'Wed';
+
+  @override
+  String get dayThu => 'Thu';
+
+  @override
+  String get dayFri => 'Fri';
+
+  @override
+  String get daySat => 'Sat';
+
+  @override
+  String get daySun => 'Sun';
+
+  @override
+  String get languageInfoBanner =>
+      'Changes apply immediately — no restart required';
+
+  @override
+  String get languagePreviewTitle => 'Preview';
+
+  @override
+  String get languagePreviewWelcome => 'Welcome to TAKKA';
+
+  @override
+  String get languagePreviewSubtitle => 'Repair shop management system';
 }

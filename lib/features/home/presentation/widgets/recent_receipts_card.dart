@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../receipts/data/models/receipt.dart';
 
@@ -28,6 +29,7 @@ class RecentReceiptsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -64,7 +66,7 @@ class RecentReceiptsCard extends StatelessWidget {
                 const SizedBox(width: AppSizes.spaceSm),
                 Expanded(
                   child: Text(
-                    'آخر الإيصالات',
+                    l10n.recentReceiptsTitle,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
@@ -82,9 +84,9 @@ class RecentReceiptsCard extends StatelessWidget {
                       minimumSize: const Size(0, 32),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
-                      'عرض الكل',
-                      style: TextStyle(fontSize: 12),
+                    child: Text(
+                      l10n.recentReceiptsViewAll,
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
               ],
@@ -121,6 +123,7 @@ class RecentReceiptsCard extends StatelessWidget {
 class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
 
     return Padding(
@@ -134,7 +137,7 @@ class _EmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSizes.spaceSm),
           Text(
-            'لا توجد إيصالات بعد',
+            l10n.recentReceiptsEmpty,
             style: TextStyle(
               fontSize: 13,
               color: scheme.onSurfaceVariant,
@@ -223,7 +226,7 @@ class _ReceiptRow extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            _deviceLabel(receipt),
+                            _deviceLabel(context, receipt),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -244,7 +247,7 @@ class _ReceiptRow extends StatelessWidget {
                                 BorderRadius.circular(AppSizes.radiusSm),
                           ),
                           child: Text(
-                            receipt.status.labelAr,
+                            _statusLabel(context, receipt.status),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
@@ -278,14 +281,32 @@ class _ReceiptRow extends StatelessWidget {
 
   // ─── Helpers ───
 
-  String _deviceLabel(Receipt r) {
+  String _deviceLabel(BuildContext context, Receipt r) {
     final parts = <String>[];
     if ((r.deviceBrand ?? '').isNotEmpty) parts.add(r.deviceBrand!);
     if ((r.deviceModel ?? '').isNotEmpty) parts.add(r.deviceModel!);
     if (parts.isEmpty && (r.deviceType ?? '').isNotEmpty) {
       parts.add(r.deviceType!);
     }
-    return parts.isEmpty ? 'جهاز' : parts.join(' ');
+    return parts.isEmpty ? context.l10n.device : parts.join(' ');
+  }
+
+  String _statusLabel(BuildContext context, ReceiptStatus status) {
+    final l10n = context.l10n;
+    switch (status) {
+      case ReceiptStatus.received:
+        return l10n.receiptStatusReceived;
+      case ReceiptStatus.inProgress:
+        return l10n.receiptStatusInProgress;
+      case ReceiptStatus.waitingParts:
+        return l10n.receiptStatusWaitingParts;
+      case ReceiptStatus.ready:
+        return l10n.receiptStatusReady;
+      case ReceiptStatus.delivered:
+        return l10n.receiptStatusDelivered;
+      case ReceiptStatus.rejected:
+        return l10n.receiptStatusRejected;
+    }
   }
 
   Color _statusColor(ReceiptStatus status) {

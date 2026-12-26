@@ -3,14 +3,15 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 import '../../../inventory/data/models/inventory_item.dart';
 
 /// ═══════════════════════════════════════════════════════════
 /// LowStockAlertCard — كارت تنبيهات المخزون
 /// ═══════════════════════════════════════════════════════════
 ///
-/// - لو مفيش تنبيهات → يظهر "المخزون بخير" ✅
-/// - لو فيه → يعرض قائمة الأصناف + زر "عرض الكل"
+/// - لو مفيش تنبيهات ← يظهر "المخزون بخير"
+/// - لو فيه ← يعرض قائمة الأصناف + زر "عرض الكل"
 ///
 class LowStockAlertCard extends StatelessWidget {
   const LowStockAlertCard({
@@ -39,6 +40,7 @@ class LowStockAlertCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -75,7 +77,7 @@ class LowStockAlertCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'المخزون بخير',
+                    l10n.lowStockGoodTitle,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -84,7 +86,7 @@ class LowStockAlertCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'لا توجد أصناف منخفضة حالياً',
+                    l10n.lowStockGoodSubtitle,
                     style: TextStyle(
                       fontSize: 12,
                       color: scheme.onSurfaceVariant,
@@ -135,7 +137,7 @@ class LowStockAlertCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'تنبيهات المخزون',
+                        l10n.lowStockAlert,
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -144,7 +146,7 @@ class LowStockAlertCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        _summaryText(),
+                        _summaryText(context),
                         style: TextStyle(
                           fontSize: 12,
                           color: scheme.onSurfaceVariant,
@@ -163,9 +165,9 @@ class LowStockAlertCard extends StatelessWidget {
                       minimumSize: const Size(0, 32),
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(
-                      'عرض الكل',
-                      style: TextStyle(fontSize: 12),
+                    child: Text(
+                      l10n.recentReceiptsViewAll,
+                      style: const TextStyle(fontSize: 12),
                     ),
                   ),
               ],
@@ -184,7 +186,7 @@ class LowStockAlertCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(AppSizes.spaceMd),
               child: Text(
-                'لا توجد تفاصيل للعرض',
+                l10n.lowStockNoDetails,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 12,
@@ -204,13 +206,14 @@ class LowStockAlertCard extends StatelessWidget {
     );
   }
 
-  String _summaryText() {
+  String _summaryText(BuildContext context) {
+    final l10n = context.l10n;
     final parts = <String>[];
     if (totalLowStock > 0) {
-      parts.add('$totalLowStock قارب على النفاد');
+      parts.add(l10n.lowStockRunningLowCount(totalLowStock));
     }
     if (totalOutOfStock > 0) {
-      parts.add('$totalOutOfStock نفد');
+      parts.add(l10n.lowStockOutOfStockCount(totalOutOfStock));
     }
     return parts.join(' • ');
   }
@@ -228,6 +231,7 @@ class _ItemRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
     final isOut = item.quantity <= 0;
     final alertColor =
@@ -288,7 +292,9 @@ class _ItemRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSizes.radiusSm),
                 ),
                 child: Text(
-                  isOut ? 'نفد' : '${item.quantity} / ${item.minQuantity}',
+                  isOut
+                      ? l10n.lowStockOutBadge
+                      : '${item.quantity} / ${item.minQuantity}',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,

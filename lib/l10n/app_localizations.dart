@@ -1123,6 +1123,606 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'items'**
   String get reportsItemsCount;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get navSales;
+
+  /// No description provided for @navReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipts'**
+  String get navReceipts;
+
+  /// No description provided for @navRepairInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair Inventory'**
+  String get navRepairInventory;
+
+  /// No description provided for @navSalesInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales Inventory'**
+  String get navSalesInventory;
+
+  /// No description provided for @navExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get navExpenses;
+
+  /// No description provided for @navDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivery'**
+  String get navDelivery;
+
+  /// No description provided for @navReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get navReports;
+
+  /// No description provided for @navSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get navSettings;
+
+  /// No description provided for @navSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get navSuppliers;
+
+  /// No description provided for @navSuppliersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase invoices, payments & returns'**
+  String get navSuppliersSubtitle;
+
+  /// No description provided for @navWallets.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallets & POS Machines'**
+  String get navWallets;
+
+  /// No description provided for @navWalletsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vodafone Cash, InstaPay, Fawry & fees'**
+  String get navWalletsSubtitle;
+
+  /// No description provided for @navRecycleBin.
+  ///
+  /// In en, this message translates to:
+  /// **'Recycle Bin'**
+  String get navRecycleBin;
+
+  /// No description provided for @navAdminPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Panel'**
+  String get navAdminPanel;
+
+  /// No description provided for @navAdminSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage workshops, subscriptions & modes'**
+  String get navAdminSubtitle;
+
+  /// No description provided for @appSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop & Repair Management'**
+  String get appSubtitle;
+
+  /// No description provided for @tooltipMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get tooltipMenu;
+
+  /// No description provided for @tooltipTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme Settings'**
+  String get tooltipTheme;
+
+  /// No description provided for @tooltipLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Language'**
+  String get tooltipLanguage;
+
+  /// No description provided for @badgeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get badgeNew;
+
+  /// No description provided for @subExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Expired'**
+  String get subExpired;
+
+  /// No description provided for @subLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last Day'**
+  String get subLastDay;
+
+  /// No description provided for @subDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left'**
+  String subDaysLeft(int days);
+
+  /// No description provided for @updateAvailableTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'New update available ({version})'**
+  String updateAvailableTooltip(String version);
+
+  /// No description provided for @homeWelcomeFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get homeWelcomeFallback;
+
+  /// No description provided for @homeQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Actions'**
+  String get homeQuickActions;
+
+  /// No description provided for @homeModeMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get homeModeMaintenance;
+
+  /// No description provided for @homeModeSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get homeModeSales;
+
+  /// No description provided for @homeModeInventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get homeModeInventory;
+
+  /// No description provided for @homeAccountDisabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop account is currently disabled. Contact support.'**
+  String get homeAccountDisabledMsg;
+
+  /// No description provided for @homeSubExpiredMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription has expired. Please contact support to renew.'**
+  String get homeSubExpiredMsg;
+
+  /// No description provided for @homeModeNotEnabledMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode} mode is not enabled in your current plan.'**
+  String homeModeNotEnabledMsg(String mode);
+
+  /// No description provided for @homeBannerDisabledTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Temporarily Disabled'**
+  String get homeBannerDisabledTitle;
+
+  /// No description provided for @homeBannerExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Expired'**
+  String get homeBannerExpiredTitle;
+
+  /// No description provided for @homeBannerAlertTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription Alert'**
+  String get homeBannerAlertTitle;
+
+  /// No description provided for @homeBannerDisabledSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been suspended by admin. Please contact us to reactivate.'**
+  String get homeBannerDisabledSubtitle;
+
+  /// No description provided for @homeBannerRenewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Please renew your subscription to continue using all features.'**
+  String get homeBannerRenewSubtitle;
+
+  /// No description provided for @greetingMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning 👋'**
+  String get greetingMorning;
+
+  /// No description provided for @greetingAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon 👋'**
+  String get greetingAfternoon;
+
+  /// No description provided for @greetingEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening 👋'**
+  String get greetingEvening;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionShopAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop & Account'**
+  String get settingsSectionShopAccount;
+
+  /// No description provided for @settingsShopInfoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop / Shop Info'**
+  String get settingsShopInfoTitle;
+
+  /// No description provided for @settingsShopInfoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, phone, address & logo'**
+  String get settingsShopInfoSubtitle;
+
+  /// No description provided for @settingsSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription & Activation'**
+  String get settingsSubscriptionTitle;
+
+  /// No description provided for @settingsSubscriptionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription status & days left'**
+  String get settingsSubscriptionSubtitle;
+
+  /// No description provided for @settingsTeamTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Team & Staff Invitations'**
+  String get settingsTeamTitle;
+
+  /// No description provided for @settingsTeamSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage workshop join invitations'**
+  String get settingsTeamSubtitle;
+
+  /// No description provided for @settingsWhatsappTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp Settings'**
+  String get settingsWhatsappTitle;
+
+  /// No description provided for @settingsWhatsappSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number & customer message templates'**
+  String get settingsWhatsappSubtitle;
+
+  /// No description provided for @settingsSectionAppData.
+  ///
+  /// In en, this message translates to:
+  /// **'App & Data'**
+  String get settingsSectionAppData;
+
+  /// No description provided for @settingsThemeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance & Theme'**
+  String get settingsThemeTitle;
+
+  /// No description provided for @settingsThemeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors & light / dark mode'**
+  String get settingsThemeSubtitle;
+
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'العربية / English'**
+  String get settingsLanguageSubtitle;
+
+  /// No description provided for @settingsSecurityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Security & Lock'**
+  String get settingsSecurityTitle;
+
+  /// No description provided for @settingsSecuritySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN code & biometrics'**
+  String get settingsSecuritySubtitle;
+
+  /// No description provided for @settingsBackupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup & Sync'**
+  String get settingsBackupTitle;
+
+  /// No description provided for @settingsBackupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save & restore your data in the cloud'**
+  String get settingsBackupSubtitle;
+
+  /// No description provided for @settingsUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Update'**
+  String get settingsUpdateTitle;
+
+  /// No description provided for @settingsUpdateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for a new version & install it'**
+  String get settingsUpdateSubtitle;
+
+  /// No description provided for @settingsSectionAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get settingsSectionAdmin;
+
+  /// No description provided for @settingsAdminDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin Control Panel'**
+  String get settingsAdminDashboardTitle;
+
+  /// No description provided for @settingsAdminDashboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage workshops, subscriptions & modes'**
+  String get settingsAdminDashboardSubtitle;
+
+  /// No description provided for @settingsLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get settingsLogoutTitle;
+
+  /// No description provided for @settingsShopNameUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop name not set'**
+  String get settingsShopNameUnset;
+
+  /// No description provided for @settingsTapToUpdateShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to update workshop details'**
+  String get settingsTapToUpdateShop;
+
+  /// No description provided for @settingsLogoutConfirmContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to sign out?\nYou will need to sign in again to access your data.'**
+  String get settingsLogoutConfirmContent;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @settingsLogoutFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out failed: {error}'**
+  String settingsLogoutFailed(String error);
+
+  /// No description provided for @statsTodayReceipts.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Receipts'**
+  String get statsTodayReceipts;
+
+  /// No description provided for @statsTodaySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s Sales'**
+  String get statsTodaySales;
+
+  /// No description provided for @quickActionPos.
+  ///
+  /// In en, this message translates to:
+  /// **'POS'**
+  String get quickActionPos;
+
+  /// No description provided for @quickActionAddItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Item'**
+  String get quickActionAddItem;
+
+  /// No description provided for @quickActionAddExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Expense'**
+  String get quickActionAddExpense;
+
+  /// No description provided for @quickActionSupplierInvoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier Invoice'**
+  String get quickActionSupplierInvoice;
+
+  /// No description provided for @recentReceiptsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Receipts'**
+  String get recentReceiptsTitle;
+
+  /// No description provided for @recentReceiptsViewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View All'**
+  String get recentReceiptsViewAll;
+
+  /// No description provided for @recentReceiptsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No receipts yet'**
+  String get recentReceiptsEmpty;
+
+  /// No description provided for @lowStockGoodTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock looks good'**
+  String get lowStockGoodTitle;
+
+  /// No description provided for @lowStockGoodSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No low stock items right now'**
+  String get lowStockGoodSubtitle;
+
+  /// No description provided for @lowStockNoDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No details to display'**
+  String get lowStockNoDetails;
+
+  /// No description provided for @lowStockRunningLowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running low'**
+  String lowStockRunningLowCount(int count);
+
+  /// No description provided for @lowStockOutOfStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} out of stock'**
+  String lowStockOutOfStockCount(int count);
+
+  /// No description provided for @lowStockOutBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get lowStockOutBadge;
+
+  /// No description provided for @revenueChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 Days Revenue'**
+  String get revenueChartTitle;
+
+  /// No description provided for @revenueChartAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average'**
+  String get revenueChartAverage;
+
+  /// No description provided for @revenueChartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No revenue recorded'**
+  String get revenueChartEmpty;
+
+  /// No description provided for @dayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get dayMon;
+
+  /// No description provided for @dayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get dayTue;
+
+  /// No description provided for @dayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get dayWed;
+
+  /// No description provided for @dayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get dayThu;
+
+  /// No description provided for @dayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get dayFri;
+
+  /// No description provided for @daySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get daySat;
+
+  /// No description provided for @daySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get daySun;
+
+  /// No description provided for @languageInfoBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply immediately — no restart required'**
+  String get languageInfoBanner;
+
+  /// No description provided for @languagePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get languagePreviewTitle;
+
+  /// No description provided for @languagePreviewWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to TAKKA'**
+  String get languagePreviewWelcome;
+
+  /// No description provided for @languagePreviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair shop management system'**
+  String get languagePreviewSubtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,4 @@
-{
+﻿{
   "@@locale": "ar",
   "appTitle": "تكة",
   "welcome": "أهلاً بك",
@@ -135,7 +135,7 @@
   "reportsProfit": "ربح",
   "reportsLoss": "خسارة",
   "reportsOfRevenue": "من الإيرادات",
-   "reportsReceiptDeliveredCount": "{count} إيصال مسلَّم",
+  "reportsReceiptDeliveredCount": "{count} إيصال مسلَّم",
   "reportsReceiptsDistribution": "توزيع الإيصالات",
   "reportsNoReceiptsInPeriod": "لا توجد إيصالات في هذه الفترة",
   "receiptStatusReceived": "تم الاستلام",
@@ -143,14 +143,14 @@
   "receiptStatusWaitingParts": "بانتظار قطع",
   "receiptStatusReady": "جاهز للتسليم",
   "receiptStatusDelivered": "تم التسليم",
-    "receiptStatusRejected": "مرفوض",
+  "receiptStatusRejected": "مرفوض",
   "reportsReceiptsByStatus": "الإيصالات حسب الحالة",
   "receiptStatusReceivedShort": "استلام",
   "receiptStatusInProgressShort": "إصلاح",
   "receiptStatusWaitingPartsShort": "انتظار",
   "receiptStatusReadyShort": "جاهز",
   "receiptStatusDeliveredShort": "تسليم",
-    "receiptStatusRejectedShort": "مرفوض",
+  "receiptStatusRejectedShort": "مرفوض",
   "reportsExpensesDistribution": "توزيع المصروفات",
   "reportsNoExpensesInPeriod": "لا توجد مصروفات في هذه الفترة",
   "reportsOthers": "أخرى ({count})",
@@ -169,6 +169,148 @@
   "expenseCategoryTraining": "تدريب",
   "expenseCategorySubscriptions": "اشتراكات",
   "expenseCategoryCharity": "صدقات",
-    "expenseCategoryOther": "أخرى",
-  "reportsItemsCount": "عناصر"
+  "expenseCategoryOther": "أخرى",
+  "reportsItemsCount": "عناصر",
+  "navHome": "الرئيسية",
+  "navSales": "المبيعات",
+  "navReceipts": "الإيصالات",
+  "navRepairInventory": "مخزن الصيانة",
+  "navSalesInventory": "مخزن المبيعات",
+  "navExpenses": "المصاريف",
+  "navDelivery": "التسليم",
+  "navReports": "التقارير",
+  "navSettings": "الإعدادات",
+  "navSuppliers": "الموردين",
+  "navSuppliersSubtitle": "فواتير الشراء، الدفعات، والمرتجعات",
+  "navWallets": "المحافظ الإلكترونية والمكن",
+  "navWalletsSubtitle": "فودافون كاش، إنستا باي، فوري والعمولة",
+  "navRecycleBin": "سلة المهملات",
+  "navAdminPanel": "لوحة الأدمن",
+  "navAdminSubtitle": "إدارة الورش، الاشتراكات، والأوضاع",
+  "appSubtitle": "إدارة المحل والصيانة",
+  "tooltipMenu": "القائمة",
+  "tooltipTheme": "إعدادات المظهر",
+  "tooltipLanguage": "تغيير اللغة",
+  "badgeNew": "جديد",
+  "subExpired": "انتهى الاشتراك",
+  "subLastDay": "آخر يوم",
+  "subDaysLeft": "متبقي {days} يوم",
+  "@subDaysLeft": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "updateAvailableTooltip": "تحديث جديد متاح ({version})",
+  "@updateAvailableTooltip": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "homeWelcomeFallback": "مرحباً",
+  "homeQuickActions": "إجراءات سريعة",
+  "homeModeMaintenance": "الصيانة",
+  "homeModeSales": "المبيعات",
+  "homeModeInventory": "المخزن",
+  "homeAccountDisabledMsg": "حساب الورشة معطل حالياً. تواصل مع الإدارة.",
+  "homeSubExpiredMsg": "انتهت مدة اشتراكك. يرجى التواصل مع الإدارة للتجديد.",
+  "homeModeNotEnabledMsg": "وضع {mode} غير مفعّل في باقتك الحالية.",
+  "@homeModeNotEnabledMsg": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "homeBannerDisabledTitle": "الحساب معطل مؤقتاً",
+  "homeBannerExpiredTitle": "انتهت مدة الاشتراك",
+  "homeBannerAlertTitle": "تنبيه الاشتراك",
+  "homeBannerDisabledSubtitle": "تم إيقاف الحساب من الإدارة. يرجى التواصل لإعادة التفعيل.",
+  "homeBannerRenewSubtitle": "يرجى تجديد الاشتراك للاستمرار في استخدام جميع المزايا.",
+  "greetingMorning": "صباح الخير 👋",
+  "greetingAfternoon": "نهارك سعيد 👋",
+  "greetingEvening": "مساء الخير 👋",
+  "settingsTitle": "الإعدادات",
+  "settingsSectionShopAccount": "المحل والحساب",
+  "settingsShopInfoTitle": "معلومات الورشة / المحل",
+  "settingsShopInfoSubtitle": "الاسم، الرقم، العنوان، والشعار",
+  "settingsSubscriptionTitle": "الاشتراك والتفعيل",
+  "settingsSubscriptionSubtitle": "حالة الاشتراك والأيام المتبقية",
+  "settingsTeamTitle": "فريق العمل ودعوات الموظفين",
+  "settingsTeamSubtitle": "إدارة دعوات الانضمام للورشة",
+  "settingsWhatsappTitle": "إعدادات الواتساب",
+  "settingsWhatsappSubtitle": "الرقم وقوالب رسائل العملاء",
+  "settingsSectionAppData": "التطبيق والبيانات",
+  "settingsThemeTitle": "المظهر والثيم",
+  "settingsThemeSubtitle": "الألوان والوضع الفاتح / الداكن",
+  "settingsLanguageTitle": "اللغة",
+  "settingsLanguageSubtitle": "العربية / English",
+  "settingsSecurityTitle": "الأمان والقفل",
+  "settingsSecuritySubtitle": "رمز PIN والبصمة",
+  "settingsBackupTitle": "النسخ الاحتياطي والمزامنة",
+  "settingsBackupSubtitle": "حفظ واستعادة بياناتك سحابياً",
+  "settingsUpdateTitle": "تحديث البرنامج",
+  "settingsUpdateSubtitle": "التحقق من وجود إصدار جديد وتثبيته",
+  "settingsSectionAdmin": "الأدمن",
+  "settingsAdminDashboardTitle": "لوحة تحكم الأدمن",
+  "settingsAdminDashboardSubtitle": "إدارة الورش، الاشتراكات، والأوضاع",
+  "settingsLogoutTitle": "تسجيل الخروج",
+  "settingsShopNameUnset": "اسم الورشة غير محدد",
+  "settingsTapToUpdateShop": "اضغط لتحديث بيانات الورشة",
+  "settingsLogoutConfirmContent": "هل أنت متأكد من تسجيل الخروج؟\nستحتاج لتسجيل الدخول مرة أخرى للوصول لبياناتك.",
+  "commonCancel": "إلغاء",
+  "settingsLogoutFailed": "فشل تسجيل الخروج: {error}",
+  "@settingsLogoutFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "statsTodayReceipts": "إيصالات اليوم",
+  "statsTodaySales": "مبيعات اليوم",
+  "quickActionPos": "نقطة البيع",
+  "quickActionAddItem": "إضافة صنف",
+  "quickActionAddExpense": "إضافة مصروف",
+  "quickActionSupplierInvoice": "فاتورة مورد",
+  "recentReceiptsTitle": "آخر الإيصالات",
+  "recentReceiptsViewAll": "عرض الكل",
+  "recentReceiptsEmpty": "لا توجد إيصالات بعد",
+  "lowStockGoodTitle": "المخزون بخير",
+  "lowStockGoodSubtitle": "لا توجد أصناف منخفضة حالياً",
+  "lowStockNoDetails": "لا توجد تفاصيل للعرض",
+  "lowStockRunningLowCount": "{count} قارب على النفاد",
+  "@lowStockRunningLowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStockOutOfStockCount": "{count} نفد",
+  "@lowStockOutOfStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowStockOutBadge": "نفد",
+  "revenueChartTitle": "إيرادات آخر 7 أيام",
+  "revenueChartAverage": "المتوسط",
+  "revenueChartEmpty": "لا توجد إيرادات مسجّلة",
+  "dayMon": "الاثنين",
+  "dayTue": "الثلاثاء",
+  "dayWed": "الأربعاء",
+  "dayThu": "الخميس",
+  "dayFri": "الجمعة",
+  "daySat": "السبت",
+  "daySun": "الأحد",
+  "languageInfoBanner": "التغيير يتم فوراً — بدون الحاجة لإعادة تشغيل التطبيق",
+  "languagePreviewTitle": "معاينة",
+  "languagePreviewWelcome": "مرحباً بك في TAKKA",
+  "languagePreviewSubtitle": "نظام إدارة ورش صيانة الموبايل"
 }

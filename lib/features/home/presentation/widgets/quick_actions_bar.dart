@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_sizes.dart';
+import '../../../../core/l10n/l10n_ext.dart';
 
 class QuickActionsBar extends StatelessWidget {
   const QuickActionsBar({
@@ -22,38 +23,40 @@ class QuickActionsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 600;
 
         final actions = <_ActionData>[
           _ActionData(
-            label: 'نقطة البيع',
+            label: l10n.quickActionPos,
             icon: Icons.point_of_sale,
             color: const Color(0xFF10B981),
             onTap: onPos,
             isPrimary: true,
           ),
           _ActionData(
-            label: 'إيصال جديد',
+            label: l10n.newReceipt,
             icon: Icons.add_circle_outline,
             color: Theme.of(context).colorScheme.primary,
             onTap: onNewReceipt,
           ),
           _ActionData(
-            label: 'إضافة صنف',
+            label: l10n.quickActionAddItem,
             icon: Icons.inventory_2_outlined,
             color: const Color(0xFF3B82F6),
             onTap: onAddInventory,
           ),
           _ActionData(
-            label: 'إضافة مصروف',
+            label: l10n.quickActionAddExpense,
             icon: Icons.trending_down_outlined,
             color: const Color(0xFFEF4444),
             onTap: onAddExpense,
           ),
           _ActionData(
-            label: 'فاتورة مورد',
+            label: l10n.quickActionSupplierInvoice,
             icon: Icons.receipt_outlined,
             color: const Color(0xFF8B5CF6),
             onTap: onSupplierInvoice,
