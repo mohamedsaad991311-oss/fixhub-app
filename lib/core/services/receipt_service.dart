@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -87,6 +88,7 @@ class ReceiptStats {
     required this.total,
     required this.byStatus,
     required this.totalRevenue,
+    required this.totalPartsCost,
     required this.totalDeposits,
     required this.pendingAmount,
   });
@@ -94,6 +96,7 @@ class ReceiptStats {
   final int total;
   final Map<ReceiptStatus, int> byStatus;
   final double totalRevenue;
+  final double totalPartsCost;
   final double totalDeposits;
   final double pendingAmount;
 
@@ -108,6 +111,7 @@ class ReceiptStats {
     total: 0,
     byStatus: {},
     totalRevenue: 0,
+    totalPartsCost: 0,
     totalDeposits: 0,
     pendingAmount: 0,
   );
@@ -348,10 +352,12 @@ class ReceiptService {
         'priority': draft.priority.name,
         'estimated_cost': draft.estimatedCost,
         'final_cost': draft.finalCost,
+        'parts_cost': draft.partsCost,
         'deposit': draft.deposit,
         'discount': draft.discount,
         'tax': draft.tax,
         'total': draft.total,
+        'is_commercial': draft.isCommercial,
         'tracking_token': trackingToken,
         'technician_id': draft.technicianId ?? userId,
         'warranty_days': draft.warrantyDays,
@@ -623,7 +629,7 @@ class ReceiptService {
     try {
       var query = _client
           .from(_table)
-          .select('status, total, deposit, final_cost')
+          .select('status, total, deposit, final_cost, parts_cost')
           .isFilter('deleted_at', null);
 
       if (fromDate != null) {
@@ -639,6 +645,7 @@ class ReceiptService {
 
       final byStatus = <ReceiptStatus, int>{};
       double revenue = 0;
+      double partsCostTotal = 0;
       double deposits = 0;
       double pending = 0;
 
@@ -649,9 +656,11 @@ class ReceiptService {
         final total = _toDouble(r['total']);
         final dep = _toDouble(r['deposit']);
         final finalCost = _toDouble(r['final_cost']);
+        final partsCost = _toDouble(r['parts_cost']);
 
         if (s == ReceiptStatus.delivered) {
           revenue += total > 0 ? total : finalCost;
+          partsCostTotal += partsCost;
         } else if (s != ReceiptStatus.rejected) {
           deposits += dep;
           pending += (total > 0 ? total : finalCost) - dep;
@@ -662,6 +671,7 @@ class ReceiptService {
         total: rows.length,
         byStatus: byStatus,
         totalRevenue: revenue,
+        totalPartsCost: partsCostTotal,
         totalDeposits: deposits,
         pendingAmount: pending < 0 ? 0 : pending,
       );

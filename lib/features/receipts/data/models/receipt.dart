@@ -27,7 +27,7 @@ List<T> _parseList<T>(
   if (value == null) return [];
   if (value is List) {
     return value
-        .whereType<Map>()
+        .whereType()
         .map((e) => fromJson(Map<String, dynamic>.from(e)))
         .toList();
   }
@@ -381,9 +381,9 @@ class Receipt {
   final String? deviceImei;
   final String? deviceSerial;
   final String? deviceColor;
-    final String? devicePassword;
-  final String? lockType;              // ✅ نوع القفل
-  final String? lockPatternImage;      // ✅ صورة النمط
+  final String? devicePassword;
+  final String? lockType; // ✅ نوع القفل
+  final String? lockPatternImage; // ✅ صورة النمط
   final String? conditionNotes;
 
   final List<ReceiptIssue> issues;
@@ -396,10 +396,12 @@ class Receipt {
 
   final double estimatedCost;
   final double finalCost;
+  final double partsCost; // ✅ تكلفة قطع الغيار
   final double deposit;
   final double discount;
   final double tax;
   final double total;
+  final bool isCommercial; // ✅ إيصال تجاري (نسخة واحدة للمركز)
 
   final String? trackingToken;
   final String? technicianId;
@@ -428,7 +430,7 @@ class Receipt {
     this.deviceImei,
     this.deviceSerial,
     this.deviceColor,
-        this.devicePassword,
+    this.devicePassword,
     this.lockType,
     this.lockPatternImage,
     this.conditionNotes,
@@ -440,10 +442,12 @@ class Receipt {
     this.priority = ReceiptPriority.normal,
     this.estimatedCost = 0,
     this.finalCost = 0,
+    this.partsCost = 0,
     this.deposit = 0,
     this.discount = 0,
     this.tax = 0,
     this.total = 0,
+    this.isCommercial = false,
     this.trackingToken,
     this.technicianId,
     this.warrantyDays = 0,
@@ -477,7 +481,7 @@ class Receipt {
     String? deviceImei,
     String? deviceSerial,
     String? deviceColor,
-        String? devicePassword,
+    String? devicePassword,
     String? lockType,
     String? lockPatternImage,
     String? conditionNotes,
@@ -489,10 +493,12 @@ class Receipt {
     ReceiptPriority? priority,
     double? estimatedCost,
     double? finalCost,
+    double? partsCost,
     double? deposit,
     double? discount,
     double? tax,
     double? total,
+    bool? isCommercial,
     String? trackingToken,
     String? technicianId,
     int? warrantyDays,
@@ -518,7 +524,7 @@ class Receipt {
       deviceImei: deviceImei ?? this.deviceImei,
       deviceSerial: deviceSerial ?? this.deviceSerial,
       deviceColor: deviceColor ?? this.deviceColor,
-            devicePassword: devicePassword ?? this.devicePassword,
+      devicePassword: devicePassword ?? this.devicePassword,
       lockType: lockType ?? this.lockType,
       lockPatternImage: lockPatternImage ?? this.lockPatternImage,
       conditionNotes: conditionNotes ?? this.conditionNotes,
@@ -530,10 +536,12 @@ class Receipt {
       priority: priority ?? this.priority,
       estimatedCost: estimatedCost ?? this.estimatedCost,
       finalCost: finalCost ?? this.finalCost,
+      partsCost: partsCost ?? this.partsCost,
       deposit: deposit ?? this.deposit,
       discount: discount ?? this.discount,
       tax: tax ?? this.tax,
       total: total ?? this.total,
+      isCommercial: isCommercial ?? this.isCommercial,
       trackingToken: trackingToken ?? this.trackingToken,
       technicianId: technicianId ?? this.technicianId,
       warrantyDays: warrantyDays ?? this.warrantyDays,
@@ -562,7 +570,7 @@ class Receipt {
       deviceImei: json['device_imei'] as String?,
       deviceSerial: json['device_serial'] as String?,
       deviceColor: json['device_color'] as String?,
-            devicePassword: json['device_password'] as String?,
+      devicePassword: json['device_password'] as String?,
       lockType: json['lock_type'] as String?,
       lockPatternImage: json['lock_pattern_image'] as String?,
       conditionNotes: json['condition_notes'] as String?,
@@ -574,10 +582,12 @@ class Receipt {
       priority: ReceiptPriorityX.fromString(json['priority'] as String?),
       estimatedCost: _parseDouble(json['estimated_cost']),
       finalCost: _parseDouble(json['final_cost']),
+      partsCost: _parseDouble(json['parts_cost']),
       deposit: _parseDouble(json['deposit']),
       discount: _parseDouble(json['discount']),
       tax: _parseDouble(json['tax']),
       total: _parseDouble(json['total']),
+      isCommercial: json['is_commercial'] as bool? ?? false,
       trackingToken: json['tracking_token'] as String?,
       technicianId: json['technician_id'] as String?,
       warrantyDays: (json['warranty_days'] as num?)?.toInt() ?? 0,
@@ -606,11 +616,11 @@ class Receipt {
       'device_imei': deviceImei,
       'device_serial': deviceSerial,
       'device_color': deviceColor,
-            'device_password': devicePassword,
+      'device_password': devicePassword,
       'lock_type': lockType,
       'lock_pattern_image': lockPatternImage,
       'condition_notes': conditionNotes,
-'issues': issues.map((e) => e.toJson()).toList(),
+      'issues': issues.map((e) => e.toJson()).toList(),
       'accessories': accessories.map((e) => e.toJson()).toList(),
       'images': images,
       'status': status.name,
@@ -618,10 +628,12 @@ class Receipt {
       'priority': priority.name,
       'estimated_cost': estimatedCost,
       'final_cost': finalCost,
+      'parts_cost': partsCost,
       'deposit': deposit,
       'discount': discount,
       'tax': tax,
       'total': total,
+      'is_commercial': isCommercial,
       'tracking_token': trackingToken,
       'technician_id': technicianId,
       'warranty_days': warrantyDays,
@@ -660,6 +672,9 @@ class Receipt {
   }
 
   double get remainingAmount => total - deposit;
+
+  /// صافي المصنعية / الربح بعد خصم تكلفة قطع الغيار
+  double get netLaborProfit => total - partsCost;
 
   double get issuesTotalCost {
     return issues.fold(0.0, (sum, issue) => sum + (issue.cost ?? 0));
