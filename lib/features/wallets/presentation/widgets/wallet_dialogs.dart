@@ -464,7 +464,8 @@ void showWalletTxSheet(
                     fontWeight: FontWeight.bold,
                   ),
                   decoration: InputDecoration(
-                    labelText: isAr ? 'المبلغ ($currency)' : 'Amount ($currency)',
+                    labelText:
+                        isAr ? 'المبلغ ($currency)' : 'Amount ($currency)',
                     border: const OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -538,35 +539,29 @@ void showWalletTxSheet(
                   ],
                 ),
                 const SizedBox(height: 10),
-                // الصف 3: رقم العميل + رقم المرجع جنب بعض
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: phone,
-                        enabled: !isSaving,
-                        decoration: InputDecoration(
-                          labelText:
-                              isAr ? 'رقم العميل (اختياري)' : 'Phone (opt)',
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: refNo,
-                        enabled: !isSaving,
-                        decoration: InputDecoration(
-                          labelText:
-                              isAr ? 'رقم المرجع (اختياري)' : 'Ref No (opt)',
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                  ],
+                // الصف 3: رقم العميل (عرض كامل على الموبايل)
+                TextField(
+                  controller: phone,
+                  enabled: !isSaving,
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    labelText:
+                        isAr ? 'رقم العميل (اختياري)' : 'Customer Phone (opt)',
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                // الصف 4: رقم المرجع (عرض كامل على الموبايل)
+                TextField(
+                  controller: refNo,
+                  enabled: !isSaving,
+                  decoration: InputDecoration(
+                    labelText:
+                        isAr ? 'رقم المرجع (اختياري)' : 'Reference No (opt)',
+                    border: const OutlineInputBorder(),
+                    isDense: true,
+                  ),
                 ),
                 SwitchListTile(
                   dense: true,
