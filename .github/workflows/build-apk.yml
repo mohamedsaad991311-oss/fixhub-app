@@ -47,7 +47,10 @@ jobs:
           EOF
 
       - name: Build Release APK
-        run: flutter build apk --release
+        run: |
+          VERSION_NAME="${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}"
+          VERSION_NAME="${VERSION_NAME#v}"
+          flutter build apk --release --build-name="$VERSION_NAME" --build-number="${{ github.run_number }}"
 
       - name: Rename APK to TAKKA.apk
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/TAKKA.apk
@@ -76,7 +79,11 @@ jobs:
         run: flutter pub get
 
       - name: Build Windows Release
-        run: flutter build windows --release
+        shell: bash
+        run: |
+          VERSION_NAME="${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}"
+          VERSION_NAME="${VERSION_NAME#v}"
+          flutter build windows --release --build-name="$VERSION_NAME" --build-number="${{ github.run_number }}"
 
       - name: Compile Inno Setup
         shell: cmd
