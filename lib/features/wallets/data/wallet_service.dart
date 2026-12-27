@@ -5,23 +5,43 @@ class WalletService {
   final _db = Supabase.instance.client;
 
   Future<String> _tid() async {
-    final uid = _db.auth.currentUser?.id;
-    try {
-      final inv = await _db
-          .from('inventory')
-          .select('tenant_id')
-          .limit(1)
-          .maybeSingle();
-      if (inv != null && inv['tenant_id'] != null)
-        return inv['tenant_id'].toString();
-    } catch (_) {}
-    try {
-      final rec =
-          await _db.from('receipts').select('tenant_id').limit(1).maybeSingle();
-      if (rec != null && rec['tenant_id'] != null)
-        return rec['tenant_id'].toString();
-    } catch (_) {}
-    return uid ?? '00000000-0000-0000-0000-000000000000';
+    final user = _db.auth.currentUser;
+    if (user == null) {
+      throw Exception('المستخدم غير مسجل الدخول / User not authenticated');
+    }
+
+    // 1. المحاولة من بيانات المستخدم مباشرة (metadata)
+    final metaTid = user.userMetadata?['tenant_id'] ?? user.appMetadata['tenant_id'];
+    if (metaTid != null && metaTid.toString().isNotEmpty) {
+      return metaTid.toString();
+    }
+
+    // 2. المحاولة من جدول profiles / users
+    for (final table in ['profiles', 'users']) {
+      try {
+        final row = await _db
+            .from(table)
+            .select('tenant_id')
+            .eq('id', user.id)
+            .maybeSingle();
+        if (row != null && row['tenant_id'] != null) {
+          return row['tenant_id'].toString();
+        }
+      } catch (_) {}
+    }
+
+    // 3. احتياطي من inventory أو receipts
+    for (final table in ['inventory', 'receipts']) {
+      try {
+        final row =
+            await _db.from(table).select('tenant_id').limit(1).maybeSingle();
+        if (row != null && row['tenant_id'] != null) {
+          return row['tenant_id'].toString();
+        }
+      } catch (_) {}
+    }
+
+    return user.id;
   }
 
   Future<List<WalletAccount>> getAccounts() async {
@@ -36,8 +56,9 @@ class WalletService {
         .toList();
   }
 
-  Future<List<WalletTransactionItem>> getRecentTransactions(
-      {int limit = 50}) async {
+  Future<List<WalletTransactionItem>> getRecentTransactions({
+    int limit = 50,
+  }) async {
     final tid = await _tid();
     final res = await _db
         .from('wallet_transactions')
@@ -68,6 +89,7 @@ class WalletService {
     final accType = provider == 'instapay'
         ? 'instapay'
         : (provider == 'fawry_pos' ? 'pos_machine' : 'wallet');
+
     await _db.from('payment_accounts').insert({
       'tenant_id': tid,
       'name': name,
@@ -80,7 +102,6 @@ class WalletService {
       'daily_out_limit': dailyOutLimit,
       'monthly_in_limit': monthlyInLimit,
       'monthly_out_limit': monthlyOutLimit,
-      'monthly_limit': monthlyOutLimit,
       'default_commission_pct': defaultCommissionPct,
       'min_commission': minCommission,
       'color_hex': colorHex,
