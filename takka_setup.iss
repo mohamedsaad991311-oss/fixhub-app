@@ -1,6 +1,9 @@
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0.30"
+#endif
 [Setup]
 AppName=تكة - TAKKA
-AppVersion=1.0.21
+AppVersion={#MyAppVersion}
 DefaultDirName={autopf}\TAKKA
 DefaultGroupName=TAKKA
 OutputBaseFilename=TAKKA-Setup

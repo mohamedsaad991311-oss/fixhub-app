@@ -89,7 +89,7 @@ jobs:
         shell: cmd
         run: |
           choco install innosetup -y
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" takka_setup.iss
+          set VER=${{ github.ref_name }} && set VER=%VER:v=% && "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=%VER% takka_setup.iss
 
       - name: Publish Windows Setup to Release
         uses: softprops/action-gh-release@v2
