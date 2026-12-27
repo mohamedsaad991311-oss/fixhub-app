@@ -12,14 +12,14 @@ class UsedInventoryItem {
   final String itemName;
   final int quantity;
   final double unitCost;
-  final double sellingPrice; // ✅ جديد: سعر البيع للعميل
+  final double sellingPrice;
 
   const UsedInventoryItem({
     required this.inventoryId,
     required this.itemName,
     required this.quantity,
     this.unitCost = 0,
-    this.sellingPrice = 0, // ✅ جديد
+    this.sellingPrice = 0,
   });
 
   // حسابات جاهزة
@@ -32,14 +32,14 @@ class UsedInventoryItem {
     String? itemName,
     int? quantity,
     double? unitCost,
-    double? sellingPrice, // ✅ جديد
+    double? sellingPrice,
   }) {
     return UsedInventoryItem(
       inventoryId: inventoryId ?? this.inventoryId,
       itemName: itemName ?? this.itemName,
       quantity: quantity ?? this.quantity,
       unitCost: unitCost ?? this.unitCost,
-      sellingPrice: sellingPrice ?? this.sellingPrice, // ✅ جديد
+      sellingPrice: sellingPrice ?? this.sellingPrice,
     );
   }
 }
@@ -60,12 +60,12 @@ class ReceivingFormState {
   final String? deviceSerial;
   final String? deviceColor;
   final String? devicePassword;
-  
-  // ✅ الحقول الجديدة
-  final String? lockType;              
-  final String? lockPatternImage;      
+
+  // الحقول الجديدة
+  final String? lockType;
+  final String? lockPatternImage;
   final String? conditionNotes;
-  final List<String> conditionPhotos;  
+  final List<String> conditionPhotos;
 
   final List<ReceiptIssue> issues;
   final List<ReceiptAccessory> accessories;
@@ -107,7 +107,7 @@ class ReceivingFormState {
     this.expectedDeliveryDate,
   });
 
-  // ✅ الحسابات الجديدة
+  // الحسابات الجديدة
   double get customerPartsTotal =>
       usedItems.fold(0.0, (sum, item) => sum + item.customerPartTotal);
 
@@ -116,7 +116,9 @@ class ReceivingFormState {
 
   double get total => estimatedCost + customerPartsTotal - discount;
 
-  double get totalProfit => estimatedCost - discount +
+  double get totalProfit =>
+      estimatedCost -
+      discount +
       usedItems.fold(0.0, (sum, item) => sum + item.itemProfit);
 
   double get remainingAmount => total - deposit;
@@ -129,7 +131,7 @@ class ReceivingFormState {
   }
 
   bool get isStep1Valid {
-    return customerName.trim().isNotEmpty && customerPhone.trim().isNotEmpty;
+    return customerName.trim().isNotEmpty;
   }
 
   bool get isStep2Valid {
@@ -196,7 +198,9 @@ class ReceivingFormState {
       devicePassword:
           clearDevicePassword ? null : (devicePassword ?? this.devicePassword),
       lockType: clearLockType ? null : (lockType ?? this.lockType),
-      lockPatternImage: clearLockPatternImage ? null : (lockPatternImage ?? this.lockPatternImage),
+      lockPatternImage: clearLockPatternImage
+          ? null
+          : (lockPatternImage ?? this.lockPatternImage),
       conditionNotes:
           clearConditionNotes ? null : (conditionNotes ?? this.conditionNotes),
       conditionPhotos: conditionPhotos ?? this.conditionPhotos,
@@ -279,7 +283,7 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
         : state.copyWith(devicePassword: v);
   }
 
-  // ✅ دوال الحقول الجديدة
+  // دوال الحقول الجديدة
   void setLockType(String? v) {
     state = v == null
         ? state.copyWith(clearLockType: true)
@@ -347,7 +351,7 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
     state = state.copyWith(accessories: copy);
   }
 
-  // ✅ قطع الغيار المستخدمة
+  // قطع الغيار المستخدمة
   void addUsedItem(UsedInventoryItem item) {
     state = state.copyWith(usedItems: [...state.usedItems, item]);
   }

@@ -1,11 +1,14 @@
-// lib/features/receiving/presentation/pages/receiving_wizard_page.dart
+﻿// lib/features/receiving/presentation/pages/receiving_wizard_page.dart
 
+import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_sizes.dart';
@@ -42,14 +45,63 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   final _discountCtrl = TextEditingController();
   final _depositCtrl = TextEditingController();
   final _warrantyCtrl = TextEditingController();
+  final _partsCostCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
 
-  final _picker = ImagePicker();
-
+  bool _isCommercial = false;
   bool _showExtraCustomer = false;
   bool _showSerialImei = false;
   String _selectedIssueCategory = 'الشاشة';
   String _lockType = 'password';
+
+  final _picker = ImagePicker();
+
+  List<Map<String, String>> _customModels = [];
+
+  static const List<Map<String, String>> _smartModels = [
+    {'brand': 'Samsung', 'model': 'Galaxy A15'},
+    {'brand': 'Samsung', 'model': 'Galaxy A24'},
+    {'brand': 'Samsung', 'model': 'Galaxy A34'},
+    {'brand': 'Samsung', 'model': 'Galaxy A54'},
+    {'brand': 'Samsung', 'model': 'Galaxy A55'},
+    {'brand': 'Samsung', 'model': 'Galaxy S23 Ultra'},
+    {'brand': 'Samsung', 'model': 'Galaxy S24 Ultra'},
+    {'brand': 'Oppo', 'model': 'A15'},
+    {'brand': 'Oppo', 'model': 'A17'},
+    {'brand': 'Oppo', 'model': 'A18'},
+    {'brand': 'Oppo', 'model': 'A38'},
+    {'brand': 'Oppo', 'model': 'A58'},
+    {'brand': 'Oppo', 'model': 'Reno 10'},
+    {'brand': 'Oppo', 'model': 'Reno 11'},
+    {'brand': 'Realme', 'model': 'C51'},
+    {'brand': 'Realme', 'model': 'C53'},
+    {'brand': 'Realme', 'model': 'C55'},
+    {'brand': 'Realme', 'model': 'C67'},
+    {'brand': 'Realme', 'model': '11 Pro'},
+    {'brand': 'Redmi', 'model': 'Note 10 Pro'},
+    {'brand': 'Redmi', 'model': 'Note 11'},
+    {'brand': 'Redmi', 'model': 'Note 12'},
+    {'brand': 'Redmi', 'model': 'Note 13 Pro'},
+    {'brand': 'Redmi', 'model': 'A2+'},
+    {'brand': 'Redmi', 'model': '12'},
+    {'brand': 'Redmi', 'model': '13C'},
+    {'brand': 'Poco', 'model': 'X3 Pro'},
+    {'brand': 'Poco', 'model': 'X6 Pro'},
+    {'brand': 'Apple', 'model': 'iPhone 11'},
+    {'brand': 'Apple', 'model': 'iPhone 12'},
+    {'brand': 'Apple', 'model': 'iPhone 13'},
+    {'brand': 'Apple', 'model': 'iPhone 13 Pro'},
+    {'brand': 'Apple', 'model': 'iPhone 14 Pro Max'},
+    {'brand': 'Apple', 'model': 'iPhone 15 Pro Max'},
+    {'brand': 'Infinix', 'model': 'Hot 30'},
+    {'brand': 'Infinix', 'model': 'Hot 40'},
+    {'brand': 'Infinix', 'model': 'Smart 8'},
+    {'brand': 'Tecno', 'model': 'Spark 10'},
+    {'brand': 'Tecno', 'model': 'Spark 20'},
+    {'brand': 'Vivo', 'model': 'Y16'},
+    {'brand': 'Vivo', 'model': 'Y27'},
+    {'brand': 'Honor', 'model': 'X9b'},
+  ];
 
   static const _deviceTypes = [
     {'id': 'smartphone', 'label': 'موبايل', 'icon': Icons.smartphone},
@@ -168,6 +220,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   @override
   void initState() {
     super.initState();
+    _loadCustomModels();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(receivingWizardProvider.notifier).reset();
       ref.read(receivingFormProvider.notifier).setDeviceType('smartphone');
@@ -190,6 +243,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
     _discountCtrl.dispose();
     _depositCtrl.dispose();
     _warrantyCtrl.dispose();
+    _partsCostCtrl.dispose();
     _notesCtrl.dispose();
     super.dispose();
   }
@@ -209,9 +263,38 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
     _discountCtrl.clear();
     _depositCtrl.clear();
     _warrantyCtrl.clear();
+    _partsCostCtrl.clear();
+    _isCommercial = false;
     _notesCtrl.clear();
     ref.read(receivingWizardProvider.notifier).reset();
     ref.read(receivingFormProvider.notifier).setDeviceType('smartphone');
+  }
+
+  Future<void> _loadCustomModels() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('fixhub_custom_models');
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final list = (jsonDecode(raw) as List)
+          .map((e) => Map<String, String>.from(e as Map))
+          .toList();
+      if (mounted) {
+        setState(() => _customModels = list);
+      }
+    } catch (_) {}
+  }
+
+  Future<void> _saveCustomModel(String brand, String model) async {
+    final m = model.trim();
+    if (m.isEmpty) return;
+    final b = brand.trim();
+    final exists = [..._smartModels, ..._customModels].any(
+      (e) => (e['model'] ?? '').toLowerCase() == m.toLowerCase(),
+    );
+    if (exists) return;
+    _customModels.add({'brand': b, 'model': m});
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('fixhub_custom_models', jsonEncode(_customModels));
   }
 
   Future<void> _pickPhoto(ImageSource source) async {
@@ -436,22 +519,27 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
 
   Future<void> _printReceiptNow(Receipt receipt) async {
     final settings = ref.read(appSettingsNotifierProvider).valueOrNull;
-    await ThermalReceiptPrinter.printRepairReceipt(
-      receipt: receipt,
-      settings: settings,
-    );
+    final copies = _isCommercial ? 2 : 1;
+    for (var i = 0; i < copies; i++) {
+      await ThermalReceiptPrinter.printRepairReceipt(
+        receipt: receipt,
+        settings: settings,
+      );
+    }
   }
 
   Future<void> _handleSubmit() async {
     final form = ref.read(receivingFormProvider);
     if (!form.isStep1Valid) {
-      _showErr('اكتب اسم العميل ورقم التليفون أولاً');
+      _showErr('اكتب اسم العميل أولاً');
       return;
     }
     if (!form.isStep2Valid) {
       _showErr('اختر نوع الجهاز وعطل واحد على الأقل');
       return;
     }
+
+    await _saveCustomModel(form.deviceBrand ?? '', _modelCtrl.text);
 
     final ok = await ref.read(receivingWizardProvider.notifier).submit();
     if (!mounted) return;
@@ -508,6 +596,9 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
       (b) => b.replaceAll('  ↳ ', '') == form.deviceBrand,
       orElse: () => '',
     );
+
+    final partsCost = double.tryParse(_partsCostCtrl.text) ?? 0;
+    final netProfit = form.total - partsCost;
 
     return Scaffold(
       backgroundColor: scheme.surface,
@@ -586,7 +677,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     keyboardType: TextInputType.phone,
                                     onChanged: notifier.setCustomerPhone,
                                     decoration: const InputDecoration(
-                                      labelText: 'رقم التليفون *',
+                                      labelText: 'رقم التليفون (اختياري)',
                                       prefixIcon: Icon(Icons.phone),
                                       border: OutlineInputBorder(),
                                       isDense: true,
@@ -713,16 +804,87 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                   },
                                 );
 
-                                final modelField = TextField(
-                                  controller: _modelCtrl,
-                                  onChanged: (v) => notifier
-                                      .setDeviceModel(v.isEmpty ? null : v),
-                                  decoration: const InputDecoration(
-                                    labelText: 'الموديل (يدوي)',
-                                    hintText: 'مثال: iPhone 13 Pro / A54',
-                                    border: OutlineInputBorder(),
-                                    isDense: true,
-                                  ),
+                                final modelField =
+                                    Autocomplete<Map<String, String>>(
+                                  displayStringForOption: (o) =>
+                                      o['model'] ?? '',
+                                  optionsBuilder: (tv) {
+                                    final q = tv.text.trim().toLowerCase();
+                                    if (q.isEmpty) {
+                                      return const Iterable<
+                                          Map<String, String>>.empty();
+                                    }
+                                    return [..._smartModels, ..._customModels]
+                                        .where((m) {
+                                      final model =
+                                          (m['model'] ?? '').toLowerCase();
+                                      final brand =
+                                          (m['brand'] ?? '').toLowerCase();
+                                      return model.contains(q) ||
+                                          brand.contains(q);
+                                    });
+                                  },
+                                  onSelected: (sel) {
+                                    final b = sel['brand'] ?? '';
+                                    final m = sel['model'] ?? '';
+                                    _modelCtrl.text = m;
+                                    if (b.isNotEmpty) {
+                                      notifier.setDeviceBrand(b);
+                                    }
+                                    notifier.setDeviceModel(m);
+                                  },
+                                  fieldViewBuilder: (ctx, ctrl, fn, onSub) {
+                                    if (_modelCtrl.text.isNotEmpty &&
+                                        ctrl.text.isEmpty) {
+                                      ctrl.text = _modelCtrl.text;
+                                    }
+                                    return TextField(
+                                      controller: ctrl,
+                                      focusNode: fn,
+                                      onChanged: (v) {
+                                        _modelCtrl.text = v;
+                                        notifier.setDeviceModel(
+                                            v.isEmpty ? null : v);
+                                      },
+                                      decoration: const InputDecoration(
+                                        labelText: 'الموديل (بحث ذكي)',
+                                        hintText: 'اكتب مثل: A15 أو Note 10',
+                                        border: OutlineInputBorder(),
+                                        isDense: true,
+                                      ),
+                                    );
+                                  },
+                                  optionsViewBuilder:
+                                      (ctx, onSelected, options) {
+                                    return Align(
+                                      alignment: Alignment.topRight,
+                                      child: Material(
+                                        elevation: 4,
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                              maxHeight: 220, maxWidth: 320),
+                                          child: ListView.builder(
+                                            padding: EdgeInsets.zero,
+                                            shrinkWrap: true,
+                                            itemCount: options.length,
+                                            itemBuilder: (_, idx) {
+                                              final opt =
+                                                  options.elementAt(idx);
+                                              return ListTile(
+                                                dense: true,
+                                                title: Text(
+                                                  '${opt['brand'] ?? ''} ${opt['model'] ?? ''}'
+                                                      .trim(),
+                                                ),
+                                                onTap: () => onSelected(opt),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 );
 
                                 final colorField =
@@ -964,7 +1126,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // 3. الأعطال المتقسمة (بألوان متباينة ومريحة للعين)
+                      // 3. الأعطال المتقسمة
                       _SectionCard(
                         icon: Icons.build_circle_outlined,
                         title: '3. الأعطال (${form.issues.length}) *',
@@ -976,7 +1138,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // ─── شريط أقسام الأعطال ───
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
                               child: Row(
@@ -1015,8 +1176,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                               ),
                             ),
                             const SizedBox(height: 10),
-
-                            // ─── حاوية اختيارات الأعطال بخلفية منفصلة عن الشاشة ───
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
@@ -1067,8 +1226,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                 }).toList(),
                               ),
                             ),
-
-                            // ─── الأعطال المضافة فعلياً للإيصال ───
                             if (form.issues.isNotEmpty) ...[
                               const Divider(height: 18),
                               Wrap(
@@ -1190,7 +1347,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                       ),
                       const SizedBox(height: 12),
 
-                      // 6. الحساب والعربون والضمان
+                      // 6. الحساب والعربون والضمان (مبسط ومنظم)
                       _SectionCard(
                         icon: Icons.payments_outlined,
                         title: '6. الحساب والعربون والضمان',
@@ -1207,7 +1364,23 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     onChanged: (v) => notifier.setEstimatedCost(
                                         double.tryParse(v) ?? 0),
                                     decoration: const InputDecoration(
-                                      labelText: 'تكلفة الصيانة / المصنعية',
+                                      labelText: 'الإجمالي',
+                                      suffixText: 'ج.م',
+                                      border: OutlineInputBorder(),
+                                      isDense: true,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: TextField(
+                                    controller: _partsCostCtrl,
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                            decimal: true),
+                                    onChanged: (_) => setState(() {}),
+                                    decoration: const InputDecoration(
+                                      labelText: 'تكلفة القطع',
                                       suffixText: 'ج.م',
                                       border: OutlineInputBorder(),
                                       isDense: true,
@@ -1224,14 +1397,18 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     onChanged: (v) => notifier
                                         .setDeposit(double.tryParse(v) ?? 0),
                                     decoration: const InputDecoration(
-                                      labelText: 'العربون المدفوع',
+                                      labelText: 'العربون',
                                       suffixText: 'ج.م',
                                       border: OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 10),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              children: [
                                 Expanded(
                                   child: TextField(
                                     controller: _discountCtrl,
@@ -1248,11 +1425,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 10),
-                            Row(
-                              children: [
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: TextField(
                                     controller: _warrantyCtrl,
@@ -1282,7 +1455,19 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 6),
+                            CheckboxListTile(
+                              contentPadding: EdgeInsets.zero,
+                              dense: true,
+                              title: const Text(
+                                'إيصال تجاري (يطبع نسختين)',
+                                style: TextStyle(fontSize: 13),
+                              ),
+                              value: _isCommercial,
+                              onChanged: (v) =>
+                                  setState(() => _isCommercial = v ?? false),
+                            ),
+                            const SizedBox(height: 8),
                             Container(
                               padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
@@ -1310,6 +1495,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                     value: CurrencyFormatter.format(
                                         form.remainingAmount),
                                     highlight: true,
+                                  ),
+                                  _StatCol(
+                                    label: 'صافي الربح',
+                                    value: CurrencyFormatter.format(netProfit),
                                   ),
                                 ],
                               ),

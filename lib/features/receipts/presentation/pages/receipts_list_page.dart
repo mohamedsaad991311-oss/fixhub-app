@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../data/models/receipt.dart';
 import '../providers/receipts_list_provider.dart';
 import '../widgets/receipt_card.dart';
@@ -24,6 +25,7 @@ class ReceiptsListPage extends ConsumerStatefulWidget {
 class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
+  bool _isTableView = false;
 
   @override
   void dispose() {
@@ -38,6 +40,12 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     final listState = ref.watch(receiptsListProvider);
     final stats = ref.watch(receiptsStatsProvider);
 
+    final totalCount = listState.receipts.length;
+    final totalAmount = listState.receipts.fold<double>(
+      0,
+      (sum, r) => sum + r.total,
+    );
+
     return Scaffold(
       backgroundColor: scheme.surface,
       appBar: AppBar(
@@ -49,6 +57,15 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         actions: [
+          IconButton(
+            tooltip: _isTableView ? 'عرض الكروت' : 'عرض الجدول المضغوط',
+            icon: Icon(
+              _isTableView
+                  ? Icons.view_agenda_outlined
+                  : Icons.table_rows_outlined,
+            ),
+            onPressed: () => setState(() => _isTableView = !_isTableView),
+          ),
           IconButton(
             tooltip: 'تحديث',
             icon: const Icon(Icons.refresh),
@@ -65,7 +82,7 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
             statusCounts: stats,
             onSearchChanged: (q) {
               ref.read(receiptsListProvider.notifier).search(q);
-              setState(() {}); // لتحديث زر Clear
+              setState(() {});
             },
             onStatusChanged: (status) {
               ref.read(receiptsListProvider.notifier).filterByStatus(status);
@@ -82,6 +99,15 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
               setState(() {});
             },
           ),
+
+          // ─── Summary Header + View Toggle ───
+          if (!listState.isLoading && !listState.hasError)
+            _SummaryBar(
+              count: totalCount,
+              totalAmount: totalAmount,
+              isTableView: _isTableView,
+              onToggleView: (table) => setState(() => _isTableView = table),
+            ),
 
           // ─── Content ───
           Expanded(
@@ -100,12 +126,10 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
   }
 
   Widget _buildContent(ReceiptsListState state) {
-    // ─── Loading ───
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // ─── Error ───
     if (state.hasError) {
       return _ErrorState(
         message: state.errorMessage!,
@@ -113,7 +137,6 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
       );
     }
 
-    // ─── Empty ───
     if (state.isEmpty) {
       return _EmptyState(
         hasFilters: state.filter.status != null ||
@@ -130,30 +153,126 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
       );
     }
 
-    // ─── List ───
     return RefreshIndicator(
       onRefresh: () => ref.read(receiptsListProvider.notifier).refresh(),
-      child: ListView.separated(
-        controller: _scrollController,
-        padding: const EdgeInsets.all(AppSizes.spaceMd),
-        physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: state.receipts.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSizes.spaceSmMd),
-        itemBuilder: (context, index) {
-          final receipt = state.receipts[index];
-          return ReceiptCard(
-            receipt: receipt,
-            onTap: () => context.push(
-              RouteNames.receiptDetailOf(receipt.id),
+      child: _isTableView
+          ? _buildCompactTable(state.receipts)
+          : ListView.separated(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(AppSizes.spaceMd),
+              physics: const AlwaysScrollableScrollPhysics(),
+              itemCount: state.receipts.length,
+              separatorBuilder: (_, __) =>
+                  const SizedBox(height: AppSizes.spaceSmMd),
+              itemBuilder: (context, index) {
+                final receipt = state.receipts[index];
+                return ReceiptCard(
+                  receipt: receipt,
+                  onTap: () => context.push(
+                    RouteNames.receiptDetailOf(receipt.id),
+                  ),
+                  onLongPress: () => _showContextMenu(receipt),
+                );
+              },
             ),
-            onLongPress: () => _showContextMenu(receipt),
-          );
-        },
-      ),
     );
   }
 
-  // ─── Context Menu (Long Press) ───
+  Widget _buildCompactTable(List<Receipt> receipts) {
+    final scheme = Theme.of(context).colorScheme;
+    return ListView(
+      controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              headingRowHeight: 40,
+              dataRowMinHeight: 44,
+              dataRowMaxHeight: 52,
+              horizontalMargin: 12,
+              columnSpacing: 18,
+              headingRowColor: WidgetStatePropertyAll(
+                scheme.surfaceContainerHigh,
+              ),
+              columns: const [
+                DataColumn(
+                  label: Text(
+                    'رقم الإيصال',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'العميل',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'الجهاز',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'الإجمالي',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                DataColumn(
+                  label: Text(
+                    'الحالة',
+                    style: TextStyle(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
+              rows: receipts.map((r) {
+                final device =
+                    '${r.deviceBrand ?? ''} ${r.deviceModel ?? ''}'.trim();
+                return DataRow(
+                  onSelectChanged: (_) =>
+                      context.push(RouteNames.receiptDetailOf(r.id)),
+                  onLongPress: () => _showContextMenu(r),
+                  cells: [
+                    DataCell(
+                      Text(
+                        r.receiptNumber,
+                        textDirection: TextDirection.ltr,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: scheme.primary,
+                        ),
+                      ),
+                    ),
+                    DataCell(Text(r.customerName)),
+                    DataCell(Text(device.isEmpty ? '-' : device)),
+                    DataCell(
+                      Text(
+                        CurrencyFormatter.format(r.total),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    DataCell(Text(r.status.labelAr)),
+                  ],
+                );
+              }).toList(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
   Future<void> _showContextMenu(Receipt receipt) async {
     final action = await showModalBottomSheet<String>(
@@ -221,6 +340,84 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
         content: Text(ok ? 'تم الحذف' : 'فشل الحذف'),
         backgroundColor: ok ? null : scheme.error,
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SUMMARY BAR + VIEW TOGGLE
+// ═══════════════════════════════════════════════════════════
+
+class _SummaryBar extends StatelessWidget {
+  const _SummaryBar({
+    required this.count,
+    required this.totalAmount,
+    required this.isTableView,
+    required this.onToggleView,
+  });
+
+  final int count;
+  final double totalAmount;
+  final bool isTableView;
+  final ValueChanged<bool> onToggleView;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        AppSizes.spaceMd,
+        AppSizes.spaceSm,
+        AppSizes.spaceMd,
+        0,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.receipt_long_outlined, size: 18, color: scheme.primary),
+          const SizedBox(width: 6),
+          Text(
+            'العدد: $count',
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: 14),
+          Icon(Icons.payments_outlined, size: 18, color: scheme.primary),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              'الإجمالي: ${CurrencyFormatter.format(totalAmount)}',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            segments: const [
+              ButtonSegment<bool>(
+                value: false,
+                icon: Icon(Icons.view_agenda_outlined, size: 16),
+                tooltip: 'عرض الكروت',
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                icon: Icon(Icons.table_rows_outlined, size: 16),
+                tooltip: 'عرض جدول مضغوط',
+              ),
+            ],
+            selected: {isTableView},
+            onSelectionChanged: (s) => onToggleView(s.first),
+          ),
+        ],
       ),
     );
   }

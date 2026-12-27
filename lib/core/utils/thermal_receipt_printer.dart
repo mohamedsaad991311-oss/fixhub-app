@@ -38,10 +38,10 @@ class ThermalReceiptPrinter {
 
       // ضبط العرض على 72mm (المساحة الفعلية للرأس الحراري في Xprinter 807) مع هامش أيمن أكبر لمنع القص
       const pageFormat = PdfPageFormat(
-        70 * PdfPageFormat.mm,
+        72 * PdfPageFormat.mm,
         double.infinity,
         marginTop: 3 * PdfPageFormat.mm,
-        marginBottom: 3 * PdfPageFormat.mm,
+        marginBottom: 12 * PdfPageFormat.mm,
         marginLeft: 2 * PdfPageFormat.mm,
         marginRight: 6 * PdfPageFormat.mm,
       );
@@ -71,7 +71,7 @@ class ThermalReceiptPrinter {
           theme: theme,
           build: (ctx) {
             return pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
               children: [
                 pw.Center(
                   child: pw.Text(
@@ -138,7 +138,7 @@ class ThermalReceiptPrinter {
                     child: pw.BarcodeWidget(
                       barcode: pw.Barcode.code128(),
                       data: receipt.receiptNumber,
-                      width: 135,
+                      width: 115,
                       height: 26,
                       drawText: false,
                     ),
@@ -205,7 +205,7 @@ class ThermalReceiptPrinter {
             theme: theme,
             build: (ctx) {
               return pw.Column(
-                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                crossAxisAlignment: pw.CrossAxisAlignment.center,
                 children: [
                   pw.Center(
                     child: pw.Text(
@@ -245,7 +245,7 @@ class ThermalReceiptPrinter {
                       child: pw.BarcodeWidget(
                         barcode: pw.Barcode.code128(),
                         data: receipt.receiptNumber,
-                        width: 135,
+                        width: 115,
                         height: 26,
                         drawText: true,
                         textStyle: pw.TextStyle(
@@ -325,7 +325,7 @@ class ThermalReceiptPrinter {
       }
 
       final bytes = await doc.save();
-      await Printing.layoutPdf(
+      final printers = await Printing.listPrinters(); final defaultPrinter = printers.firstWhere((pr) => pr.isDefault, orElse: () => printers.first); await Printing.directPrintPdf(printer: defaultPrinter, 
         name: 'Receipt_${receipt.receiptNumber}',
         format: pageFormat,
         onLayout: (_) async => bytes,
@@ -339,7 +339,7 @@ class ThermalReceiptPrinter {
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 1.2),
       child: pw.Row(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
           pw.SizedBox(
             width: 56,
