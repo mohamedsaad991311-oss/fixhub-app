@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'receipt_edit_sheet.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/services/receipt_service.dart';
 import '../../data/models/receipt.dart';
@@ -31,6 +30,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
   late TextEditingController _deviceColorCtrl;
   late TextEditingController _estimatedCostCtrl;
   late TextEditingController _finalCostCtrl;
+  late TextEditingController _partsCostCtrl;
   late TextEditingController _depositCtrl;
   late TextEditingController _discountCtrl;
   late TextEditingController _warrantyDaysCtrl;
@@ -38,6 +38,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
   late TextEditingController _internalNotesCtrl;
 
   bool _isSaving = false;
+  bool _isCommercial = false;
   DateTime? _expectedDeliveryDate;
 
   bool get _isFinalStatus =>
@@ -59,6 +60,9 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
     _finalCostCtrl = TextEditingController(
       text: r.finalCost > 0 ? r.finalCost.toStringAsFixed(2) : '',
     );
+    _partsCostCtrl = TextEditingController(
+      text: r.partsCost > 0 ? r.partsCost.toStringAsFixed(2) : '',
+    );
     _depositCtrl = TextEditingController(
       text: r.deposit > 0 ? r.deposit.toStringAsFixed(2) : '',
     );
@@ -68,6 +72,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
     _warrantyDaysCtrl = TextEditingController(text: r.warrantyDays.toString());
     _notesCtrl = TextEditingController(text: r.notes ?? '');
     _internalNotesCtrl = TextEditingController(text: r.internalNotes ?? '');
+    _isCommercial = r.isCommercial;
     _expectedDeliveryDate = r.expectedDeliveryDate;
   }
 
@@ -81,6 +86,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
     _deviceColorCtrl.dispose();
     _estimatedCostCtrl.dispose();
     _finalCostCtrl.dispose();
+    _partsCostCtrl.dispose();
     _depositCtrl.dispose();
     _discountCtrl.dispose();
     _warrantyDaysCtrl.dispose();
@@ -88,6 +94,23 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
     _internalNotesCtrl.dispose();
     super.dispose();
   }
+
+  double get _liveTotal {
+    final finalC = double.tryParse(_finalCostCtrl.text.trim()) ?? 0;
+    final estC = double.tryParse(_estimatedCostCtrl.text.trim()) ?? 0;
+    return finalC > 0 ? finalC : estC;
+  }
+
+  double get _livePartsCost => double.tryParse(_partsCostCtrl.text.trim()) ?? 0;
+
+  double get _liveDeposit => double.tryParse(_depositCtrl.text.trim()) ?? 0;
+
+  double get _liveDiscount => double.tryParse(_discountCtrl.text.trim()) ?? 0;
+
+  double get _liveRemaining =>
+      (_liveTotal - _liveDiscount - _liveDeposit).clamp(0, double.infinity);
+
+  double get _liveNetProfit => (_liveTotal - _liveDiscount) - _livePartsCost;
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
@@ -127,6 +150,11 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
         updates['final_cost'] =
             double.tryParse(_finalCostCtrl.text.trim()) ?? 0;
       }
+      if (_partsCostCtrl.text.trim() !=
+          (r.partsCost > 0 ? r.partsCost.toStringAsFixed(2) : '')) {
+        updates['parts_cost'] =
+            double.tryParse(_partsCostCtrl.text.trim()) ?? 0;
+      }
       if (_depositCtrl.text.trim() !=
           (r.deposit > 0 ? r.deposit.toStringAsFixed(2) : '')) {
         updates['deposit'] = double.tryParse(_depositCtrl.text.trim()) ?? 0;
@@ -134,6 +162,9 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
       if (_discountCtrl.text.trim() !=
           (r.discount > 0 ? r.discount.toStringAsFixed(2) : '')) {
         updates['discount'] = double.tryParse(_discountCtrl.text.trim()) ?? 0;
+      }
+      if (_isCommercial != r.isCommercial) {
+        updates['is_commercial'] = _isCommercial;
       }
       if (_warrantyDaysCtrl.text.trim() != r.warrantyDays.toString()) {
         updates['warranty_days'] =
@@ -173,7 +204,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
       if (!mounted) return;
 
       if (result != null) {
-        // ريفريش القايمة + تفاصيل الإيصال
+        // ريفريش القائمة + تفاصيل الإيصال
         ref.read(receiptsListProvider.notifier).refresh();
         ref.read(receiptDetailProvider(widget.receipt.id).notifier).refresh();
 
@@ -259,8 +290,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                     if (_isFinalStatus)
                       Container(
                         padding: const EdgeInsets.all(AppSizes.spaceSmMd),
-                        margin:
-                            const EdgeInsets.only(bottom: AppSizes.spaceMd),
+                        margin: const EdgeInsets.only(bottom: AppSizes.spaceMd),
                         decoration: BoxDecoration(
                           color: scheme.errorContainer.withValues(alpha: 0.3),
                           borderRadius:
@@ -285,7 +315,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                       ),
 
                     // قسم بيانات العميل
-                    _SectionHeader(title: 'بيانات العميل'),
+                    const _SectionHeader(title: 'بيانات العميل'),
                     _AppTextField(
                       controller: _customerNameCtrl,
                       label: 'اسم العميل',
@@ -311,7 +341,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                     ),
 
                     // قسم بيانات الجهاز
-                    _SectionHeader(title: 'بيانات الجهاز'),
+                    const _SectionHeader(title: 'بيانات الجهاز'),
                     _AppTextField(
                       controller: _deviceBrandCtrl,
                       label: 'الماركة',
@@ -331,14 +361,15 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                       enabled: !_isFinalStatus,
                     ),
 
-                    // قسم التكاليف
-                    _SectionHeader(title: 'التكاليف'),
+                    // قسم التكاليف والحساب
+                    const _SectionHeader(title: 'التكاليف والحساب'),
                     _AppTextField(
                       controller: _estimatedCostCtrl,
                       label: 'التكلفة المقدرة',
                       icon: Icons.attach_money,
                       keyboardType: TextInputType.number,
                       enabled: !_isFinalStatus,
+                      onChanged: (_) => setState(() {}),
                     ),
                     _AppTextField(
                       controller: _finalCostCtrl,
@@ -346,6 +377,15 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                       icon: Icons.price_check_outlined,
                       keyboardType: TextInputType.number,
                       enabled: !_isFinalStatus,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    _AppTextField(
+                      controller: _partsCostCtrl,
+                      label: 'تكلفة القطع',
+                      icon: Icons.build_outlined,
+                      keyboardType: TextInputType.number,
+                      enabled: !_isFinalStatus,
+                      onChanged: (_) => setState(() {}),
                     ),
                     _AppTextField(
                       controller: _depositCtrl,
@@ -353,6 +393,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                       icon: Icons.savings_outlined,
                       keyboardType: TextInputType.number,
                       enabled: !_isFinalStatus,
+                      onChanged: (_) => setState(() {}),
                     ),
                     _AppTextField(
                       controller: _discountCtrl,
@@ -360,7 +401,55 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                       icon: Icons.discount_outlined,
                       keyboardType: TextInputType.number,
                       enabled: !_isFinalStatus,
+                      onChanged: (_) => setState(() {}),
                     ),
+
+                    // ملخص الحساب الحي
+                    Container(
+                      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
+                      margin: const EdgeInsets.only(bottom: AppSizes.spaceSmMd),
+                      decoration: BoxDecoration(
+                        color: scheme.surfaceContainerHighest
+                            .withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                        border: Border.all(
+                          color: scheme.outlineVariant.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          _SummaryRow(
+                            label: 'المتبقي على العميل:',
+                            value: '${_liveRemaining.toStringAsFixed(0)} ج.م',
+                            valueColor: scheme.primary,
+                            bold: true,
+                          ),
+                          const SizedBox(height: 4),
+                          _SummaryRow(
+                            label: 'صافي الربح (بعد الخصم والقطع):',
+                            value: '${_liveNetProfit.toStringAsFixed(0)} ج.م',
+                            valueColor: _liveNetProfit >= 0
+                                ? const Color(0xFF10B981)
+                                : scheme.error,
+                            bold: true,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('إيصال تجاري (نسخة المركز فقط)'),
+                      subtitle: const Text(
+                        'لا يطبع كعب استلام للعميل عند الطباعة',
+                        style: TextStyle(fontSize: 12),
+                      ),
+                      value: _isCommercial,
+                      onChanged: _isFinalStatus
+                          ? null
+                          : (v) => setState(() => _isCommercial = v),
+                    ),
+                    const SizedBox(height: AppSizes.spaceSm),
                     _AppTextField(
                       controller: _warrantyDaysCtrl,
                       label: 'أيام الضمان',
@@ -370,7 +459,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                     ),
 
                     // قسم المواعيد
-                    _SectionHeader(title: 'المواعيد'),
+                    const _SectionHeader(title: 'المواعيد'),
                     InkWell(
                       onTap: _isFinalStatus
                           ? null
@@ -378,8 +467,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                               final picked = await showDatePicker(
                                 context: context,
                                 initialDate: _expectedDeliveryDate ??
-                                    DateTime.now()
-                                        .add(const Duration(days: 3)),
+                                    DateTime.now().add(const Duration(days: 3)),
                                 firstDate: DateTime.now(),
                                 lastDate: DateTime.now()
                                     .add(const Duration(days: 365)),
@@ -410,7 +498,7 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
                     ),
 
                     // قسم الملاحظات
-                    _SectionHeader(title: 'الملاحظات'),
+                    const _SectionHeader(title: 'الملاحظات'),
                     _AppTextField(
                       controller: _notesCtrl,
                       label: 'ملاحظات عامة',
@@ -490,6 +578,44 @@ class _ReceiptEditSheetState extends ConsumerState<ReceiptEditSheet> {
 //  Helper Widgets
 // ═══════════════════════════════════════════════════════════
 
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+    this.bold = false,
+  });
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: bold ? FontWeight.w600 : FontWeight.normal,
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+            color: valueColor,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.title});
 
@@ -537,6 +663,7 @@ class _AppTextField extends StatelessWidget {
     this.maxLines = 1,
     this.enabled = true,
     this.validator,
+    this.onChanged,
   });
 
   final TextEditingController controller;
@@ -546,6 +673,7 @@ class _AppTextField extends StatelessWidget {
   final int maxLines;
   final bool enabled;
   final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -557,6 +685,7 @@ class _AppTextField extends StatelessWidget {
         maxLines: maxLines,
         enabled: enabled,
         validator: validator,
+        onChanged: onChanged,
         decoration: InputDecoration(
           labelText: label,
           prefixIcon: Icon(icon),

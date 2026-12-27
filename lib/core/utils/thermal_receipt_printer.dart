@@ -1,4 +1,4 @@
-// lib/core/utils/thermal_receipt_printer.dart
+﻿// lib/core/utils/thermal_receipt_printer.dart
 
 import 'package:flutter/foundation.dart';
 import 'package:pdf/pdf.dart';
@@ -38,12 +38,12 @@ class ThermalReceiptPrinter {
 
       // ضبط العرض على 72mm (المساحة الفعلية للرأس الحراري في Xprinter 807) مع هامش أيمن أكبر لمنع القص
       const pageFormat = PdfPageFormat(
-        72 * PdfPageFormat.mm,
+        70 * PdfPageFormat.mm,
         double.infinity,
         marginTop: 3 * PdfPageFormat.mm,
         marginBottom: 3 * PdfPageFormat.mm,
-        marginLeft: 3 * PdfPageFormat.mm,
-        marginRight: 5 * PdfPageFormat.mm,
+        marginLeft: 2 * PdfPageFormat.mm,
+        marginRight: 6 * PdfPageFormat.mm,
       );
 
       final theme = pw.ThemeData.withFont(
