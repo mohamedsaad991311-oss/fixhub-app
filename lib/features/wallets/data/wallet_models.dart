@@ -46,13 +46,15 @@ class WalletAccount {
   });
 
   factory WalletAccount.fromJson(Map<String, dynamic> json) {
-    double numVal(String k, [double def = 0]) => (json[k] as num?)?.toDouble() ?? def;
+    double numVal(String k, [double def = 0]) =>
+        (json[k] as num?)?.toDouble() ?? def;
     return WalletAccount(
       id: json['id'] as String,
-      tenantId: json['tenant_id'] as String,
+      tenantId: (json['tenant_id'] ?? '') as String,
       name: (json['name'] as String?) ?? '',
       accountType: (json['account_type'] as String?) ?? 'wallet',
-      provider: (json['provider']  ?? json['account_type']) as String? ?? 'wallet',
+      provider:
+          (json['provider'] ?? json['account_type']) as String? ?? 'wallet',
       accountNumber: json['account_number'] as String?,
       ownerName: json['owner_name'] as String?,
       currentBalance: numVal('current_balance'),
@@ -61,7 +63,8 @@ class WalletAccount {
       dailyInUsed: numVal('daily_in_used'),
       dailyOutUsed: numVal('daily_out_used'),
       monthlyInLimit: numVal('monthly_in_limit', 200000),
-      monthlyOutLimit: numVal('monthly_out_limit', numVal('monthly_limit', 200000)),
+      monthlyOutLimit:
+          numVal('monthly_out_limit', numVal('monthly_limit', 200000)),
       monthlyInUsed: numVal('monthly_in_used'),
       monthlyOutUsed: numVal('monthly_out_used', numVal('used_limit')),
       alertThresholdPct: (json['alert_threshold_pct'] as num?)?.toInt() ?? 80,
@@ -73,11 +76,19 @@ class WalletAccount {
   }
 
   bool get isCashDrawer => accountType == 'cash' || provider == 'cash_drawer';
-  double get dailyOutRemaining => (dailyOutLimit - dailyOutUsed).clamp(0, double.infinity);
-  double get monthlyOutRemaining => (monthlyOutLimit - monthlyOutUsed).clamp(0, double.infinity);
-  double get dailyOutRatio => dailyOutLimit <= 0 ? 0 : (dailyOutUsed / dailyOutLimit).clamp(0.0, 1.0);
-  double get monthlyOutRatio => monthlyOutLimit <= 0 ? 0 : (monthlyOutUsed / monthlyOutLimit).clamp(0.0, 1.0);
-  bool get isNearLimit => !isCashDrawer && ((dailyOutRatio * 100) >= alertThresholdPct || (monthlyOutRatio * 100) >= alertThresholdPct);
+  double get dailyOutRemaining =>
+      (dailyOutLimit - dailyOutUsed).clamp(0, double.infinity);
+  double get monthlyOutRemaining =>
+      (monthlyOutLimit - monthlyOutUsed).clamp(0, double.infinity);
+  double get dailyOutRatio =>
+      dailyOutLimit <= 0 ? 0 : (dailyOutUsed / dailyOutLimit).clamp(0.0, 1.0);
+  double get monthlyOutRatio => monthlyOutLimit <= 0
+      ? 0
+      : (monthlyOutUsed / monthlyOutLimit).clamp(0.0, 1.0);
+  bool get isNearLimit =>
+      !isCashDrawer &&
+      ((dailyOutRatio * 100) >= alertThresholdPct ||
+          (monthlyOutRatio * 100) >= alertThresholdPct);
 }
 
 class WalletTransactionItem {
@@ -117,17 +128,19 @@ class WalletTransactionItem {
     double numVal(String k) => (json[k] as num?)?.toDouble() ?? 0;
     return WalletTransactionItem(
       id: json['id'] as String,
-      accountId: json['account_id'] as String,
+      accountId: (json['line_id'] ?? json['account_id'] ?? '') as String,
       txType: (json['tx_type'] as String?) ?? 'transfer_out',
       amount: numVal('amount'),
       providerFee: numVal('provider_fee'),
-      shopCommission: numVal('shop_commission'),
+      shopCommission: numVal('commission') != 0
+          ? numVal('commission')
+          : numVal('shop_commission'),
       feePayer: (json['fee_payer'] as String?) ?? 'customer',
       netWalletImpact: numVal('net_wallet_impact'),
       netCashImpact: numVal('net_cash_impact'),
       clientPhone: json['client_phone'] as String?,
       referenceNo: json['reference_no'] as String?,
-      notes: json['notes']  ?? json['notes']  ?? json['notes'] as String?,
+      notes: json['notes'] as String?,
       status: (json['status'] as String?) ?? 'success',
       createdAt: DateTime.parse(json['created_at'] as String),
     );
