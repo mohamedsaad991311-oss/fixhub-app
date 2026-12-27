@@ -1,4 +1,4 @@
-name: Build & Release TAKKA APK
+name: Build & Release TAKKA (Android & Windows)
 
 on:
   workflow_dispatch:
@@ -10,9 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  build-android:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -47,22 +46,48 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
 
-      - name: Build Release APK (Universal)
+      - name: Build Release APK
         run: flutter build apk --release
 
       - name: Rename APK to TAKKA.apk
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/TAKKA.apk
 
-      - name: Upload APK as Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: TAKKA-APK
-          path: build/app/outputs/flutter-apk/TAKKA.apk
-
-      - name: Publish to GitHub Releases
+      - name: Publish Android APK to Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          name: "TAKKA Android App (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
-          body: "النسخة الرسمية الجاهزة للتثبيت المباشر على هواتف أندرويد."
+          name: "TAKKA (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
+          body: "النسخة الرسمية الجاهزة للتثبيت المباشر على أندرويد وويندوز."
           files: build/app/outputs/flutter-apk/TAKKA.apk
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows Release
+        run: flutter build windows --release
+
+      - name: Compile Inno Setup
+        shell: cmd
+        run: |
+          choco install innosetup -y
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" takka_setup.iss
+
+      - name: Publish Windows Setup to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+          name: "TAKKA (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
+          body: "النسخة الرسمية الجاهزة للتثبيت المباشر على أندرويد وويندوز."
+          files: Output/TAKKA-Setup.exe
