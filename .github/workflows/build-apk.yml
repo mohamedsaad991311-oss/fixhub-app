@@ -1,10 +1,10 @@
-name: Build & Release FixHub APK
+name: Build & Release TAKKA APK
 
 on:
-  workflow_dispatch: # تشغيل يدوي بضغطة زر من GitHub
+  workflow_dispatch:
   push:
     tags:
-      - 'v*' # أو يشتغل تلقائياً لو رفعت Tag جديد زي v1.0.0
+      - 'v*'
 
 permissions:
   contents: write
@@ -32,22 +32,37 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Configure Android Signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+          cat <<EOF > android/key.properties
+          storePassword=$KEYSTORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=$KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
       - name: Build Release APK (Universal)
         run: flutter build apk --release
 
-      - name: Rename APK to FixHub.apk
-        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/FixHub.apk
+      - name: Rename APK to TAKKA.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/TAKKA.apk
 
-      - name: Upload APK as Artifact (لتحميله مباشرة من صفحة Actions)
+      - name: Upload APK as Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FixHub-APK
-          path: build/app/outputs/flutter-apk/FixHub.apk
+          name: TAKKA-APK
+          path: build/app/outputs/flutter-apk/TAKKA.apk
 
       - name: Publish to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          name: "FixHub Android App (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
+          name: "TAKKA Android App (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
           body: "النسخة الرسمية الجاهزة للتثبيت المباشر على هواتف أندرويد."
-          files: build/app/outputs/flutter-apk/FixHub.apk
+          files: build/app/outputs/flutter-apk/TAKKA.apk
