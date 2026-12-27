@@ -326,46 +326,49 @@ void showWalletTxSheet(
                     ),
                   ),
                 ),
-                // الهيدر: لوجو الشركة + اسم الخط + رقم الخط + الرصيد والليميت
+                // الهيدر: صف علوي (اللوجو + الاسم/الرقم + الرصيد) وصف سفلي للمتبقي
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: brand.softBg,
                     borderRadius: BorderRadius.circular(12),
                     border:
                         Border.all(color: brand.color.withValues(alpha: 0.25)),
                   ),
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      WalletBrandBadge(provider: a.provider, size: 36),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              a.name,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                            ),
-                            if ((a.accountNumber ?? '').isNotEmpty)
-                              Text(
-                                a.accountNumber!,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade700,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                      Row(
                         children: [
+                          WalletBrandBadge(provider: a.provider, size: 36),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  a.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                if ((a.accountNumber ?? '').isNotEmpty)
+                                  Text(
+                                    a.accountNumber!,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.grey.shade700,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
                           Text(
                             '${a.currentBalance.toStringAsFixed(0)} $currency',
                             style: TextStyle(
@@ -374,18 +377,36 @@ void showWalletTxSheet(
                               color: brand.color,
                             ),
                           ),
-                          if (!isInsta)
-                            Text(
-                              isAr
-                                  ? 'متبقي يومي: ${(dailyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}  •  متبقي شهري: ${(monthlyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}'
-                                  : 'Daily rem: ${(dailyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}  •  Monthly rem: ${(monthlyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
                         ],
                       ),
+                      if (!isInsta) ...[
+                        const SizedBox(height: 8),
+                        const Divider(height: 1),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              isAr
+                                  ? 'متبقي يومي: ${(dailyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}'
+                                  : 'Daily rem: ${(dailyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              isAr
+                                  ? 'متبقي شهري: ${(monthlyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}'
+                                  : 'Monthly rem: ${(monthlyRem - (type == 'topup' ? 0 : enteredAmt)).clamp(0.0, double.infinity).toStringAsFixed(0)}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -481,7 +502,7 @@ void showWalletTxSheet(
                   },
                 ),
                 const SizedBox(height: 10),
-                // نسبة % | عمولة المحل | رسوم الشركة
+                // نسبة % | العمولة | الرسوم
                 Row(
                   children: [
                     Expanded(
@@ -529,7 +550,7 @@ void showWalletTxSheet(
                         enabled: !isSaving,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
-                          labelText: isAr ? 'رسوم الشركة' : 'Fee',
+                          labelText: isAr ? 'الرسوم' : 'Fee',
                           hintText: '0',
                           border: const OutlineInputBorder(),
                           isDense: true,
