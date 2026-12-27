@@ -1,4 +1,4 @@
-// lib/core/router/main_shell.dart
+﻿// lib/core/router/main_shell.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -313,11 +313,11 @@ Widget _buildUnifiedDrawer(
             context.push(RouteNames.suppliers);
           },
         ),
-        // المحافظ الإلكترونية والمكن (تظهر فقط لو الوضع مفعّل)
+        // المحافظ الإلكترونية  (تظهر فقط لو الوضع مفعّل)
         if (hasWallets)
           ListTile(
             leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text('المحافظ الإلكترونية والمكن'),
+            title: const Text(' المحافظ الإلكترونية '),
             subtitle: const Text('فودافون كاش، إنستا باي، فوري والعمولة'),
             onTap: () {
               Navigator.pop(context);

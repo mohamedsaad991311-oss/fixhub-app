@@ -3,7 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/wallet_models.dart';
 import '../providers/wallets_provider.dart';
 
+bool _isAr(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar';
+
 void showAddWalletDialog(BuildContext ctx, WidgetRef ref) {
+  final isAr = _isAr(ctx);
   final name = TextEditingController();
   final num = TextEditingController();
   final owner = TextEditingController();
@@ -13,47 +17,70 @@ void showAddWalletDialog(BuildContext ctx, WidgetRef ref) {
     context: ctx,
     builder: (d) => StatefulBuilder(
       builder: (d, setS) => AlertDialog(
-        title: const Text('إضافة خط / حساب جديد'),
+        title: Text(isAr ? 'إضافة خط / حساب جديد' : 'Add Line / Account'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: prov,
-                items: const [
+                items: [
                   DropdownMenuItem(
-                      value: 'vodafone_cash', child: Text('فودافون كاش')),
+                    value: 'vodafone_cash',
+                    child: Text(isAr ? 'فودافون كاش' : 'Vodafone Cash'),
+                  ),
                   DropdownMenuItem(
-                      value: 'orange_cash', child: Text('أورنج كاش')),
+                    value: 'orange_cash',
+                    child: Text(isAr ? 'أورانج كاش' : 'Orange Cash'),
+                  ),
                   DropdownMenuItem(
-                      value: 'etisalat_cash', child: Text('اتصالات كاش')),
-                  DropdownMenuItem(value: 'we_pay', child: Text('وي باي')),
-                  DropdownMenuItem(value: 'instapay', child: Text('إنستا باي')),
+                    value: 'etisalat_cash',
+                    child: Text(isAr ? 'اتصالات كاش' : 'Etisalat Cash'),
+                  ),
+                  const DropdownMenuItem(
+                    value: 'we_pay',
+                    child: Text('WE Pay'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'instapay',
+                    child: Text(isAr ? 'إنستا باي' : 'InstaPay'),
+                  ),
                 ],
                 onChanged: (v) => setS(() => prov = v ?? prov),
               ),
               TextField(
-                  controller: name,
-                  decoration: const InputDecoration(labelText: 'اسم الخط')),
+                controller: name,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'اسم الخط' : 'Line Name',
+                ),
+              ),
               TextField(
-                  controller: num,
-                  decoration:
-                      const InputDecoration(labelText: 'رقم الخط / IPA')),
+                controller: num,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'رقم الخط / IPA' : 'Line Number / IPA',
+                ),
+              ),
               TextField(
-                  controller: owner,
-                  decoration:
-                      const InputDecoration(labelText: 'اسم صاحب الخط')),
+                controller: owner,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'اسم صاحب الخط' : 'Owner Name',
+                ),
+              ),
               TextField(
-                  controller: bal,
-                  keyboardType: TextInputType.number,
-                  decoration:
-                      const InputDecoration(labelText: 'الرصيد الافتتاحي')),
+                controller: bal,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'الرصيد الافتتاحي' : 'Initial Balance',
+                ),
+              ),
             ],
           ),
         ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+            onPressed: () => Navigator.pop(d),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
+          ),
           FilledButton(
             onPressed: () async {
               await ref.read(walletServiceProvider).createAccount(
@@ -66,7 +93,7 @@ void showAddWalletDialog(BuildContext ctx, WidgetRef ref) {
               if (d.mounted) Navigator.pop(d);
               ref.read(walletsProvider.notifier).load();
             },
-            child: const Text('حفظ'),
+            child: Text(isAr ? 'حفظ' : 'Save'),
           ),
         ],
       ),
@@ -75,10 +102,16 @@ void showAddWalletDialog(BuildContext ctx, WidgetRef ref) {
 }
 
 void showWalletTxSheet(
-    BuildContext ctx, WidgetRef ref, WalletAccount a, WalletAccount? cash) {
+  BuildContext ctx,
+  WidgetRef ref,
+  WalletAccount a,
+  WalletAccount? cash,
+) {
+  final isAr = _isAr(ctx);
+  final currency = isAr ? 'ج.م' : 'EGP';
   String type = 'transfer_out';
   String payer = 'customer';
-  String fundingSource = 'drawer'; // 'drawer' أو 'vodafone_cash'
+  String fundingSource = 'drawer'; // 'drawer' or 'vodafone_cash'
   String? selectedVfId;
 
   final walletsState = ref.read(walletsProvider);
@@ -101,47 +134,60 @@ void showWalletTxSheet(
     builder: (s) => StatefulBuilder(
       builder: (s, setS) => Padding(
         padding: EdgeInsets.fromLTRB(
-            16, 16, 16, MediaQuery.of(s).viewInsets.bottom + 16),
+          16,
+          16,
+          16,
+          MediaQuery.of(s).viewInsets.bottom + 16,
+        ),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'عملية على ${a.name}',
+                isAr ? 'عملية على ${a.name}' : 'Transaction on ${a.name}',
                 style:
                     const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 10),
               SegmentedButton<String>(
-                segments: const [
+                segments: [
                   ButtonSegment(
-                      value: 'transfer_out', label: Text('تحويل صادر')),
-                  ButtonSegment(value: 'cash_in', label: Text('سحب عميل')),
-                  ButtonSegment(value: 'topup', label: Text('تغذية خط')),
+                    value: 'transfer_out',
+                    label: Text(isAr ? 'تحويل صادر' : 'Transfer Out'),
+                  ),
+                  ButtonSegment(
+                    value: 'cash_in',
+                    label: Text(isAr ? 'سحب عميل' : 'Cash In'),
+                  ),
+                  ButtonSegment(
+                    value: 'topup',
+                    label: Text(isAr ? 'تغذية خط' : 'Top-up'),
+                  ),
                 ],
                 selected: {type},
                 onSelectionChanged: (v) => setS(() => type = v.first),
               ),
               const SizedBox(height: 10),
               if (type == 'topup') ...[
-                const Text(
-                  'مصدر سداد المندوب:',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                Text(
+                  isAr ? 'مصدر سداد المندوب:' : 'Funding Source:',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 6),
                 SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: 'drawer',
-                      label: Text('كاش من الدرج'),
-                      icon: Icon(Icons.point_of_sale, size: 16),
+                      label: Text(isAr ? 'كاش من الدرج' : 'Cash Drawer'),
+                      icon: const Icon(Icons.point_of_sale, size: 16),
                     ),
                     ButtonSegment(
                       value: 'vodafone_cash',
-                      label: Text('فودافون كاش'),
-                      icon: Icon(Icons.phone_android, size: 16),
+                      label: Text(isAr ? 'فودافون كاش' : 'Vodafone Cash'),
+                      icon: const Icon(Icons.phone_android, size: 16),
                     ),
                   ],
                   selected: {fundingSource},
@@ -151,23 +197,28 @@ void showWalletTxSheet(
                 if (fundingSource == 'vodafone_cash') ...[
                   const SizedBox(height: 8),
                   if (vfAccounts.isEmpty)
-                    const Text(
-                      'لا يوجد خط فودافون كاش مسجل للخصم منه',
-                      style: TextStyle(color: Colors.red, fontSize: 12),
+                    Text(
+                      isAr
+                          ? 'لا يوجد خط فودافون كاش مسجل للخصم منه'
+                          : 'No Vodafone Cash line available to deduct from',
+                      style: const TextStyle(color: Colors.red, fontSize: 12),
                     )
                   else
                     DropdownButtonFormField<String>(
                       initialValue: selectedVfId,
-                      decoration: const InputDecoration(
-                        labelText: 'اختر خط فودافون كاش للدفع منه',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: isAr
+                            ? 'اختر خط فودافون كاش للدفع منه'
+                            : 'Select Vodafone Cash line',
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                       items: vfAccounts
                           .map((vf) => DropdownMenuItem(
                                 value: vf.id,
                                 child: Text(
-                                    '${vf.name} (${vf.currentBalance.toStringAsFixed(0)} ج.م)'),
+                                  '${vf.name} (${vf.currentBalance.toStringAsFixed(0)} $currency)',
+                                ),
                               ))
                           .toList(),
                       onChanged: (v) => setS(() => selectedVfId = v),
@@ -178,7 +229,9 @@ void showWalletTxSheet(
               TextField(
                 controller: amt,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'المبلغ'),
+                decoration: InputDecoration(
+                  labelText: isAr ? 'المبلغ' : 'Amount',
+                ),
                 onChanged: (v) {
                   final x = double.tryParse(v) ?? 0;
                   final c = x * a.defaultCommissionPct / 100;
@@ -193,8 +246,9 @@ void showWalletTxSheet(
                     child: TextField(
                       controller: comm,
                       keyboardType: TextInputType.number,
-                      decoration:
-                          const InputDecoration(labelText: 'عمولة المحل'),
+                      decoration: InputDecoration(
+                        labelText: isAr ? 'عمولة المحل' : 'Shop Commission',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -202,25 +256,33 @@ void showWalletTxSheet(
                     child: TextField(
                       controller: pFee,
                       keyboardType: TextInputType.number,
-                      decoration:
-                          const InputDecoration(labelText: 'رسوم الشبكة'),
+                      decoration: InputDecoration(
+                        labelText: isAr ? 'رسوم الشبكة' : 'Network Fee',
+                      ),
                     ),
                   ),
                 ],
               ),
               SwitchListTile(
-                title: const Text('العمولة على العميل'),
+                title: Text(
+                  isAr ? 'العمولة على العميل' : 'Commission paid by customer',
+                ),
                 value: payer == 'customer',
                 onChanged: (v) => setS(() => payer = v ? 'customer' : 'shop'),
               ),
               TextField(
-                  controller: phone,
-                  decoration:
-                      const InputDecoration(labelText: 'رقم العميل / المندوب')),
+                controller: phone,
+                decoration: InputDecoration(
+                  labelText:
+                      isAr ? 'رقم العميل / المندوب' : 'Customer / Agent Phone',
+                ),
+              ),
               TextField(
-                  controller: refNo,
-                  decoration:
-                      const InputDecoration(labelText: 'رقم العملية المرجعي')),
+                controller: refNo,
+                decoration: InputDecoration(
+                  labelText: isAr ? 'رقم العملية المرجعي' : 'Reference Number',
+                ),
+              ),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () async {
@@ -236,9 +298,12 @@ void showWalletTxSheet(
                       fundingSource == 'vodafone_cash' &&
                       sourceId == null) {
                     ScaffoldMessenger.of(s).showSnackBar(
-                      const SnackBar(
-                        content:
-                            Text('يرجى إضافة أو اختيار خط فودافون كاش أولاً'),
+                      SnackBar(
+                        content: Text(
+                          isAr
+                              ? 'يرجى إضافة أو اختيار خط فودافون كاش أولاً'
+                              : 'Please add or select a Vodafone Cash line first',
+                        ),
                         backgroundColor: Colors.red,
                       ),
                     );
@@ -259,7 +324,7 @@ void showWalletTxSheet(
                   if (s.mounted) Navigator.pop(s);
                   ref.read(walletsProvider.notifier).load();
                 },
-                child: const Text('تنفيذ العملية'),
+                child: Text(isAr ? 'تنفيذ العملية' : 'Execute Transaction'),
               ),
             ],
           ),
@@ -270,31 +335,43 @@ void showWalletTxSheet(
 }
 
 void showReconcileDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
+  final isAr = _isAr(ctx);
+  final currency = isAr ? 'ج.م' : 'EGP';
   final actual =
       TextEditingController(text: a.currentBalance.toStringAsFixed(0));
   final notes = TextEditingController();
   showDialog(
     context: ctx,
     builder: (d) => AlertDialog(
-      title: Text('تسوية رصيد ${a.name}'),
+      title: Text(isAr ? 'تسوية رصيد ${a.name}' : 'Reconcile ${a.name}'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('رصيد النظام: ${a.currentBalance.toStringAsFixed(0)} ج.م'),
+          Text(
+            isAr
+                ? 'رصيد النظام: ${a.currentBalance.toStringAsFixed(0)} $currency'
+                : 'System Balance: ${a.currentBalance.toStringAsFixed(0)} $currency',
+          ),
           TextField(
             controller: actual,
             keyboardType: TextInputType.number,
-            decoration: const InputDecoration(labelText: 'الرصيد الفعلي'),
+            decoration: InputDecoration(
+              labelText: isAr ? 'الرصيد الفعلي' : 'Actual Balance',
+            ),
           ),
           TextField(
             controller: notes,
-            decoration: const InputDecoration(labelText: 'ملاحظة'),
+            decoration: InputDecoration(
+              labelText: isAr ? 'ملاحظة' : 'Notes',
+            ),
           ),
         ],
       ),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+          onPressed: () => Navigator.pop(d),
+          child: Text(isAr ? 'إلغاء' : 'Cancel'),
+        ),
         FilledButton(
           onPressed: () async {
             await ref.read(walletServiceProvider).reconcileAccount(
@@ -307,7 +384,7 @@ void showReconcileDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
             if (d.mounted) Navigator.pop(d);
             ref.read(walletsProvider.notifier).load();
           },
-          child: const Text('اعتماد'),
+          child: Text(isAr ? 'اعتماد' : 'Confirm'),
         ),
       ],
     ),
@@ -315,47 +392,61 @@ void showReconcileDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
 }
 
 void showEditWalletDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
+  final isAr = _isAr(ctx);
   final name = TextEditingController(text: a.name);
   final num = TextEditingController(text: a.accountNumber ?? '');
   final owner = TextEditingController(text: a.ownerName ?? '');
   showDialog(
     context: ctx,
     builder: (d) => AlertDialog(
-      title: const Text('تعديل / حذف المحفظة أو المكنة'),
+      title: Text(isAr ? 'تعديل / حذف المحفظة أو الخط' : 'Edit / Delete Wallet'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           TextField(
-              controller: name,
-              decoration:
-                  const InputDecoration(labelText: 'اسم المحفظة / الخط')),
+            controller: name,
+            decoration: InputDecoration(
+              labelText: isAr ? 'اسم المحفظة / الخط' : 'Wallet / Line Name',
+            ),
+          ),
           TextField(
-              controller: num,
-              decoration: const InputDecoration(labelText: 'رقم الخط / IPA')),
+            controller: num,
+            decoration: InputDecoration(
+              labelText: isAr ? 'رقم الخط / IPA' : 'Line Number / IPA',
+            ),
+          ),
           TextField(
-              controller: owner,
-              decoration: const InputDecoration(labelText: 'اسم صاحب الخط')),
+            controller: owner,
+            decoration: InputDecoration(
+              labelText: isAr ? 'اسم صاحب الخط' : 'Owner Name',
+            ),
+          ),
         ],
       ),
       actions: [
         TextButton.icon(
           style: TextButton.styleFrom(foregroundColor: Colors.red),
           icon: const Icon(Icons.delete_outline, size: 18),
-          label: const Text('حذف'),
+          label: Text(isAr ? 'حذف' : 'Delete'),
           onPressed: () async {
             final confirm = await showDialog<bool>(
               context: d,
               builder: (c) => AlertDialog(
-                title: const Text('تأكيد الحذف'),
-                content: Text('هل أنت متأكد من حذف "${a.name}" نهائياً؟'),
+                title: Text(isAr ? 'تأكيد الحذف' : 'Confirm Delete'),
+                content: Text(
+                  isAr
+                      ? 'هل أنت متأكد من حذف "${a.name}" نهائياً؟'
+                      : 'Are you sure you want to permanently delete "${a.name}"?',
+                ),
                 actions: [
                   TextButton(
-                      onPressed: () => Navigator.pop(c, false),
-                      child: const Text('إلغاء')),
+                    onPressed: () => Navigator.pop(c, false),
+                    child: Text(isAr ? 'إلغاء' : 'Cancel'),
+                  ),
                   FilledButton(
                     style: FilledButton.styleFrom(backgroundColor: Colors.red),
                     onPressed: () => Navigator.pop(c, true),
-                    child: const Text('حذف نهائياً'),
+                    child: Text(isAr ? 'حذف نهائياً' : 'Delete'),
                   ),
                 ],
               ),
@@ -368,7 +459,9 @@ void showEditWalletDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
           },
         ),
         TextButton(
-            onPressed: () => Navigator.pop(d), child: const Text('إلغاء')),
+          onPressed: () => Navigator.pop(d),
+          child: Text(isAr ? 'إلغاء' : 'Cancel'),
+        ),
         FilledButton(
           onPressed: () async {
             await ref.read(walletServiceProvider).updateAccount(
@@ -380,7 +473,7 @@ void showEditWalletDialog(BuildContext ctx, WidgetRef ref, WalletAccount a) {
             if (d.mounted) Navigator.pop(d);
             ref.read(walletsProvider.notifier).load();
           },
-          child: const Text('حفظ التعديل'),
+          child: Text(isAr ? 'حفظ التعديل' : 'Save Changes'),
         ),
       ],
     ),

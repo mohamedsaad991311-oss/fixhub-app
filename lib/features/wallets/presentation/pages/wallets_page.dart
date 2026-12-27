@@ -7,35 +7,38 @@ import '../widgets/wallet_dialogs.dart';
 class WalletsPage extends ConsumerWidget {
   const WalletsPage({super.key});
 
-  String _txTypeLabel(String type) {
+  bool _isAr(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'ar';
+
+  String _txTypeLabel(String type, bool isAr) {
     switch (type) {
       case 'transfer_out':
-        return 'تحويل صادر';
+        return isAr ? 'تحويل صادر' : 'Outgoing Transfer';
       case 'cash_in':
-        return 'سحب عميل';
+        return isAr ? 'سحب عميل' : 'Cash In';
       case 'topup':
-        return 'تغذية رصيد';
+        return isAr ? 'تغذية رصيد' : 'Top-up';
       default:
         return type;
     }
   }
 
-  String _filterLabel(String filter) {
+  String _filterLabel(String filter, bool isAr) {
     switch (filter) {
       case 'all':
-        return 'الكل';
+        return isAr ? 'الكل' : 'All';
       case 'vodafone_cash':
-        return 'فودافون كاش';
+        return isAr ? 'فودافون كاش' : 'Vodafone Cash';
       case 'orange_cash':
-        return 'أورانج كاش';
+        return isAr ? 'أورانج كاش' : 'Orange Cash';
       case 'etisalat_cash':
-        return 'اتصالات كاش';
+        return isAr ? 'اتصالات كاش' : 'Etisalat Cash';
       case 'we_pay':
         return 'WE Pay';
       case 'instapay':
-        return 'إنستا باي';
+        return isAr ? 'إنستا باي' : 'InstaPay';
       case 'near_limit':
-        return 'قريب الليمت';
+        return isAr ? 'قريب الليمت' : 'Near Limit';
       default:
         return filter;
     }
@@ -45,23 +48,27 @@ class WalletsPage extends ConsumerWidget {
     BuildContext ctx,
     WidgetRef ref,
     WalletTransactionItem tx,
+    bool isAr,
   ) async {
+    final currency = isAr ? 'ج.م' : 'EGP';
     final confirmed = await showDialog<bool>(
       context: ctx,
       builder: (d) => AlertDialog(
-        title: const Text('تأكيد حذف العملية'),
+        title: Text(isAr ? 'تأكيد حذف العملية' : 'Confirm Delete'),
         content: Text(
-          'هل أنت متأكد من حذف عملية "${_txTypeLabel(tx.txType)}" بمبلغ ${tx.amount.toStringAsFixed(0)} ج.م نهائياً؟',
+          isAr
+              ? 'هل أنت متأكد من حذف عملية "${_txTypeLabel(tx.txType, true)}" بمبلغ ${tx.amount.toStringAsFixed(0)} $currency نهائياً؟'
+              : 'Are you sure you want to permanently delete "${_txTypeLabel(tx.txType, false)}" of ${tx.amount.toStringAsFixed(0)} $currency?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d, false),
-            child: const Text('إلغاء'),
+            child: Text(isAr ? 'إلغاء' : 'Cancel'),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(d, true),
-            child: const Text('حذف نهائياً'),
+            child: Text(isAr ? 'حذف نهائياً' : 'Delete'),
           ),
         ],
       ),
@@ -74,8 +81,10 @@ class WalletsPage extends ConsumerWidget {
 
     if (ctx.mounted) {
       ScaffoldMessenger.of(ctx).showSnackBar(
-        const SnackBar(
-          content: Text('تم حذف العملية بنجاح'),
+        SnackBar(
+          content: Text(
+            isAr ? 'تم حذف العملية بنجاح' : 'Transaction deleted successfully',
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -84,12 +93,14 @@ class WalletsPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAr = _isAr(context);
+    final currency = isAr ? 'ج.م' : 'EGP';
     final st = ref.watch(walletsProvider);
     final nt = ref.read(walletsProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('المحافظ الإلكترونية وإنستا باي'),
+        title: Text(isAr ? 'المحافظ الإلكترونية' : 'E-Wallets'),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: nt.load),
         ],
@@ -97,7 +108,7 @@ class WalletsPage extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showAddWalletDialog(context, ref),
         icon: const Icon(Icons.add),
-        label: const Text('إضافة خط / محفظة'),
+        label: Text(isAr ? 'إضافة خط / محفظة' : 'Add Line / Wallet'),
       ),
       body: st.isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -111,34 +122,38 @@ class WalletsPage extends ConsumerWidget {
                     runSpacing: 8,
                     children: [
                       _kpi(
-                        'المحافظ',
-                        '${st.totalWalletsBalance.toStringAsFixed(0)} ج.م',
+                        isAr ? 'المحافظ' : 'Wallets',
+                        '${st.totalWalletsBalance.toStringAsFixed(0)} $currency',
                         Colors.red,
                       ),
                       _kpi(
-                        'إنستا باي',
-                        '${st.totalInstapayBalance.toStringAsFixed(0)} ج.م',
+                        isAr ? 'إنستا باي' : 'InstaPay',
+                        '${st.totalInstapayBalance.toStringAsFixed(0)} $currency',
                         Colors.purple,
                       ),
                       _kpi(
-                        'ربح العمولات',
-                        '${st.todayCommissionProfit.toStringAsFixed(0)} ج.م',
+                        isAr ? 'ربح العمولات' : 'Commissions',
+                        '${st.todayCommissionProfit.toStringAsFixed(0)} $currency',
                         Colors.green,
                       ),
                       _kpi(
-                        'قريب الليمت',
-                        '${st.nearLimitCount} خط',
+                        isAr ? 'قريب الليمت' : 'Near Limit',
+                        isAr
+                            ? '${st.nearLimitCount} خط'
+                            : '${st.nearLimitCount} lines',
                         Colors.orange,
                       ),
                     ],
                   ),
                   const SizedBox(height: 10),
                   TextField(
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'بحث بالاسم أو الرقم...',
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: isAr
+                          ? 'بحث بالاسم أو الرقم...'
+                          : 'Search by name or number...',
                       isDense: true,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                     ),
                     onChanged: nt.setQuery,
                   ),
@@ -157,9 +172,12 @@ class WalletsPage extends ConsumerWidget {
                       ]
                           .map(
                             (f) => Padding(
-                              padding: const EdgeInsets.only(left: 6),
+                              padding: EdgeInsets.only(
+                                left: isAr ? 6 : 0,
+                                right: isAr ? 0 : 6,
+                              ),
                               child: ChoiceChip(
-                                label: Text(_filterLabel(f)),
+                                label: Text(_filterLabel(f, isAr)),
                                 selected: st.filter == f,
                                 onSelected: (_) => nt.setFilter(f),
                               ),
@@ -170,41 +188,49 @@ class WalletsPage extends ConsumerWidget {
                   ),
                   const SizedBox(height: 10),
                   if (st.filteredAccounts.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 28),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 28),
                       child: Center(
                         child: Text(
-                          'لا توجد محافظ أو خطوط مضافة بعد — اضغط "إضافة خط / محفظة" للبدء',
-                          style: TextStyle(color: Colors.grey),
+                          isAr
+                              ? 'لا توجد محافظ أو خطوط مضافة بعد — اضغط "إضافة خط / محفظة" للبدء'
+                              : 'No wallets or lines yet — tap "Add Line / Wallet" to start',
+                          style: const TextStyle(color: Colors.grey),
                           textAlign: TextAlign.center,
                         ),
                       ),
                     )
                   else
-                    ...st.filteredAccounts
-                        .map((a) => _card(context, ref, a, st.cashDrawer)),
+                    ...st.filteredAccounts.map(
+                      (a) => _card(context, ref, a, st.cashDrawer, isAr),
+                    ),
                   const SizedBox(height: 16),
                   const Divider(),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
                     child: Text(
-                      'أحدث العمليات المسجلة',
-                      style:
-                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      isAr ? 'أحدث العمليات المسجلة' : 'Recent Transactions',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                   if (st.transactions.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.all(16),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Center(
                         child: Text(
-                          'لا توجد عمليات مسجلة بعد',
-                          style: TextStyle(color: Colors.grey),
+                          isAr
+                              ? 'لا توجد عمليات مسجلة بعد'
+                              : 'No transactions recorded yet',
+                          style: const TextStyle(color: Colors.grey),
                         ),
                       ),
                     )
                   else
-                    ...st.transactions.map((tx) => _txCard(context, ref, tx)),
+                    ...st.transactions
+                        .map((tx) => _txCard(context, ref, tx, isAr)),
                 ],
               ),
             ),
@@ -239,115 +265,131 @@ class WalletsPage extends ConsumerWidget {
     WidgetRef ref,
     WalletAccount a,
     WalletAccount? cash,
-  ) =>
-      Card(
-        margin: const EdgeInsets.only(bottom: 10),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      '${a.name} ${a.accountNumber ?? ''}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '${a.currentBalance.toStringAsFixed(0)} ج.م',
+    bool isAr,
+  ) {
+    final currency = isAr ? 'ج.م' : 'EGP';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${a.name} ${a.accountNumber ?? ''}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                      color: Colors.teal,
+                      fontSize: 15,
                     ),
                   ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'يومي: ${a.dailyOutUsed.toStringAsFixed(0)} / ${a.dailyOutLimit.toStringAsFixed(0)} (متبقي ${a.dailyOutRemaining.toStringAsFixed(0)})',
-                style: const TextStyle(fontSize: 12),
-              ),
-              LinearProgressIndicator(
-                value: a.dailyOutRatio,
-                color: a.dailyOutRatio >= 0.8 ? Colors.orange : Colors.green,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'شهري: ${a.monthlyOutUsed.toStringAsFixed(0)} / ${a.monthlyOutLimit.toStringAsFixed(0)} (متبقي ${a.monthlyOutRemaining.toStringAsFixed(0)})',
-                style: const TextStyle(fontSize: 12),
-              ),
-              LinearProgressIndicator(
-                value: a.monthlyOutRatio,
-                color: a.monthlyOutRatio >= 0.8 ? Colors.red : Colors.blue,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  FilledButton.icon(
-                    onPressed: () => showWalletTxSheet(ctx, ref, a, cash),
-                    icon: const Icon(Icons.swap_horiz, size: 18),
-                    label: const Text('تحويل / سحب'),
+                ),
+                Text(
+                  '${a.currentBalance.toStringAsFixed(0)} $currency',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: Colors.teal,
                   ),
-                  const SizedBox(width: 8),
-                  OutlinedButton.icon(
-                    onPressed: () => showReconcileDialog(ctx, ref, a),
-                    icon: const Icon(Icons.fact_check_outlined, size: 18),
-                    label: const Text('تسوية'),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.edit_outlined),
-                    tooltip: 'تعديل / حذف المحفظة',
-                    onPressed: () => showEditWalletDialog(ctx, ref, a),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      );
-
-  Widget _txCard(BuildContext ctx, WidgetRef ref, WalletTransactionItem tx) =>
-      Card(
-        margin: const EdgeInsets.only(bottom: 6),
-        child: ListTile(
-          dense: true,
-          leading: CircleAvatar(
-            backgroundColor: tx.txType == 'topup'
-                ? Colors.blue.withValues(alpha: 0.12)
-                : (tx.txType == 'cash_in'
-                    ? Colors.green.withValues(alpha: 0.12)
-                    : Colors.orange.withValues(alpha: 0.12)),
-            child: Icon(
-              tx.txType == 'topup'
-                  ? Icons.add_circle_outline
-                  : (tx.txType == 'cash_in'
-                      ? Icons.arrow_downward
-                      : Icons.arrow_upward),
-              size: 18,
-              color: tx.txType == 'topup'
-                  ? Colors.blue
-                  : (tx.txType == 'cash_in' ? Colors.green : Colors.orange),
+                ),
+              ],
             ),
-          ),
-          title: Text(
-            '${_txTypeLabel(tx.txType)} — ${tx.amount.toStringAsFixed(0)} ج.م',
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-          ),
-          subtitle: Text(
-            'عمولة: ${tx.shopCommission.toStringAsFixed(0)} ج.م • ${tx.createdAt.year}/${tx.createdAt.month}/${tx.createdAt.day}',
-            style: const TextStyle(fontSize: 11),
-          ),
-          trailing: IconButton(
-            icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
-            tooltip: 'حذف العملية',
-            onPressed: () => _confirmAndDeleteTx(ctx, ref, tx),
+            const SizedBox(height: 6),
+            Text(
+              isAr
+                  ? 'يومي: ${a.dailyOutUsed.toStringAsFixed(0)} / ${a.dailyOutLimit.toStringAsFixed(0)} (متبقي ${a.dailyOutRemaining.toStringAsFixed(0)})'
+                  : 'Daily: ${a.dailyOutUsed.toStringAsFixed(0)} / ${a.dailyOutLimit.toStringAsFixed(0)} (rem ${a.dailyOutRemaining.toStringAsFixed(0)})',
+              style: const TextStyle(fontSize: 12),
+            ),
+            LinearProgressIndicator(
+              value: a.dailyOutRatio,
+              color: a.dailyOutRatio >= 0.8 ? Colors.orange : Colors.green,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              isAr
+                  ? 'شهري: ${a.monthlyOutUsed.toStringAsFixed(0)} / ${a.monthlyOutLimit.toStringAsFixed(0)} (متبقي ${a.monthlyOutRemaining.toStringAsFixed(0)})'
+                  : 'Monthly: ${a.monthlyOutUsed.toStringAsFixed(0)} / ${a.monthlyOutLimit.toStringAsFixed(0)} (rem ${a.monthlyOutRemaining.toStringAsFixed(0)})',
+              style: const TextStyle(fontSize: 12),
+            ),
+            LinearProgressIndicator(
+              value: a.monthlyOutRatio,
+              color: a.monthlyOutRatio >= 0.8 ? Colors.red : Colors.blue,
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                FilledButton.icon(
+                  onPressed: () => showWalletTxSheet(ctx, ref, a, cash),
+                  icon: const Icon(Icons.swap_horiz, size: 18),
+                  label: Text(isAr ? 'تحويل / سحب' : 'Transfer / Cash In'),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () => showReconcileDialog(ctx, ref, a),
+                  icon: const Icon(Icons.fact_check_outlined, size: 18),
+                  label: Text(isAr ? 'تسوية' : 'Reconcile'),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: isAr ? 'تعديل / حذف المحفظة' : 'Edit / Delete Wallet',
+                  onPressed: () => showEditWalletDialog(ctx, ref, a),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _txCard(
+    BuildContext ctx,
+    WidgetRef ref,
+    WalletTransactionItem tx,
+    bool isAr,
+  ) {
+    final currency = isAr ? 'ج.م' : 'EGP';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 6),
+      child: ListTile(
+        dense: true,
+        leading: CircleAvatar(
+          backgroundColor: tx.txType == 'topup'
+              ? Colors.blue.withValues(alpha: 0.12)
+              : (tx.txType == 'cash_in'
+                  ? Colors.green.withValues(alpha: 0.12)
+                  : Colors.orange.withValues(alpha: 0.12)),
+          child: Icon(
+            tx.txType == 'topup'
+                ? Icons.add_circle_outline
+                : (tx.txType == 'cash_in'
+                    ? Icons.arrow_downward
+                    : Icons.arrow_upward),
+            size: 18,
+            color: tx.txType == 'topup'
+                ? Colors.blue
+                : (tx.txType == 'cash_in' ? Colors.green : Colors.orange),
           ),
         ),
-      );
+        title: Text(
+          '${_txTypeLabel(tx.txType, isAr)} — ${tx.amount.toStringAsFixed(0)} $currency',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
+        subtitle: Text(
+          isAr
+              ? 'عمولة: ${tx.shopCommission.toStringAsFixed(0)} $currency • ${tx.createdAt.year}/${tx.createdAt.month}/${tx.createdAt.day}'
+              : 'Commission: ${tx.shopCommission.toStringAsFixed(0)} $currency • ${tx.createdAt.year}/${tx.createdAt.month}/${tx.createdAt.day}',
+          style: const TextStyle(fontSize: 11),
+        ),
+        trailing: IconButton(
+          icon: const Icon(Icons.delete_outline, color: Colors.red, size: 20),
+          tooltip: isAr ? 'حذف العملية' : 'Delete transaction',
+          onPressed: () => _confirmAndDeleteTx(ctx, ref, tx, isAr),
+        ),
+      ),
+    );
+  }
 }
