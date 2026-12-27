@@ -1,7 +1,7 @@
 name: fixhub_app
 description: TAKKA - Mobile Shop Management System by Mohamed Saad
 publish_to: 'none'
-version: 1.0.22+22
+version: 1.0.24+24
 
 environment:
   sdk: 3.5.0
@@ -14,7 +14,7 @@ dependencies:
   cupertino_icons: any
   flutter_riverpod: any
   go_router: any
-  supabase_flutter: ^2.18.3
+  supabase_flutter: 2.18.3
   hive: any
   hive_flutter: any
   shared_preferences: any
@@ -30,28 +30,28 @@ dependencies:
   intl: any
   reactive_forms: any
   image_picker: any
-  printing: ^5.15.1
-  pdf: ^3.13.1
+  printing: 5.15.1
+  pdf: 3.13.1
   flutter_local_notifications: any
   local_auth: any
   crypto: any
   qr_flutter: any
   mobile_scanner: any
   share_plus: any
-  url_launcher: ^6.3.3
+  url_launcher: 6.3.3
   path_provider: any
   permission_handler: any
-  package_info_plus: ^10.2.2
+  package_info_plus: 10.2.2
   uuid: any
   device_info_plus: any
   universal_platform: any
-  http: ^1.7.0
+  http: 1.7.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: any
-  flutter_launcher_icons: ^0.14.4
+  flutter_launcher_icons: 0.14.4
 
 flutter:
   generate: true
