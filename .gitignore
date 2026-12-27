@@ -53,3 +53,7 @@ android/app/keystore*.b64
 android/app/keystore_clean.txt
 android/key.properties
 *.jks
+ 
+android/app/upload-keystore.jks 
+android/key.properties 
+*.jks
