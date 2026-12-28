@@ -259,7 +259,7 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
                 scheme: scheme,
               ),
               const SizedBox(height: AppSizes.spaceSm),
-              // ✅ اختيار المورد (اختياري فعلاً)
+              // ✅ اختيار أو كتابة اسم المورد (اختياري)
               Consumer(
                 builder: (context, ref, child) {
                   final suppliersAsync = ref.watch(suppliersProvider);
@@ -270,24 +270,77 @@ class _InventoryFormPageState extends ConsumerState<InventoryFormPage> {
                     ),
                     error: (err, stack) => Text('خطأ في تحميل الموردين: $err'),
                     data: (suppliers) {
-                      return DropdownButtonFormField<String?>(
-                        decoration: _deco(scheme, label: 'المورد (اختياري)'),
-                        value: formState.supplierId,
-                        hint: const Text('بدون مورد'),
-                        items: [
-                          const DropdownMenuItem<String?>(
-                            value: null,
-                            child: Text('بدون مورد'),
-                          ),
-                          ...suppliers.map((s) => DropdownMenuItem<String?>(
-                                value: s.id,
-                                child: Text(s.name),
-                              )),
-                        ],
-                        onChanged: (val) {
+                      final initialName = suppliers
+                              .where((s) => s.id == formState.supplierId)
+                              .map((s) => s.name)
+                              .firstOrNull ??
+                          '';
+                      return Autocomplete<SimpleSupplier>(
+                        displayStringForOption: (s) => s.name,
+                        initialValue: TextEditingValue(text: initialName),
+                        optionsBuilder: (tv) {
+                          final q = tv.text.trim().toLowerCase();
+                          if (q.isEmpty) return suppliers;
+                          return suppliers
+                              .where((s) => s.name.toLowerCase().contains(q));
+                        },
+                        onSelected: (sel) {
                           ref
                               .read(inventoryFormProvider.notifier)
-                              .setSupplierId(val);
+                              .setSupplierId(sel.id);
+                        },
+                        fieldViewBuilder: (ctx, ctrl, fn, onSub) {
+                          return TextFormField(
+                            controller: ctrl,
+                            focusNode: fn,
+                            onChanged: (val) {
+                              if (val.trim().isEmpty) {
+                                ref
+                                    .read(inventoryFormProvider.notifier)
+                                    .setSupplierId(null);
+                              }
+                            },
+                            decoration: _deco(
+                              scheme,
+                              label: 'المورد (اختر أو اكتب اسم جديد)',
+                              hint: 'بدون مورد',
+                            ).copyWith(
+                              suffixIcon: IconButton(
+                                tooltip: 'إضافة مورد جديد بهذا الاسم',
+                                icon: const Icon(Icons.person_add_alt_1),
+                                onPressed: () async {
+                                  final name = ctrl.text.trim();
+                                  if (name.isEmpty) return;
+                                  try {
+                                    final added =
+                                        await quickAddSupplier(ref, name);
+                                    if (added != null) {
+                                      ref
+                                          .read(inventoryFormProvider.notifier)
+                                          .setSupplierId(added.id);
+                                      if (ctx.mounted) {
+                                        ScaffoldMessenger.of(ctx).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                                'تم اختيار / إضافة المورد: ${added.name}'),
+                                          ),
+                                        );
+                                      }
+                                    }
+                                  } catch (e) {
+                                    if (ctx.mounted) {
+                                      ScaffoldMessenger.of(ctx).showSnackBar(
+                                        SnackBar(
+                                          content:
+                                              Text('تعذر إضافة المورد: $e'),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                              ),
+                            ),
+                          );
                         },
                       );
                     },

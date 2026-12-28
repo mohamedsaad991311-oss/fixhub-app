@@ -23,6 +23,8 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
 
   final _nameController = TextEditingController();
   final _nameArController = TextEditingController();
+  final _brandController = TextEditingController();
+  final _supplierController = TextEditingController();
   final _barcodeController = TextEditingController();
   final _modelController = TextEditingController();
   final _serialController = TextEditingController();
@@ -45,6 +47,37 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
   bool _isLoading = false;
   bool _printContractOnSave = true;
 
+  static const List<String> _knownBrands = [
+    'Apple',
+    'Samsung',
+    'Xiaomi',
+    'Redmi',
+    'POCO',
+    'Oppo',
+    'Realme',
+    'Vivo',
+    'Huawei',
+    'Honor',
+    'Infinix',
+    'Tecno',
+    'itel',
+    'Nokia',
+    'Motorola',
+    'OnePlus',
+    'Google',
+    'Sony',
+    'Lenovo',
+    'ZTE',
+    'Nothing',
+    'Anker',
+    'Baseus',
+    'Oraimo',
+    'Ugreen',
+    'JBL',
+  ];
+
+  List<String> _supplierOptions = [];
+
   @override
   void initState() {
     super.initState();
@@ -52,12 +85,33 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
     if (widget.itemToEdit != null) {
       _loadItemData();
     }
+    _loadSupplierSuggestions();
+  }
+
+  Future<void> _loadSupplierSuggestions() async {
+    try {
+      final rows = await _client
+          .from('inventory')
+          .select('supplier')
+          .not('supplier', 'is', null)
+          .limit(200);
+      final set = <String>{};
+      for (final r in rows) {
+        final s = (r['supplier'] ?? '').toString().trim();
+        if (s.isNotEmpty) set.add(s);
+      }
+      if (mounted) {
+        setState(() => _supplierOptions = set.toList()..sort());
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _nameArController.dispose();
+    _brandController.dispose();
+    _supplierController.dispose();
     _barcodeController.dispose();
     _modelController.dispose();
     _serialController.dispose();
@@ -77,6 +131,8 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
     final item = widget.itemToEdit!;
     _nameController.text = (item['name'] ?? '').toString();
     _nameArController.text = (item['name_ar'] ?? '').toString();
+    _brandController.text = (item['brand'] ?? '').toString();
+    _supplierController.text = (item['supplier'] ?? '').toString();
     _barcodeController.text = (item['barcode'] ?? '').toString();
     _modelController.text = (item['model'] ?? '').toString();
     _serialController.text =
@@ -161,6 +217,9 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
       final finalNameAr = arName.isNotEmpty ? arName : enName;
       final finalNameEn = enName.isNotEmpty ? enName : arName;
 
+      final brand = _brandController.text.trim();
+      final supplier = _supplierController.text.trim();
+
       final imei = _serialController.text.trim();
       final cost = double.tryParse(_costPriceController.text.trim()) ?? 0.0;
       final sell = double.tryParse(_sellPriceController.text.trim()) ?? 0.0;
@@ -190,6 +249,8 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
         'tenant_id': tenantId,
         'name': finalNameEn,
         'name_ar': finalNameAr,
+        if (brand.isNotEmpty) 'brand': brand,
+        if (supplier.isNotEmpty) 'supplier': supplier,
         'barcode': _barcodeController.text.trim().isEmpty
             ? (imei.isNotEmpty ? imei : null)
             : _barcodeController.text.trim(),
@@ -327,6 +388,64 @@ class _InventoryFormV2PageState extends State<InventoryFormV2Page> {
               ),
               validator: (v) =>
                   (v == null || v.trim().isEmpty) ? 'هذا الحقل مطلوب' : null,
+            ),
+            const SizedBox(height: 12),
+            // الماركة (إكمال تلقائي بأول حرفين) + المورد (كتابة حرة أو اختيار)
+            Row(
+              children: [
+                Expanded(
+                  child: Autocomplete<String>(
+                    initialValue: TextEditingValue(text: _brandController.text),
+                    optionsBuilder: (textEditingValue) {
+                      final q = textEditingValue.text.trim().toLowerCase();
+                      if (q.isEmpty) return _knownBrands;
+                      return _knownBrands
+                          .where((b) => b.toLowerCase().contains(q));
+                    },
+                    onSelected: (val) => _brandController.text = val,
+                    fieldViewBuilder: (ctx, ctrl, focus, onSubmit) {
+                      ctrl.addListener(() => _brandController.text = ctrl.text);
+                      return TextFormField(
+                        controller: ctrl,
+                        focusNode: focus,
+                        decoration: const InputDecoration(
+                          labelText: 'الماركة (اكتب أول حرفين)',
+                          prefixIcon: Icon(Icons.branding_watermark_outlined),
+                          border: OutlineInputBorder(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Autocomplete<String>(
+                    initialValue:
+                        TextEditingValue(text: _supplierController.text),
+                    optionsBuilder: (textEditingValue) {
+                      final q = textEditingValue.text.trim().toLowerCase();
+                      if (q.isEmpty) return _supplierOptions;
+                      return _supplierOptions
+                          .where((s) => s.toLowerCase().contains(q));
+                    },
+                    onSelected: (val) => _supplierController.text = val,
+                    fieldViewBuilder: (ctx, ctrl, focus, onSubmit) {
+                      ctrl.addListener(
+                        () => _supplierController.text = ctrl.text,
+                      );
+                      return TextFormField(
+                        controller: ctrl,
+                        focusNode: focus,
+                        decoration: const InputDecoration(
+                          labelText: 'المورد (كتابة حرة أو اختيار)',
+                          prefixIcon: Icon(Icons.local_shipping_outlined),
+                          border: OutlineInputBorder(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             if (!_isPhone) ...[

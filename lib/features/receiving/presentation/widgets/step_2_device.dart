@@ -7,6 +7,7 @@ import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/services/inventory_service.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../receipts/data/models/receipt.dart';
 import '../../../settings/data/models/app_settings.dart';
 import '../providers/receiving_form_provider.dart';
@@ -1403,6 +1404,9 @@ class _InventoryPickerSheetState extends ConsumerState<_InventoryPickerSheet> {
   Widget build(BuildContext context) {
     final inventoryAsync =
         ref.watch(inventoryStreamProvider(const InventoryFilter()));
+    final user = ref.watch(authProvider).valueOrNull?.user;
+    final canSeeCost = user?.isAdmin ?? false;
+    final scheme = Theme.of(context).colorScheme;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.75,
@@ -1422,7 +1426,8 @@ class _InventoryPickerSheetState extends ConsumerState<_InventoryPickerSheet> {
                     borderRadius: BorderRadius.circular(AppSizes.radiusLg),
                   ),
                 ),
-                onChanged: (v) => setState(() => _search = v),
+                onChanged: (v) =>
+                    setState(() => _search = v.trim().toLowerCase()),
               ),
             ),
             Expanded(
@@ -1430,10 +1435,11 @@ class _InventoryPickerSheetState extends ConsumerState<_InventoryPickerSheet> {
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (err, _) => Center(child: Text('خطأ: $err')),
                 data: (items) {
-                  final filtered = items
-                      .where((i) =>
-                          i.displayName().contains(_search) && i.quantity > 0)
-                      .toList();
+                  final filtered = items.where((i) {
+                    if (i.quantity <= 0) return false;
+                    if (_search.isEmpty) return true;
+                    return i.displayName().toLowerCase().contains(_search);
+                  }).toList();
 
                   if (filtered.isEmpty) {
                     return const Center(
@@ -1441,17 +1447,58 @@ class _InventoryPickerSheetState extends ConsumerState<_InventoryPickerSheet> {
                     );
                   }
 
-                  return ListView.builder(
+                  return ListView.separated(
                     controller: scrollController,
                     padding: const EdgeInsets.all(AppSizes.spaceMd),
                     itemCount: filtered.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final item = filtered[index];
+                      String quality = '';
+                      try {
+                        final dynamic d = item;
+                        quality =
+                            (d.condition ?? d.quality ?? '').toString().trim();
+                      } catch (_) {}
 
                       return ListTile(
-                        title: Text(item.displayName()),
+                        title: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                item.displayName(),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            if (quality.isNotEmpty) ...[
+                              const SizedBox(width: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: scheme.primaryContainer,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Text(
+                                  quality,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    color: scheme.onPrimaryContainer,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
                         subtitle: Text(
-                          'المتاح: ${item.quantity} | سعر البيع: ${CurrencyFormatter.format(item.sellingPrice)}',
+                          canSeeCost
+                              ? 'المتاح: ${item.quantity} | البيع: ${CurrencyFormatter.format(item.sellingPrice)} | التكلفة: ${CurrencyFormatter.format(item.costPrice)}'
+                              : 'المتاح: ${item.quantity} | سعر البيع: ${CurrencyFormatter.format(item.sellingPrice)}',
                         ),
                         trailing: const Icon(Icons.add_circle_outline),
                         onTap: () {
@@ -1459,7 +1506,9 @@ class _InventoryPickerSheetState extends ConsumerState<_InventoryPickerSheet> {
                             context,
                             UsedInventoryItem(
                               inventoryId: item.id,
-                              itemName: item.displayName(),
+                              itemName: quality.isNotEmpty
+                                  ? '${item.displayName()} ($quality)'
+                                  : item.displayName(),
                               quantity: 1,
                               unitCost: item.costPrice,
                               sellingPrice: item.sellingPrice,

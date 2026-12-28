@@ -3,11 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:printing/printing.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/update_checker.dart';
+import '../../../../core/utils/thermal_receipt_printer.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/app_settings.dart';
 import '../widgets/settings_section.dart';
@@ -82,6 +84,12 @@ class SettingsPage extends ConsumerWidget {
                           subtitle: 'الرقم وقوالب رسائل العملاء',
                           onTap: () =>
                               context.push(RouteNames.whatsappSettings),
+                        ),
+                        SettingsTile(
+                          icon: Icons.print_outlined,
+                          title: 'إعدادات الطباعة وطول الورقة',
+                          subtitle: 'اختيار الطابعة وتعديل الهامش السفلي',
+                          onTap: () => _showPrintMarginDialog(context),
                         ),
                       ],
                     ),
@@ -168,6 +176,109 @@ class SettingsPage extends ConsumerWidget {
             ),
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _showPrintMarginDialog(BuildContext context) async {
+    var marginMm = await ThermalReceiptPrinter.getBottomMarginMm();
+    final printers = await Printing.listPrinters();
+    var selectedName = await ThermalReceiptPrinter.getSelectedPrinterName();
+    if (!context.mounted) return;
+
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('إعدادات الطباعة وطول الورقة'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'اختر الطابعة:',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              DropdownButtonFormField<String?>(
+                value: printers.any((p) => p.name == selectedName)
+                    ? selectedName
+                    : null,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
+                ),
+                items: [
+                  const DropdownMenuItem<String?>(
+                    value: null,
+                    child: Text('الطابعة الافتراضية للنظام'),
+                  ),
+                  ...printers.map(
+                    (p) => DropdownMenuItem<String?>(
+                      value: p.name,
+                      child: Text(
+                        p.isDefault ? '${p.name} (افتراضية)' : p.name,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: (v) => setDialogState(() => selectedName = v),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'الهامش السفلي الفارغ بعد نهاية الإيصال (بالمليمتر):',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${marginMm.toStringAsFixed(0)} مم',
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Slider(
+                value: marginMm,
+                min: 0,
+                max: 30,
+                divisions: 30,
+                label: '${marginMm.toStringAsFixed(0)} مم',
+                onChanged: (v) => setDialogState(() => marginMm = v),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                await ThermalReceiptPrinter.setBottomMarginMm(marginMm);
+                await ThermalReceiptPrinter.setSelectedPrinterName(
+                  selectedName,
+                );
+                if (!ctx.mounted) return;
+                Navigator.of(ctx).pop();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'تم الحفظ — الطابعة: ${selectedName ?? "الافتراضية"} | الهامش: ${marginMm.toStringAsFixed(0)} مم',
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              },
+              child: const Text('حفظ'),
+            ),
+          ],
+        ),
       ),
     );
   }

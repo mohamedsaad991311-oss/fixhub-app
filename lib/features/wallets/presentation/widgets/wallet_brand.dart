@@ -21,8 +21,8 @@ class WalletBrand {
     switch (provider) {
       case 'vodafone_cash':
         return const WalletBrand(
-          color: Color(0xFFB71C1C), // أحمر هادي وراقي (بدل الفاقع)
-          softBg: Color(0xFFFBE9E7),
+          color: Color(0xFFD32F2F), // أحمر فودافون راقي
+          softBg: Color(0xFFFFEBEE),
           labelAr: 'فودافون',
           labelEn: 'Vodafone',
           arName: 'فودافون كاش',
@@ -30,16 +30,16 @@ class WalletBrand {
         );
       case 'orange_cash':
         return const WalletBrand(
-          color: Color(0xFFD84315), // برتقالي دافي مريح للعين
+          color: Color(0xFFEF6C00), // برتقالي أورنج واضح
           softBg: Color(0xFFFFF3E0),
-          labelAr: 'أورانج',
+          labelAr: 'أورنج',
           labelEn: 'Orange',
-          arName: 'أورانج كاش',
+          arName: 'أورنج كاش',
           enName: 'Orange Cash',
         );
       case 'etisalat_cash':
         return const WalletBrand(
-          color: Color(0xFF2E7D32), // أخضر هادي
+          color: Color(0xFF2E7D32), // أخضر اتصالات
           softBg: Color(0xFFE8F5E9),
           labelAr: 'اتصالات',
           labelEn: 'e&',
@@ -48,8 +48,8 @@ class WalletBrand {
         );
       case 'we_pay':
         return const WalletBrand(
-          color: Color(0xFF5E35B1), // بنفسجي راقي
-          softBg: Color(0xFFEDE7F6),
+          color: Color(0xFF6A1B9A), // بنفسجي WE
+          softBg: Color(0xFFF3E5F5),
           labelAr: 'WE',
           labelEn: 'WE',
           arName: 'WE Pay',
@@ -57,7 +57,7 @@ class WalletBrand {
         );
       case 'instapay':
         return const WalletBrand(
-          color: Color(0xFF283593), // كحلي/موف شيك
+          color: Color(0xFF3949AB), // كحلي/نيلي إنستاباي
           softBg: Color(0xFFE8EAF6),
           labelAr: 'إنستا',
           labelEn: 'Insta',
@@ -94,9 +94,19 @@ class WalletBrandBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: brand.softBg,
+        gradient: LinearGradient(
+          colors: [
+            brand.softBg,
+            brand.color.withValues(alpha: 0.12),
+          ],
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+        ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: brand.color.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: brand.color.withValues(alpha: 0.35),
+          width: 1,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -107,6 +117,12 @@ class WalletBrandBadge extends StatelessWidget {
             decoration: BoxDecoration(
               color: brand.color,
               shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: brand.color.withValues(alpha: 0.35),
+                  blurRadius: 4,
+                ),
+              ],
             ),
           ),
           const SizedBox(width: 6),
@@ -114,8 +130,9 @@ class WalletBrandBadge extends StatelessWidget {
             isAr ? brand.labelAr : brand.labelEn,
             style: TextStyle(
               color: brand.color,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               fontSize: 12,
+              letterSpacing: 0.2,
             ),
           ),
         ],

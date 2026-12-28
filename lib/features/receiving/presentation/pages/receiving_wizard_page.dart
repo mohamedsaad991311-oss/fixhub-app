@@ -17,6 +17,7 @@ import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/thermal_receipt_printer.dart';
 import '../../../receipts/data/models/receipt.dart';
+import '../../../inventory/data/models/inventory_variants.dart';
 import '../providers/receiving_form_provider.dart';
 import '../providers/receiving_wizard_provider.dart';
 
@@ -394,14 +395,15 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   }
 
   Future<void> _openInventoryPicker() async {
-    final searchCtrl = TextEditingController();
+    var searchQuery = '';
     List items = [];
     var loading = true;
 
     try {
       final res = await Supabase.instance.client
           .from('inventory')
-          .select('id, name, name_ar, quantity, cost_price, selling_price')
+          .select(
+              'id, name, name_ar, quantity, cost_price, selling_price, variant')
           .gt('quantity', 0)
           .order('name_ar');
       items = List.from(res as List);
@@ -414,7 +416,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSt) {
-          final q = searchCtrl.text.trim().toLowerCase();
+          final q = searchQuery.trim().toLowerCase();
           final filtered = q.isEmpty
               ? items
               : items.where((i) {
@@ -431,9 +433,8 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
               child: Column(
                 children: [
                   TextField(
-                    controller: searchCtrl,
                     autofocus: true,
-                    onChanged: (_) => setSt(() {}),
+                    onChanged: (val) => setSt(() => searchQuery = val),
                     decoration: const InputDecoration(
                       hintText: 'ابحث باسم قطعة الغيار...',
                       prefixIcon: Icon(Icons.search),
@@ -460,6 +461,10 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                   final displayName = nameAr.isNotEmpty
                                       ? nameAr
                                       : (item['name'] ?? '').toString();
+                                  final rawQ =
+                                      (item['variant'] ?? '').toString().trim();
+                                  final variantObj = rawQ.isEmpty ? null : InventoryVariantX.fromString(rawQ); final quality = variantObj?.labelAr ?? ''; final badgeColor = variantObj != null ? Color(variantObj.colorValue) : Theme.of(ctx).colorScheme.primary;
+
                                   final qty =
                                       (item['quantity'] as num?)?.toInt() ?? 0;
                                   final cost = (item['cost_price'] as num?)
@@ -470,13 +475,42 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       0;
                                   return ListTile(
                                     dense: true,
-                                    title: Text(
-                                      displayName,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700),
+                                    title: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            displayName,
+                                            style: const TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                        if (quality.isNotEmpty) ...[
+                                          const SizedBox(width: 6),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: badgeColor.withValues(alpha: 0.14),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              quality,
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w700,
+                                                color: badgeColor,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                     subtitle: Text(
-                                      'المتاح بالمخزن: $qty | السعر: ${CurrencyFormatter.format(sell)}',
+                                      'المتاح: $qty | تكلفة: ${CurrencyFormatter.format(cost)} | بيع: ${CurrencyFormatter.format(sell)}',
                                     ),
                                     trailing: FilledButton.tonal(
                                       onPressed: () {
@@ -487,7 +521,9 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                               UsedInventoryItem(
                                                 inventoryId:
                                                     item['id'].toString(),
-                                                itemName: displayName,
+                                                itemName: quality.isNotEmpty
+                                                    ? '$displayName ($quality)'
+                                                    : displayName,
                                                 quantity: 1,
                                                 unitCost: cost,
                                                 sellingPrice: sell,
@@ -514,7 +550,6 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
         },
       ),
     );
-    searchCtrl.dispose();
   }
 
   Future<void> _printReceiptNow(Receipt receipt) async {
