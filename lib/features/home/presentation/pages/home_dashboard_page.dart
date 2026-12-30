@@ -1,14 +1,18 @@
-// lib/features/home/presentation/pages/home_dashboard_page.dart
+﻿// lib/features/home/presentation/pages/home_dashboard_page.dart
 
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/utils/thermal_receipt_printer.dart';
+import '../../../../services/print_queue_service.dart';
 import '../../../auth/data/models/tenant.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../inventory/presentation/pages/inventory_list_page.dart';
+import '../../../receipts/data/models/receipt.dart';
 import '../../data/models/dashboard_stats.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/low_stock_alert_card.dart';
@@ -17,9 +21,14 @@ import '../widgets/recent_receipts_card.dart';
 import '../widgets/revenue_chart_card.dart';
 import '../widgets/stats_grid.dart';
 
-class HomeDashboardPage extends ConsumerWidget {
+class HomeDashboardPage extends ConsumerStatefulWidget {
   const HomeDashboardPage({super.key});
 
+  @override
+  ConsumerState<HomeDashboardPage> createState() => _HomeDashboardPageState();
+}
+
+class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
   static const _maintenanceModes = [
     TenantModes.maintenanceOnly,
     TenantModes.separated,
@@ -32,12 +41,60 @@ class HomeDashboardPage extends ConsumerWidget {
     TenantModes.integrated,
   ];
 
+  final _printQueueService = PrintQueueService();
+  bool _printListenerStarted = false;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    _initCloudPrintListener();
+  }
+
+  void _initCloudPrintListener() {
+    if (!Platform.isWindows || _printListenerStarted) return;
+
+    final authState = ref.read(authProvider).valueOrNull;
+    final workshopId = authState?.tenant?.id;
+    if (workshopId == null || workshopId.isEmpty) return;
+
+    _printListenerStarted = true;
+    _printQueueService.startListeningOnWindows(
+      workshopId: workshopId,
+      onPrint: (receiptType, payload) async {
+        final receipt = Receipt.fromJson(payload);
+        await ThermalReceiptPrinter.printRepairReceipt(
+          receipt: receipt,
+          isCommercial: receiptType == 'trade' || receipt.isCommercial,
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _printQueueService.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final authState = ref.watch(authProvider).valueOrNull;
+    if (Platform.isWindows &&
+        !_printListenerStarted &&
+        authState?.tenant?.id != null) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _initCloudPrintListener());
+    }
     final statsAsync = ref.watch(dashboardProvider);
     final stats = statsAsync.valueOrNull ?? DashboardStats.empty;
     final isLoading = statsAsync.isLoading;
+
+    // لو بيانات الـ auth اتأخرت وقت فتح الشاشة، نشغل المستمع أول ما توصل
+    if (Platform.isWindows &&
+        !_printListenerStarted &&
+        authState?.tenant?.id != null) {
+      _initCloudPrintListener();
+    }
 
     final isSubscriptionValid = authState?.isSubscriptionValid ?? true;
     final isExpired = authState?.isSubscriptionExpired ?? false;

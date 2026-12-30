@@ -1,11 +1,15 @@
 ﻿// lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
 
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import '../../../../services/print_queue_service.dart';
+import '../../../../core/utils/thermal_receipt_printer.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../receipts/data/models/receipt.dart';
 import '../../data/daily_ledger_models.dart';
 import '../../data/daily_ledger_service.dart';
 
@@ -18,6 +22,9 @@ class DailyLedgerPage extends ConsumerStatefulWidget {
 
 class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   final _svc = DailyLedgerService();
+  final _printQueueService = PrintQueueService();
+  bool _printListenerStarted = false;
+
   bool _loading = true;
   List<PaymentAccount> _accounts = [];
   List<PaymentAccount> get _homeAccounts => _accounts
@@ -54,6 +61,35 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   void initState() {
     super.initState();
     _loadAll();
+  }
+
+  void _initCloudPrintListener() {
+    if (!Platform.isWindows || _printListenerStarted) return;
+
+    final authState = ref.read(authProvider).valueOrNull;
+    final workshopId = authState?.tenant?.id;
+    if (workshopId == null || workshopId.isEmpty) return;
+
+    _printListenerStarted = true;
+    _printQueueService.startListeningOnWindows(
+      workshopId: workshopId,
+      onPrint: (receiptType, payload) async {
+        final receipt = Receipt.fromJson(payload);
+        await ThermalReceiptPrinter.printRepairReceipt(
+          receipt: receipt,
+          isCommercial: receiptType == 'trade' || receipt.isCommercial,
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _printQueueService.dispose();
+    _titleCtrl.dispose();
+    _qtyCtrl.dispose();
+    _priceCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadAll({DailyShift? keepShift}) async {
@@ -693,7 +729,6 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     }
   }
 
-  // إضافة ماكينة فقط (الاسم + الرصيد الافتتاحي + لون الشريط)
   Future<void> _showAddAccountDialog() async {
     final nameCtrl = TextEditingController();
     final balCtrl = TextEditingController(text: '0');
@@ -780,17 +815,12 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
-  // نافذة إدارة الماكينة / درج الكاش:
-  // 1) تعديل الرصيد الافتتاحي (الرصيد الحالي) + تغيير لون الشريط
-  // 2) زيادة الرصيد عبر: المندوب / كارت فوري الأصفر / فودافون كاش
-  // 3) كشف حساب الماكينة (يظهر كل التغذيات والحركات)
-  // 4) حذف الماكينة
   Future<void> _showAccountActions(PaymentAccount acc) async {
     final editBalCtrl =
         TextEditingController(text: acc.currentBalance.toStringAsFixed(0));
     final addAmountCtrl = TextEditingController();
     String selectedColor = acc.colorHex;
-    String chargeMethod = 'delegate'; // delegate | fawry_yellow | vodafone_cash
+    String chargeMethod = 'delegate';
     final isCashDrawer = acc.accountType == 'cash';
 
     await showDialog(
@@ -876,8 +906,6 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                     ),
                   ),
                   const SizedBox(height: 14),
-
-                  // أولاً: تعديل الرصيد الافتتاحي / الحالي
                   Text(
                     _t('الرصيد الافتتاحي / الحالي:', 'Opening Balance:'),
                     style: const TextStyle(
@@ -915,9 +943,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                       ),
                     ],
                   ),
-
                   const SizedBox(height: 14),
-                  // ثانياً: زيادة الرصيد (تغذية)
                   if (!isCashDrawer) ...[
                     const Divider(),
                     Text(
@@ -1008,10 +1034,8 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                       ),
                     ),
                   ],
-
                   const SizedBox(height: 12),
                   const Divider(),
-                  // ثالثاً: تغيير لون الشريط
                   Text(
                     _t('تغيير لون شريط الماكينة:', 'Strip Color:'),
                     style: const TextStyle(
@@ -1030,9 +1054,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
                           try {
                             final dynamic svcDyn = _svc;
                             await svcDyn.updateAccountColor(acc.id, hex);
-                          } catch (_) {
-                            // يتم التحديث فوراً في الواجهة إذا لم تكن دالة اللون موجودة بالـ Service
-                          }
+                          } catch (_) {}
                           final idx =
                               _accounts.indexWhere((a) => a.id == acc.id);
                           if (idx != -1 && mounted) {
@@ -1178,7 +1200,6 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
     );
   }
 
-  // مربع صغير أنيق بشريط لوني مميز (مناسب للكمبيوتر والتليفون)
   Widget _buildAccountCard(PaymentAccount a) {
     final c = _parseColor(a.colorHex);
     return InkWell(
@@ -1202,7 +1223,6 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // شريط اللون العلوي
             Container(
               height: 6,
               decoration: BoxDecoration(
@@ -1245,6 +1265,14 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final authState = ref.watch(authProvider).valueOrNull;
+    if (Platform.isWindows &&
+        !_printListenerStarted &&
+        authState?.tenant?.id != null) {
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => _initCloudPrintListener());
+    }
+
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }

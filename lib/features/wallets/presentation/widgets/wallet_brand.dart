@@ -7,6 +7,7 @@ class WalletBrand {
   final String labelEn;
   final String arName;
   final String enName;
+  final String? assetPath;
 
   const WalletBrand({
     required this.color,
@@ -15,59 +16,69 @@ class WalletBrand {
     required this.labelEn,
     required this.arName,
     required this.enName,
+    this.assetPath,
   });
 
   static WalletBrand of(String provider) {
+    // لون موحّد هادي ومحايد مريح للعين (Slate) لكل الواجهة
+    const neutralAccent = Color(0xFF475569);
+    const neutralBg = Color(0xFFF8FAFC);
+
     switch (provider) {
       case 'vodafone_cash':
         return const WalletBrand(
-          color: Color(0xFFD32F2F), // أحمر فودافون راقي
-          softBg: Color(0xFFFFEBEE),
+          color: neutralAccent,
+          softBg: neutralBg,
           labelAr: 'فودافون',
           labelEn: 'Vodafone',
           arName: 'فودافون كاش',
           enName: 'Vodafone Cash',
+          assetPath: 'assets/images/vodafone_cash.png',
         );
       case 'orange_cash':
         return const WalletBrand(
-          color: Color(0xFFEF6C00), // برتقالي أورنج واضح
-          softBg: Color(0xFFFFF3E0),
+          color: neutralAccent,
+          softBg: neutralBg,
           labelAr: 'أورنج',
           labelEn: 'Orange',
           arName: 'أورنج كاش',
           enName: 'Orange Cash',
+          assetPath: 'assets/images/orange_cash.png',
         );
       case 'etisalat_cash':
         return const WalletBrand(
-          color: Color(0xFF2E7D32), // أخضر اتصالات
-          softBg: Color(0xFFE8F5E9),
+          color: neutralAccent,
+          softBg: neutralBg,
           labelAr: 'اتصالات',
           labelEn: 'e&',
           arName: 'اتصالات كاش',
           enName: 'Etisalat Cash',
+          assetPath: 'assets/images/etisalat_cash.png',
         );
       case 'we_pay':
         return const WalletBrand(
-          color: Color(0xFF6A1B9A), // بنفسجي WE
-          softBg: Color(0xFFF3E5F5),
+          color: neutralAccent,
+          softBg: neutralBg,
           labelAr: 'WE',
           labelEn: 'WE',
           arName: 'WE Pay',
           enName: 'WE Pay',
+          assetPath: 'assets/images/we_pay.png',
         );
       case 'instapay':
         return const WalletBrand(
-          color: Color(0xFF3949AB), // كحلي/نيلي إنستاباي
-          softBg: Color(0xFFE8EAF6),
+          color: neutralAccent,
+          softBg: neutralBg,
           labelAr: 'إنستا',
           labelEn: 'Insta',
           arName: 'إنستا باي',
           enName: 'InstaPay',
+          assetPath: 'assets/images/instapay.png',
         );
       default:
         return const WalletBrand(
-          color: Color(0xFF455A64),
-          softBg: Color(0xFFECEFF1),
+          color: neutralAccent,
+          softBg: neutralBg,
           labelAr: 'محفظة',
           labelEn: 'Wallet',
           arName: 'محفظة',
@@ -84,59 +95,52 @@ class WalletBrandBadge extends StatelessWidget {
   const WalletBrandBadge({
     super.key,
     required this.provider,
-    this.size = 34,
+    this.size = 54,
   });
 
   @override
   Widget build(BuildContext context) {
     final brand = WalletBrand.of(provider);
-    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final boxSize = size < 54 ? 54.0 : size;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      width: boxSize,
+      height: boxSize,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            brand.softBg,
-            brand.color.withValues(alpha: 0.12),
-          ],
-          begin: AlignmentDirectional.centerStart,
-          end: AlignmentDirectional.centerEnd,
-        ),
-        borderRadius: BorderRadius.circular(20),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: brand.color.withValues(alpha: 0.35),
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.15)
+              : const Color(0xFFE2E8F0),
           width: 1,
         ),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: brand.color,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: brand.color.withValues(alpha: 0.35),
-                  blurRadius: 4,
+      clipBehavior: Clip.antiAlias,
+      alignment: Alignment.center,
+      child: brand.assetPath != null
+          ? Image.asset(
+              brand.assetPath!,
+              width: boxSize,
+              height: boxSize,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Text(
+                brand.labelEn,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Color(0xFF334155),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 11,
                 ),
-              ],
+              ),
+            )
+          : const Icon(
+              Icons.account_balance_wallet_outlined,
+              color: Color(0xFF475569),
+              size: 26,
             ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            isAr ? brand.labelAr : brand.labelEn,
-            style: TextStyle(
-              color: brand.color,
-              fontWeight: FontWeight.w800,
-              fontSize: 12,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

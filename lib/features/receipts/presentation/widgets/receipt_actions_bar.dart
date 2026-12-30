@@ -1,5 +1,6 @@
 // lib/features/receipts/presentation/widgets/receipt_actions_bar.dart
 
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,8 @@ import '../../../../core/services/receipt_service.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/thermal_receipt_printer.dart';
 import '../../../../core/utils/whatsapp_receipt_helper.dart';
+import '../../../../services/print_queue_service.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/receipt.dart';
 import '../providers/receipt_detail_provider.dart';
 import '../providers/receipts_list_provider.dart';
@@ -112,13 +115,38 @@ class ReceiptActionsBar extends ConsumerWidget {
             ),
           ],
 
-          // طباعة إيصال 80mm
+          // طباعة إيصال 80mm (مباشر على Windows أو سحابي من الموبايل)
           IconButton.filledTonal(
             tooltip: 'طباعة الإيصال 80mm',
-            onPressed: () => ThermalReceiptPrinter.printRepairReceipt(
-              receipt: receipt,
-              settings: settings,
-            ),
+            onPressed: () async {
+              if (Platform.isWindows) {
+                await ThermalReceiptPrinter.printRepairReceipt(
+                  receipt: receipt,
+                  settings: settings,
+                  isCommercial: receipt.isCommercial,
+                );
+              } else {
+                final workshopId =
+                    ref.read(authProvider).valueOrNull?.tenant?.id;
+                if (workshopId == null || workshopId.isEmpty) return;
+
+                await PrintQueueService().sendPrintJob(
+                  workshopId: workshopId,
+                  receiptType: receipt.isCommercial ? 'trade' : 'center',
+                  payload: receipt.toJson(),
+                );
+
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('تم إرسال أمر الطباعة للكمبيوتر'),
+                      backgroundColor: Color(0xFF10B981),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                }
+              }
+            },
             icon: const Icon(Icons.print_outlined, size: 20),
             style: IconButton.styleFrom(
               minimumSize: const Size(50, 50),

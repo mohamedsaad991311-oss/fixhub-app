@@ -16,8 +16,10 @@ import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/utils/thermal_receipt_printer.dart';
-import '../../../receipts/data/models/receipt.dart';
+import '../../../../services/print_queue_service.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../inventory/data/models/inventory_variants.dart';
+import '../../../receipts/data/models/receipt.dart';
 import '../providers/receiving_form_provider.dart';
 import '../providers/receiving_wizard_provider.dart';
 
@@ -56,9 +58,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
   String _lockType = 'password';
 
   final _picker = ImagePicker();
-
   List<Map<String, String>> _customModels = [];
-
   static const List<Map<String, String>> _smartModels = [
     {'brand': 'Samsung', 'model': 'Galaxy A15'},
     {'brand': 'Samsung', 'model': 'Galaxy A24'},
@@ -463,7 +463,13 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                       : (item['name'] ?? '').toString();
                                   final rawQ =
                                       (item['variant'] ?? '').toString().trim();
-                                  final variantObj = rawQ.isEmpty ? null : InventoryVariantX.fromString(rawQ); final quality = variantObj?.labelAr ?? ''; final badgeColor = variantObj != null ? Color(variantObj.colorValue) : Theme.of(ctx).colorScheme.primary;
+                                  final variantObj = rawQ.isEmpty
+                                      ? null
+                                      : InventoryVariantX.fromString(rawQ);
+                                  final quality = variantObj?.labelAr ?? '';
+                                  final badgeColor = variantObj != null
+                                      ? Color(variantObj.colorValue)
+                                      : Theme.of(ctx).colorScheme.primary;
 
                                   final qty =
                                       (item['quantity'] as num?)?.toInt() ?? 0;
@@ -493,7 +499,8 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                                               vertical: 2,
                                             ),
                                             decoration: BoxDecoration(
-                                              color: badgeColor.withValues(alpha: 0.14),
+                                              color: badgeColor.withValues(
+                                                  alpha: 0.14),
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -554,12 +561,23 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
 
   Future<void> _printReceiptNow(Receipt receipt) async {
     final settings = ref.read(appSettingsNotifierProvider).valueOrNull;
-    final copies = _isCommercial ? 2 : 1;
-    for (var i = 0; i < copies; i++) {
+    final isComm = _isCommercial || receipt.isCommercial;
+
+    if (Platform.isWindows) {
       await ThermalReceiptPrinter.printRepairReceipt(
         receipt: receipt,
         settings: settings,
+        isCommercial: isComm,
       );
+    } else {
+      final workshopId = ref.read(authProvider).valueOrNull?.tenant?.id;
+      if (workshopId != null && workshopId.isNotEmpty) {
+        await PrintQueueService().sendPrintJob(
+          workshopId: workshopId,
+          receiptType: isComm ? 'trade' : 'center',
+          payload: receipt.toJson(),
+        );
+      }
     }
   }
 
@@ -1495,7 +1513,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
                               contentPadding: EdgeInsets.zero,
                               dense: true,
                               title: const Text(
-                                'إيصال تجاري (يطبع نسختين)',
+                                'إيصال تجاري (نسخة واحدة مضغوطة)',
                                 style: TextStyle(fontSize: 13),
                               ),
                               value: _isCommercial,

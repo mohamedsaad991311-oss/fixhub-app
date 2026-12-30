@@ -91,9 +91,14 @@ PreferredSizeWidget _buildUnifiedAppBar(
 
   final auth = ref.watch(authProvider).valueOrNull;
   final isAdmin = auth?.user?.isAdmin ?? false;
+  final tenant = auth?.tenant;
+  final hasWallets =
+      isAdmin || tenant == null || tenant.hasMode(TenantModes.wallets);
   final daysLeft = auth?.subscriptionDaysLeft;
   final isExpired = auth?.isSubscriptionExpired ?? false;
   final updateInfo = ref.watch(availableUpdateProvider).valueOrNull;
+
+  final isWide = MediaQuery.sizeOf(context).width >= 600;
 
   return AppBar(
     leading: Builder(
@@ -181,6 +186,45 @@ PreferredSizeWidget _buildUnifiedAppBar(
         ),
         const SizedBox(width: 4),
       ],
+      // ─── مربع المحافظ الإلكترونية (جنب المظهر واللغة) ───
+      if (hasWallets) ...[
+        Center(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: () => context.push(RouteNames.wallets),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: scheme.primary.withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.account_balance_wallet_rounded,
+                    size: 17,
+                    color: scheme.primary,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    isWide ? 'المحافظ الإلكترونية' : 'المحافظ',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+      ],
       IconButton(
         icon: const Icon(Icons.palette_outlined),
         tooltip: 'إعدادات المظهر',
@@ -217,8 +261,6 @@ Widget _buildUnifiedDrawer(
   final tenant = auth?.tenant;
 
   // تحديد الأوضاع المفعّلة للورشة
-  final hasWallets =
-      isAdmin || tenant == null || tenant.hasMode(TenantModes.wallets);
   final hasSales = isAdmin ||
       tenant == null ||
       tenant.hasMode(TenantModes.salesOnly) ||
@@ -313,17 +355,6 @@ Widget _buildUnifiedDrawer(
             context.push(RouteNames.suppliers);
           },
         ),
-        // المحافظ الإلكترونية  (تظهر فقط لو الوضع مفعّل)
-        if (hasWallets)
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text(' المحافظ الإلكترونية '),
-            subtitle: const Text('فودافون كاش، إنستا باي، فوري والعمولة'),
-            onTap: () {
-              Navigator.pop(context);
-              context.push(RouteNames.wallets);
-            },
-          ),
         // سلة المهملات
         ListTile(
           leading: const Icon(Icons.delete_outline),
