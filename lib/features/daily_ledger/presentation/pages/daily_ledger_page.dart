@@ -7,10 +7,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../../../../services/print_queue_service.dart';
+import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/thermal_receipt_printer.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../receipts/data/models/receipt.dart';
-import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../data/daily_ledger_models.dart';
 import '../../data/daily_ledger_service.dart';
 
@@ -76,7 +76,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
       workshopId: workshopId,
       onPrint: (receiptType, payload) async {
         final receipt = Receipt.fromJson(payload);
-        final settings = ref.read(settingsProvider).valueOrNull;
+        final settings = await ref.read(settingsServiceProvider).getSettings();
         await ThermalReceiptPrinter.printRepairReceipt(
           receipt: receipt,
           settings: settings,

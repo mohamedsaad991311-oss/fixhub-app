@@ -7,13 +7,13 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/services/settings_service.dart';
 import '../../../../core/utils/thermal_receipt_printer.dart';
 import '../../../../services/print_queue_service.dart';
 import '../../../auth/data/models/tenant.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../inventory/presentation/pages/inventory_list_page.dart';
 import '../../../receipts/data/models/receipt.dart';
-import '../../../settings/presentation/providers/settings_provider.dart';
 import '../../data/models/dashboard_stats.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/low_stock_alert_card.dart';
@@ -63,7 +63,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
       workshopId: workshopId,
       onPrint: (receiptType, payload) async {
         final receipt = Receipt.fromJson(payload);
-        final settings = ref.read(settingsProvider).valueOrNull;
+        final settings = await ref.read(settingsServiceProvider).getSettings();
         await ThermalReceiptPrinter.printRepairReceipt(
           receipt: receipt,
           settings: settings,
