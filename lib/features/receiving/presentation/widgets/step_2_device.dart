@@ -417,6 +417,39 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
                 isDark: isDark,
               ),
             ),
+
+          const SizedBox(height: AppSizes.spaceLg),
+
+          // ═══ 8) أجهزة إضافية في نفس الإيصال ═══
+          _SectionHeader(
+            icon: Icons.add_to_queue_outlined,
+            title: 'أجهزة إضافية (اختياري)',
+            subtitle: 'لو العميل سلّم أكتر من جهاز في نفس الإيصال',
+            scheme: scheme,
+            trailing: _AddButton(
+              label: 'إضافة جهاز',
+              onTap: () => _openExtraDeviceDialog(context),
+              scheme: scheme,
+            ),
+          ),
+          const SizedBox(height: AppSizes.spaceSmMd),
+
+          if (form.extraDevices.isEmpty)
+            _EmptyExtraDevices(scheme: scheme)
+          else
+            ...List.generate(
+              form.extraDevices.length,
+              (i) => _ExtraDeviceTile(
+                device: form.extraDevices[i],
+                index: i,
+                onEdit: () => _openExtraDeviceDialog(context, editIndex: i),
+                onDelete: () => ref
+                    .read(receivingFormProvider.notifier)
+                    .removeExtraDevice(i),
+                scheme: scheme,
+                isDark: isDark,
+              ),
+            ),
         ],
       ),
     );
@@ -494,6 +527,133 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
         alignLabelWithHint: maxLines > 1,
       ),
     );
+  }
+
+  // ─── Extra Device Dialog ───
+
+  Future<void> _openExtraDeviceDialog(
+    BuildContext context, {
+    int? editIndex,
+  }) async {
+    final existing = editIndex != null
+        ? ref.read(receivingFormProvider).extraDevices[editIndex]
+        : null;
+
+    final brandCtrl = TextEditingController(text: existing?.deviceBrand ?? '');
+    final modelCtrl = TextEditingController(text: existing?.deviceModel ?? '');
+    final colorCtrl = TextEditingController(text: existing?.deviceColor ?? '');
+    final issueCtrl = TextEditingController(text: existing?.issueText ?? '');
+    final accCtrl =
+        TextEditingController(text: existing?.accessoriesText ?? '');
+    final costCtrl = TextEditingController(
+      text: (existing != null && existing.cost > 0)
+          ? existing.cost.toStringAsFixed(0)
+          : '',
+    );
+
+    final result = await showDialog<ReceiptDevice>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(editIndex == null ? 'إضافة جهاز آخر' : 'تعديل الجهاز'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: brandCtrl,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  labelText: 'الماركة',
+                  hintText: 'Samsung, Apple, Oppo...',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: modelCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'الموديل',
+                  hintText: 'A15, iPhone 13...',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: colorCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'اللون (اختياري)',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: issueCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: 'العطل',
+                  hintText: 'شاشة، بطارية، شحن...',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: accCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'الملحقات (اختياري)',
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: costCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'التكلفة التقديرية',
+                  hintText: '0',
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final brand = brandCtrl.text.trim();
+              final model = modelCtrl.text.trim();
+              final issue = issueCtrl.text.trim();
+              if (brand.isEmpty && model.isEmpty && issue.isEmpty) return;
+
+              final device = ReceiptDevice(
+                deviceBrand: brand.isEmpty ? null : brand,
+                deviceModel: model.isEmpty ? null : model,
+                deviceColor:
+                    colorCtrl.text.trim().isEmpty ? null : colorCtrl.text.trim(),
+                issueText: issue.isEmpty ? null : issue,
+                accessoriesText:
+                    accCtrl.text.trim().isEmpty ? null : accCtrl.text.trim(),
+                cost: double.tryParse(costCtrl.text.trim()) ?? 0,
+              );
+              Navigator.pop(ctx, device);
+            },
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+
+    brandCtrl.dispose();
+    modelCtrl.dispose();
+    colorCtrl.dispose();
+    issueCtrl.dispose();
+    accCtrl.dispose();
+    costCtrl.dispose();
+
+    if (result == null || !mounted) return;
+    final notifier = ref.read(receivingFormProvider.notifier);
+    if (editIndex == null) {
+      notifier.addExtraDevice(result);
+    } else {
+      notifier.updateExtraDevice(editIndex, result);
+    }
   }
 
   // ─── Issue Dialog ───
@@ -716,6 +876,156 @@ class _Step2DeviceState extends ConsumerState<Step2Device> {
     if (result != null && mounted) {
       ref.read(receivingFormProvider.notifier).addUsedItem(result);
     }
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EXTRA DEVICE TILE & EMPTY STATE
+// ═══════════════════════════════════════════════════════════
+
+class _ExtraDeviceTile extends StatelessWidget {
+  const _ExtraDeviceTile({
+    required this.device,
+    required this.index,
+    required this.onEdit,
+    required this.onDelete,
+    required this.scheme,
+    required this.isDark,
+  });
+
+  final ReceiptDevice device;
+  final int index;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+  final ColorScheme scheme;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSizes.spaceSm),
+      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
+      decoration: BoxDecoration(
+        color:
+            isDark ? scheme.surfaceContainerHigh : scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${index + 2}',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: scheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSizes.spaceSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  device.fullName,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  ),
+                ),
+                if (device.issueText?.isNotEmpty == true) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    device.issueText!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+                if (device.cost > 0) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    CurrencyFormatter.format(device.cost),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.primary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          IconButton(
+            onPressed: onEdit,
+            icon: const Icon(Icons.edit_outlined, size: 18),
+            color: scheme.onSurfaceVariant,
+            visualDensity: VisualDensity.compact,
+          ),
+          IconButton(
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline, size: 18),
+            color: scheme.error,
+            visualDensity: VisualDensity.compact,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyExtraDevices extends StatelessWidget {
+  const _EmptyExtraDevices({required this.scheme});
+
+  final ColorScheme scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSizes.spaceMd),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
+        border: Border.all(
+          color: scheme.outlineVariant.withValues(alpha: 0.5),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.add_to_queue_outlined,
+            size: 24,
+            color: scheme.onSurfaceVariant.withValues(alpha: 0.5),
+          ),
+          const SizedBox(width: AppSizes.spaceSm),
+          Expanded(
+            child: Text(
+              'لا توجد أجهزة إضافية في هذا الإيصال',
+              style: TextStyle(
+                fontSize: 12,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

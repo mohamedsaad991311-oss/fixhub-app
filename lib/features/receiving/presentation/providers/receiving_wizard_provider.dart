@@ -2,7 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart'; // ✅ ضفنا Supabase
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../inventory/data/models/inventory_item.dart';
 import '../../../../core/services/inventory_service.dart';
 import '../../../../core/services/receipt_service.dart';
@@ -148,39 +148,13 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
 
     try {
       final service = _ref.read(receiptServiceProvider);
-      
-      // 1. تحويل البيانات للإيصال
+
+      // 1. تحويل البيانات للإيصال (شاملة extraDevices وكل الحقول)
       final draft = _ref.read(receivingFormProvider.notifier).toReceiptDraft();
 
-      // 2. إضافة الحقول الجديدة للـ Draft قبل الحفظ (القفل)
-      final draftWithLock = Receipt(
-        id: draft.id,
-        tenantId: draft.tenantId,
-        receiptNumber: draft.receiptNumber,
-        customerName: draft.customerName,
-        customerPhone: draft.customerPhone,
-        customerEmail: draft.customerEmail,
-        customerNotes: draft.customerNotes,
-        deviceType: draft.deviceType,
-        deviceBrand: draft.deviceBrand,
-        deviceModel: draft.deviceModel,
-        deviceImei: draft.deviceImei,
-        deviceSerial: draft.deviceSerial,
-        deviceColor: draft.deviceColor,
-        devicePassword: draft.devicePassword,
-        // lockType: draft.lockType, 
-        // lockPatternImage: draft.lockPatternImage,
-        conditionNotes: draft.conditionNotes,
-        issues: draft.issues,
-        accessories: draft.accessories,
-        priority: draft.priority,
-        estimatedCost: draft.estimatedCost,
-        deposit: draft.deposit,
-        discount: draft.discount,
-        total: draft.total,
-        warrantyDays: draft.warrantyDays,
-        notes: draft.notes,
-        expectedDeliveryDate: draft.expectedDeliveryDate,
+      // 2. تمرير كل الحقول مع الحفاظ على الأجهزة الإضافية
+      final draftWithLock = draft.copyWith(
+        extraDevices: draft.extraDevices,
       );
 
       // 3. إنشاء الإيصال في Supabase
@@ -199,7 +173,7 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
       if (usedItems.isNotEmpty) {
         final inventoryService = _ref.read(inventoryServiceProvider);
         final supabase = Supabase.instance.client;
-        
+
         for (final used in usedItems) {
           try {
             // أ. خصم الكمية من المخزون
@@ -219,12 +193,11 @@ class ReceivingWizardNotifier extends StateNotifier<ReceivingWizardState> {
               'inventory_id': used.inventoryId,
               'item_name': used.itemName,
               'quantity': used.quantity,
-              'unit_cost': used.unitCost,           // تكلفة المخزون (سري)
-              'selling_price': used.sellingPrice,   // سعر البيع للعميل (سري)
-              'profit': used.itemProfit,            // ربح القطعة (سري)
+              'unit_cost': used.unitCost,
+              'selling_price': used.sellingPrice,
+              'profit': used.itemProfit,
             });
           } catch (e) {
-            // لو فشل خصم قطعة، نسجل الخطأ بس منوقفش العملية
             debugPrint('فشل معالجة القطعة ${used.itemName}: $e');
           }
         }

@@ -70,6 +70,7 @@ class ReceivingFormState {
   final List<ReceiptIssue> issues;
   final List<ReceiptAccessory> accessories;
   final List<UsedInventoryItem> usedItems;
+  final List<ReceiptDevice> extraDevices; // ✅ أجهزة إضافية في نفس الإيصال
 
   final ReceiptPriority priority;
   final double estimatedCost;
@@ -98,6 +99,7 @@ class ReceivingFormState {
     this.issues = const [],
     this.accessories = const [],
     this.usedItems = const [],
+    this.extraDevices = const [],
     this.priority = ReceiptPriority.normal,
     this.estimatedCost = 0,
     this.deposit = 0,
@@ -114,10 +116,15 @@ class ReceivingFormState {
   double get totalPartsCost =>
       usedItems.fold(0.0, (sum, item) => sum + item.totalUnitCost);
 
-  double get total => estimatedCost + customerPartsTotal - discount;
+  double get extraDevicesTotal =>
+      extraDevices.fold(0.0, (sum, dev) => sum + dev.cost);
+
+  double get total =>
+      estimatedCost + customerPartsTotal + extraDevicesTotal - discount;
 
   double get totalProfit =>
-      estimatedCost -
+      estimatedCost +
+      extraDevicesTotal -
       discount +
       usedItems.fold(0.0, (sum, item) => sum + item.itemProfit);
 
@@ -171,6 +178,7 @@ class ReceivingFormState {
     List<ReceiptIssue>? issues,
     List<ReceiptAccessory>? accessories,
     List<UsedInventoryItem>? usedItems,
+    List<ReceiptDevice>? extraDevices,
     ReceiptPriority? priority,
     double? estimatedCost,
     double? deposit,
@@ -207,6 +215,7 @@ class ReceivingFormState {
       issues: issues ?? this.issues,
       accessories: accessories ?? this.accessories,
       usedItems: usedItems ?? this.usedItems,
+      extraDevices: extraDevices ?? this.extraDevices,
       priority: priority ?? this.priority,
       estimatedCost: estimatedCost ?? this.estimatedCost,
       deposit: deposit ?? this.deposit,
@@ -351,6 +360,24 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
     state = state.copyWith(accessories: copy);
   }
 
+  // الأجهزة الإضافية
+  void addExtraDevice(ReceiptDevice device) {
+    state = state.copyWith(extraDevices: [...state.extraDevices, device]);
+  }
+
+  void updateExtraDevice(int index, ReceiptDevice device) {
+    if (index < 0 || index >= state.extraDevices.length) return;
+    final copy = [...state.extraDevices];
+    copy[index] = device;
+    state = state.copyWith(extraDevices: copy);
+  }
+
+  void removeExtraDevice(int index) {
+    if (index < 0 || index >= state.extraDevices.length) return;
+    final copy = [...state.extraDevices]..removeAt(index);
+    state = state.copyWith(extraDevices: copy);
+  }
+
   // قطع الغيار المستخدمة
   void addUsedItem(UsedInventoryItem item) {
     state = state.copyWith(usedItems: [...state.usedItems, item]);
@@ -431,6 +458,7 @@ class ReceivingFormNotifier extends StateNotifier<ReceivingFormState> {
           : state.conditionNotes?.trim(),
       issues: state.issues,
       accessories: state.accessories,
+      extraDevices: state.extraDevices,
       priority: state.priority,
       estimatedCost: state.estimatedCost,
       deposit: state.deposit,
