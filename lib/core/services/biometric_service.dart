@@ -1,4 +1,4 @@
-﻿// lib/core/services/biometric_service.dart
+// lib/core/services/biometric_service.dart
 
 import 'dart:io';
 
@@ -69,7 +69,7 @@ class BiometricService {
   /// هل المنصة تدعم البصمة؟
   bool get isPlatformSupported {
     if (kIsWeb) return false;
-    if (Platform.isAndroid || Platform.isIOS) return true;
+    if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) return true;
     return false;
   }
 
@@ -116,7 +116,7 @@ class BiometricService {
     final types = await getAvailableTypes();
 
     if (types.contains(BiometricType.face)) {
-      if (Platform.isIOS) {
+      if (!kIsWeb && Platform.isIOS) {
         return 'Face ID';
       }
       return isArabic ? 'التعرف على الوجه' : 'Face Recognition';
@@ -127,7 +127,7 @@ class BiometricService {
     }
 
     if (types.contains(BiometricType.fingerprint)) {
-      if (Platform.isIOS) {
+      if (!kIsWeb && Platform.isIOS) {
         return 'Touch ID';
       }
       return isArabic ? 'بصمة الإصبع' : 'Fingerprint';
@@ -197,7 +197,7 @@ class BiometricService {
     }
 
     final message = reason ??
-        (Platform.isIOS
+        (!kIsWeb && Platform.isIOS
             ? 'افتح TAKKA باستخدام Face ID'
             : 'افتح TAKKA باستخدام البصمة');
 

@@ -459,11 +459,11 @@ class ActivityLogService {
   String _detectUserAgent() {
     if (kIsWeb) return 'web';
     try {
-      if (Platform.isAndroid) return 'android';
-      if (Platform.isIOS) return 'ios';
+      if (!kIsWeb && Platform.isAndroid) return 'android';
+      if (!kIsWeb && Platform.isIOS) return 'ios';
       if (Platform.isWindows) return 'windows';
-      if (Platform.isMacOS) return 'macos';
-      if (Platform.isLinux) return 'linux';
+      if (!kIsWeb && Platform.isMacOS) return 'macos';
+      if (!kIsWeb && Platform.isLinux) return 'linux';
     } catch (_) {}
     return 'unknown';
   }

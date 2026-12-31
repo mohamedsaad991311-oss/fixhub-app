@@ -1,4 +1,5 @@
-﻿// lib/features/home/presentation/pages/home_dashboard_page.dart
+import 'package:flutter/foundation.dart';
+// lib/features/home/presentation/pages/home_dashboard_page.dart
 
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -52,7 +53,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
   }
 
   void _initCloudPrintListener() {
-    if (!Platform.isWindows || _printListenerStarted) return;
+    if (kIsWeb || !Platform.isWindows || _printListenerStarted) return;
 
     final authState = ref.read(authProvider).valueOrNull;
     final workshopId = authState?.tenant?.id;
@@ -82,7 +83,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider).valueOrNull;
-    if (Platform.isWindows &&
+    if (!kIsWeb && Platform.isWindows &&
         !_printListenerStarted &&
         authState?.tenant?.id != null) {
       WidgetsBinding.instance
@@ -92,8 +93,8 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
     final stats = statsAsync.valueOrNull ?? DashboardStats.empty;
     final isLoading = statsAsync.isLoading;
 
-    // لو بيانات الـ auth اتأخرت وقت فتح الشاشة، نشغل المستمع أول ما توصل
-    if (Platform.isWindows &&
+    // ?? ?????? ??? auth ?????? ??? ??? ??????? ???? ??????? ??? ?? ????
+    if (!kIsWeb && Platform.isWindows &&
         !_printListenerStarted &&
         authState?.tenant?.id != null) {
       _initCloudPrintListener();
@@ -121,12 +122,12 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
           // Header
           SliverToBoxAdapter(
             child: _WelcomeHeader(
-              fullName: authState?.user?.fullName ?? 'مرحباً',
+              fullName: authState?.user?.fullName ?? '??????',
               tenantName: authState?.tenant?.name ?? '',
             ),
           ),
 
-          // بانر تنبيه لو الحساب معطل أو الاشتراك منتهي
+          // ???? ????? ?? ?????? ???? ?? ???????? ?????
           if (!isSubscriptionValid)
             SliverToBoxAdapter(
               child: Padding(
@@ -160,7 +161,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                       context,
                       authState,
                       requireAnyOf: _maintenanceModes,
-                      modeLabel: 'الصيانة',
+                      modeLabel: '???????',
                     )) {
                       return;
                     }
@@ -171,7 +172,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                       context,
                       authState,
                       requireAnyOf: _maintenanceModes,
-                      modeLabel: 'الصيانة',
+                      modeLabel: '???????',
                     )) {
                       return;
                     }
@@ -182,7 +183,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                 const SizedBox(height: AppSizes.spaceMd),
 
                 // Quick Actions
-                const _SectionTitle(title: 'إجراءات سريعة'),
+                const _SectionTitle(title: '??????? ?????'),
                 const SizedBox(height: AppSizes.spaceSm),
                 QuickActionsBar(
                   onNewReceipt: () {
@@ -190,7 +191,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                       context,
                       authState,
                       requireAnyOf: _maintenanceModes,
-                      modeLabel: 'الصيانة',
+                      modeLabel: '???????',
                     )) {
                       return;
                     }
@@ -201,7 +202,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                       context,
                       authState,
                       requireAnyOf: _salesModes,
-                      modeLabel: 'المبيعات',
+                      modeLabel: '????????',
                     )) {
                       return;
                     }
@@ -215,7 +216,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                         ..._maintenanceModes,
                         TenantModes.salesOnly,
                       ],
-                      modeLabel: 'المخزن',
+                      modeLabel: '??????',
                     )) {
                       return;
                     }
@@ -269,7 +270,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                         context,
                         authState,
                         requireAnyOf: _maintenanceModes,
-                        modeLabel: 'الصيانة',
+                        modeLabel: '???????',
                       )) {
                         return;
                       }
@@ -280,7 +281,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
                         context,
                         authState,
                         requireAnyOf: _maintenanceModes,
-                        modeLabel: 'الصيانة',
+                        modeLabel: '???????',
                       )) {
                         return;
                       }
@@ -312,7 +313,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
     );
   }
 
-  // التحقق من حالة الاشتراك والأوضاع المفعّلة
+  // ?????? ?? ???? ???????? ???????? ????????
   bool _canAccess(
     BuildContext context,
     AuthState? authState, {
@@ -322,14 +323,14 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
     if (authState == null) return true;
 
     if (!authState.isTenantActive) {
-      _showBlockedSnack(context, 'حساب الورشة معطل حالياً. تواصل مع الإدارة.');
+      _showBlockedSnack(context, '???? ?????? ???? ??????. ????? ?? ???????.');
       return false;
     }
 
     if (authState.isSubscriptionExpired) {
       _showBlockedSnack(
         context,
-        'انتهت مدة اشتراكك. يرجى التواصل مع الإدارة للتجديد.',
+        '????? ??? ???????. ???? ??????? ?? ??????? ???????.',
       );
       return false;
     }
@@ -339,7 +340,7 @@ class _HomeDashboardPageState extends ConsumerState<HomeDashboardPage> {
       if (!allowedAny) {
         _showBlockedSnack(
           context,
-          'وضع ${modeLabel ?? ''} غير مفعّل في باقتك الحالية.',
+          '??? ${modeLabel ?? ''} ??? ????? ?? ????? ???????.',
         );
         return false;
       }
@@ -410,13 +411,13 @@ class _SubscriptionWarningBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final title = !isTenantActive
-        ? 'الحساب معطل مؤقتاً'
+        ? '?????? ???? ??????'
         : isExpired
-            ? 'انتهت مدة الاشتراك'
-            : 'تنبيه الاشتراك';
+            ? '????? ??? ????????'
+            : '????? ????????';
     final subtitle = !isTenantActive
-        ? 'تم إيقاف الحساب من الإدارة. يرجى التواصل لإعادة التفعيل.'
-        : 'يرجى تجديد الاشتراك للاستمرار في استخدام جميع المزايا.';
+        ? '?? ????? ?????? ?? ???????. ???? ??????? ?????? ???????.'
+        : '???? ????? ???????? ????????? ?? ??????? ???? ???????.';
 
     return Container(
       padding: const EdgeInsets.all(AppSizes.spaceSmMd),
@@ -546,9 +547,9 @@ class _WelcomeHeader extends StatelessWidget {
 
   String _greeting(DateTime now) {
     final hour = now.hour;
-    if (hour < 12) return 'صباح الخير 👋';
-    if (hour < 17) return 'نهارك سعيد 👋';
-    return 'مساء الخير 👋';
+    if (hour < 12) return '???? ????? ??';
+    if (hour < 17) return '????? ???? ??';
+    return '???? ????? ??';
   }
 }
 

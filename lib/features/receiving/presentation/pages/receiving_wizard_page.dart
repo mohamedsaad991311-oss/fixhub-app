@@ -1,4 +1,4 @@
-﻿// lib/features/receiving/presentation/pages/receiving_wizard_page.dart
+// lib/features/receiving/presentation/pages/receiving_wizard_page.dart
 
 import 'dart:convert';
 import 'dart:io';
@@ -563,7 +563,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
     final settings = ref.read(appSettingsNotifierProvider).valueOrNull;
     final isComm = _isCommercial || receipt.isCommercial;
 
-    if (Platform.isWindows) {
+    if (!kIsWeb && Platform.isWindows) {
       await ThermalReceiptPrinter.printRepairReceipt(
         receipt: receipt,
         settings: settings,

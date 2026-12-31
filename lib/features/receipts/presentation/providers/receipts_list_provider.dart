@@ -97,6 +97,39 @@ class ReceiptsListNotifier extends StateNotifier<ReceiptsListState> {
   }
 
   // ─────────────────────────────────────────────────────────
+  //  STATUS UPDATE (المسطرة التفاعلية بتكة واحدة)
+  // ─────────────────────────────────────────────────────────
+
+  /// تغيير حالة إيصال مباشرة من القائمة عبر RPC آمن
+  Future<bool> updateStatus({
+    required String receiptId,
+    required ReceiptStatus newStatus,
+    String? note,
+  }) async {
+    try {
+      final updated = await _service.changeStatus(
+        receiptId: receiptId,
+        newStatus: newStatus,
+        note: note ?? 'تغيير سريع من المسطرة',
+      );
+
+      if (updated == null) return false;
+
+      // تحديث الإيصال محلياً فوراً في القائمة
+      final updatedList =
+          state.receipts.map((r) => r.id == receiptId ? updated : r).toList();
+
+      state = state.copyWith(receipts: updatedList);
+      return true;
+    } catch (e) {
+      if (kDebugMode) {
+        debugPrint('ReceiptsListNotifier.updateStatus error: $e');
+      }
+      return false;
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────
   //  FILTERS
   // ─────────────────────────────────────────────────────────
 

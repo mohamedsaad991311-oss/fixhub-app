@@ -34,6 +34,33 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
     super.dispose();
   }
 
+  Future<void> _handleQuickStatusChange(
+    Receipt receipt,
+    ReceiptStatus newStatus,
+  ) async {
+    if (receipt.status == newStatus) return;
+
+    final ok = await ref.read(receiptsListProvider.notifier).updateStatus(
+          receiptId: receipt.id,
+          newStatus: newStatus,
+        );
+
+    if (!mounted) return;
+    final scheme = Theme.of(context).colorScheme;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'تم تحديث الإيصال ${receipt.receiptNumber} إلى "${newStatus.labelAr}"'
+              : 'فشل تحديث حالة الإيصال',
+        ),
+        backgroundColor: ok ? null : scheme.error,
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -172,6 +199,8 @@ class _ReceiptsListPageState extends ConsumerState<ReceiptsListPage> {
                     RouteNames.receiptDetailOf(receipt.id),
                   ),
                   onLongPress: () => _showContextMenu(receipt),
+                  onStatusChanged: (newStatus) =>
+                      _handleQuickStatusChange(receipt, newStatus),
                 );
               },
             ),
@@ -364,7 +393,8 @@ class _SummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.fromLTRB(
         AppSizes.spaceMd,
@@ -372,30 +402,70 @@ class _SummaryBar extends StatelessWidget {
         AppSizes.spaceMd,
         0,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerLow,
+        color: isDark
+            ? const Color(0xFF1E242B)
+            : const Color(0xFFF4F7FA),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF2E3742)
+              : const Color(0xFFE2E8F0),
+        ),
       ),
       child: Row(
         children: [
-          Icon(Icons.receipt_long_outlined, size: 18, color: scheme.primary),
-          const SizedBox(width: 6),
-          Text(
-            'العدد: $count',
-            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(width: 14),
-          Icon(Icons.payments_outlined, size: 18, color: scheme.primary),
-          const SizedBox(width: 6),
           Expanded(
-            child: Text(
-              'الإجمالي: ${CurrencyFormatter.format(totalAmount)}',
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
-              overflow: TextOverflow.ellipsis,
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.receipt_long_outlined,
+                      size: 16,
+                      color: isDark
+                          ? const Color(0xFF7BB7D4)
+                          : const Color(0xFF3A7CA5),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'العدد: $count',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.payments_outlined,
+                      size: 16,
+                      color: isDark
+                          ? const Color(0xFF52B788)
+                          : const Color(0xFF2D8A68),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      'الإجمالي: ${CurrencyFormatter.format(totalAmount)}',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
+          const SizedBox(width: 8),
           SegmentedButton<bool>(
             showSelectedIcon: false,
             style: const ButtonStyle(

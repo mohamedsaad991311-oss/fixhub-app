@@ -14,7 +14,7 @@ class ThermalReceiptPrinter {
   ThermalReceiptPrinter._();
 
   static const String _bottomMarginKey = 'thermal_receipt_bottom_margin_mm';
-  static const double defaultBottomMarginMm = 2.0;
+  static const double defaultBottomMarginMm = 1.5;
 
   static const String _selectedPrinterKey = 'thermal_receipt_printer_name';
 
@@ -43,11 +43,14 @@ class ThermalReceiptPrinter {
   }
 
   /// طباعة إيصال استلام الصيانة 80mm (عرض طباعة فعلي 72mm لطابعة Xprinter 807)
-  /// إذا كان isCommercial = true يطبع نسخة المركز فقط (ورقة واحدة مضغوطة)
+  /// - إيصال عادي (isCommercial: false, centerOnly: false): يطبع نسختين (نسخة المركز + كعب العميل)
+  /// - إيصال تجاري (isCommercial: true): يطبع نسخة المركز فقط (ورقة واحدة صغيرة بخط كبير)
+  /// - طباعة سريعة من بره (centerOnly: true): يطبع نسخة المركز فقط (ورقة واحدة صغيرة بخط كبير)
   static Future<void> printRepairReceipt({
     required Receipt receipt,
     AppSettings? settings,
     bool isCommercial = false,
+    bool centerOnly = false,
   }) async {
     try {
       final fontRegular = await PdfGoogleFonts.cairoRegular();
@@ -55,12 +58,6 @@ class ThermalReceiptPrinter {
       final bottomMarginMm = await getBottomMarginMm();
 
       final rawShopName = settings?.shopName?.trim();
-      if (rawShopName == null || rawShopName.isEmpty) {
-        debugPrint(
-          'ThermalReceiptPrinter: تنبيه - settings.shopName فاضية أو null',
-        );
-      }
-
       final shopName = (rawShopName != null && rawShopName.isNotEmpty)
           ? rawShopName
           : 'بودى جروب';
@@ -77,10 +74,10 @@ class ThermalReceiptPrinter {
       final pageFormat = PdfPageFormat(
         72 * PdfPageFormat.mm,
         double.infinity,
-        marginTop: 1.0 * PdfPageFormat.mm,
+        marginTop: 0.6 * PdfPageFormat.mm,
         marginBottom: bottomMarginMm * PdfPageFormat.mm,
         marginLeft: 1.5 * PdfPageFormat.mm,
-        marginRight: 4.5 * PdfPageFormat.mm,
+        marginRight: 4.0 * PdfPageFormat.mm,
       );
 
       final theme = pw.ThemeData.withFont(
@@ -99,8 +96,10 @@ class ThermalReceiptPrinter {
       final accText = accList.isEmpty ? 'بدون ملحقات' : accList.join('، ');
       final trackUrl = WhatsappReceiptHelper.buildTrackUrl(receipt);
 
+      final printSingleCenterCopy = isCommercial || centerOnly;
+
       // ═══════════════════════════════════════════════════════════
-      // الصفحة الأولى: نسخة المركز (مضغوطة وخط أوضح)
+      // الصفحة الأولى: نسخة المركز (حجم ورقة صغير جداً + خط كبير وواضح)
       // ═══════════════════════════════════════════════════════════
       doc.addPage(
         pw.Page(
@@ -115,46 +114,31 @@ class ThermalReceiptPrinter {
                   child: pw.Text(
                     shopName,
                     style: pw.TextStyle(
-                      fontSize: 12.5,
+                      fontSize: 13.0,
                       fontWeight: pw.FontWeight.bold,
-                      height: 1.0,
+                      height: 0.9,
                     ),
                   ),
                 ),
-                if (shopPhone.isNotEmpty)
-                  pw.Center(
-                    child: pw.Text(
-                      'ت: $shopPhone',
-                      style: const pw.TextStyle(fontSize: 7.8, height: 1.0),
-                    ),
-                  ),
-                if (shopAddress.isNotEmpty)
-                  pw.Center(
-                    child: pw.Text(
-                      shopAddress,
-                      style: const pw.TextStyle(fontSize: 7.2, height: 1.0),
-                      textAlign: pw.TextAlign.center,
-                    ),
-                  ),
-                pw.SizedBox(height: 1.0),
+                pw.SizedBox(height: 0.6),
                 pw.Container(
-                  padding: const pw.EdgeInsets.symmetric(vertical: 0.8),
+                  padding: const pw.EdgeInsets.symmetric(vertical: 0.5),
                   color: PdfColors.black,
                   child: pw.Center(
                     child: pw.Text(
                       isCommercial
-                          ? 'إيصال استلام صيانة (تجاري)'
-                          : 'إيصال استلام صيانة (نسخة المركز)',
+                          ? 'نسخة المركز (تجاري)'
+                          : 'نسخة المركز',
                       style: pw.TextStyle(
                         color: PdfColors.white,
-                        fontSize: 8.0,
+                        fontSize: 9.2,
                         fontWeight: pw.FontWeight.bold,
-                        height: 1.0,
+                        height: 0.9,
                       ),
                     ),
                   ),
                 ),
-                pw.SizedBox(height: 1.0),
+                pw.SizedBox(height: 0.6),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
@@ -162,33 +146,21 @@ class ThermalReceiptPrinter {
                       '#${receipt.receiptNumber}',
                       textDirection: pw.TextDirection.ltr,
                       style: pw.TextStyle(
-                        fontSize: 9.5,
+                        fontSize: 11.0,
                         fontWeight: pw.FontWeight.bold,
-                        height: 1.0,
+                        height: 0.9,
                       ),
                     ),
                     pw.Text(
                       dateStr,
-                      style: const pw.TextStyle(fontSize: 7.2, height: 1.0),
+                      style: const pw.TextStyle(fontSize: 8.2, height: 0.9),
                     ),
                   ],
                 ),
-                if (receipt.receiptNumber.isNotEmpty) ...[
-                  pw.SizedBox(height: 0.8),
-                  pw.Center(
-                    child: pw.BarcodeWidget(
-                      barcode: pw.Barcode.code128(),
-                      data: receipt.receiptNumber,
-                      width: 96,
-                      height: 12,
-                      drawText: false,
-                    ),
-                  ),
-                ],
-                pw.Divider(thickness: 0.5, height: 2.5),
+                pw.Divider(thickness: 0.5, height: 1.5),
                 _kvRow('العميل:', receipt.customerName, compact: true),
                 if (receipt.customerPhone?.isNotEmpty == true)
-                  _kvRow('التليفون:', receipt.customerPhone!, compact: true),
+                  _kvRow('تليفون:', receipt.customerPhone!, compact: true),
                 _kvRow('الجهاز:', receipt.deviceFullName, compact: true),
                 if (receipt.deviceColor?.isNotEmpty == true)
                   _kvRow('اللون:', receipt.deviceColor!, compact: true),
@@ -204,38 +176,39 @@ class ThermalReceiptPrinter {
                 _kvRow('الملحقات:', accText, compact: true),
                 if (receipt.notes?.isNotEmpty == true)
                   _kvRow('ملاحظات:', receipt.notes!, compact: true),
-                pw.Divider(thickness: 0.5, height: 2.5),
-                _kvRow(
-                  'الإجمالي:',
-                  '${receipt.total.toStringAsFixed(0)} ج.م',
-                  bold: true,
-                  compact: true,
+                pw.Divider(thickness: 0.5, height: 1.5),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(
+                      'الإجمالي: ${receipt.total.toStringAsFixed(0)}',
+                      style: pw.TextStyle(
+                        fontSize: 9.2,
+                        fontWeight: pw.FontWeight.bold,
+                        height: 0.9,
+                      ),
+                    ),
+                    pw.Text(
+                      'عربون: ${receipt.deposit.toStringAsFixed(0)}',
+                      style: const pw.TextStyle(fontSize: 9.0, height: 0.9),
+                    ),
+                    pw.Text(
+                      'متبقي: ${receipt.remainingAmount.toStringAsFixed(0)}',
+                      style: pw.TextStyle(
+                        fontSize: 9.2,
+                        fontWeight: pw.FontWeight.bold,
+                        height: 0.9,
+                      ),
+                    ),
+                  ],
                 ),
-                _kvRow(
-                  'العربون:',
-                  '${receipt.deposit.toStringAsFixed(0)} ج.م',
-                  compact: true,
-                ),
-                _kvRow(
-                  'المتبقي:',
-                  '${receipt.remainingAmount.toStringAsFixed(0)} ج.م',
-                  bold: true,
-                  compact: true,
-                ),
-                if (receipt.warrantyDays > 0)
-                  _kvRow(
-                    'الضمان:',
-                    '${receipt.warrantyDays} يوم',
-                    compact: true,
-                  ),
-                if (!isCommercial) ...[
-                  pw.SizedBox(height: 2.5),
+                pw.SizedBox(height: 1.0),
+                if (!isCommercial)
                   pw.Text(
                     'توقيع العميل: ...........................',
-                    style: const pw.TextStyle(fontSize: 7.5, height: 1.0),
+                    style: const pw.TextStyle(fontSize: 8.2, height: 0.9),
                   ),
-                ],
-                pw.SizedBox(height: 0.5),
+                pw.SizedBox(height: 0.3),
               ],
             );
           },
@@ -243,9 +216,10 @@ class ThermalReceiptPrinter {
       );
 
       // ═══════════════════════════════════════════════════════════
-      // الصفحة الثانية: كعب استلام العميل — تطبع فقط لو مش تجاري
+      // الصفحة الثانية: كعب استلام العميل
+      // تطبع فقط في الإيصال العادي (مش تجاري ومش طباعة سريعة من بره)
       // ═══════════════════════════════════════════════════════════
-      if (!isCommercial) {
+      if (!printSingleCenterCopy) {
         doc.addPage(
           pw.Page(
             pageFormat: pageFormat,
@@ -259,9 +233,9 @@ class ThermalReceiptPrinter {
                     child: pw.Text(
                       shopName,
                       style: pw.TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 13.5,
                         fontWeight: pw.FontWeight.bold,
-                        height: 1.02,
+                        height: 0.96,
                       ),
                     ),
                   ),
@@ -269,12 +243,20 @@ class ThermalReceiptPrinter {
                     pw.Center(
                       child: pw.Text(
                         'للاستعلام: $shopPhone',
-                        style: const pw.TextStyle(fontSize: 7.8, height: 1.02),
+                        style: const pw.TextStyle(fontSize: 8.6, height: 0.96),
                       ),
                     ),
-                  pw.SizedBox(height: 1.0),
+                  if (shopAddress.isNotEmpty)
+                    pw.Center(
+                      child: pw.Text(
+                        shopAddress,
+                        style: const pw.TextStyle(fontSize: 8.0, height: 0.96),
+                        textAlign: pw.TextAlign.center,
+                      ),
+                    ),
+                  pw.SizedBox(height: 0.8),
                   pw.Container(
-                    padding: const pw.EdgeInsets.symmetric(vertical: 0.8),
+                    padding: const pw.EdgeInsets.symmetric(vertical: 0.6),
                     decoration: pw.BoxDecoration(
                       border: pw.Border.all(width: 0.7),
                     ),
@@ -282,29 +264,29 @@ class ThermalReceiptPrinter {
                       child: pw.Text(
                         'كعب استلام العميل',
                         style: pw.TextStyle(
-                          fontSize: 8.8,
+                          fontSize: 9.6,
                           fontWeight: pw.FontWeight.bold,
-                          height: 1.02,
+                          height: 0.96,
                         ),
                       ),
                     ),
                   ),
-                  pw.SizedBox(height: 1.0),
+                  pw.SizedBox(height: 0.8),
                   if (receipt.receiptNumber.isNotEmpty)
                     pw.Center(
                       child: pw.BarcodeWidget(
                         barcode: pw.Barcode.code128(),
                         data: receipt.receiptNumber,
-                        width: 98,
-                        height: 14,
+                        width: 94,
+                        height: 12,
                         drawText: true,
                         textStyle: pw.TextStyle(
-                          fontSize: 7.8,
+                          fontSize: 8.4,
                           fontWeight: pw.FontWeight.bold,
                         ),
                       ),
                     ),
-                  pw.SizedBox(height: 1.0),
+                  pw.SizedBox(height: 0.8),
                   _kvRow('العميل:', receipt.customerName),
                   _kvRow('الجهاز:', receipt.deviceFullName),
                   _kvRow('العطل:', issuesText),
@@ -325,28 +307,28 @@ class ThermalReceiptPrinter {
                   if (receipt.warrantyDays > 0)
                     _kvRow('الضمان:', '${receipt.warrantyDays} يوم'),
                   _kvRow('التاريخ:', dateStr),
-                  pw.SizedBox(height: 1.8),
+                  pw.SizedBox(height: 1.2),
                   pw.Center(
                     child: pw.BarcodeWidget(
                       barcode: pw.Barcode.qrCode(),
                       data: trackUrl,
-                      width: 44,
-                      height: 44,
+                      width: 40,
+                      height: 40,
                     ),
                   ),
-                  pw.SizedBox(height: 0.8),
+                  pw.SizedBox(height: 0.6),
                   pw.Center(
                     child: pw.Text(
-                      'امسح الكود لمتابعة حالة جهازك',
+                      'امسح لمتابعة جهازك',
                       style: pw.TextStyle(
-                        fontSize: 7.4,
+                        fontSize: 8.4,
                         fontWeight: pw.FontWeight.bold,
                       ),
                     ),
                   ),
-                  pw.SizedBox(height: 1.8),
+                  pw.SizedBox(height: 1.2),
                   pw.Container(
-                    padding: const pw.EdgeInsets.all(2.0),
+                    padding: const pw.EdgeInsets.all(1.8),
                     decoration: pw.BoxDecoration(
                       border: pw.Border.all(width: 0.6),
                       borderRadius: const pw.BorderRadius.all(
@@ -359,19 +341,19 @@ class ThermalReceiptPrinter {
                         pw.Text(
                           '• $disclaimer1',
                           style: pw.TextStyle(
-                            fontSize: 7.2,
+                            fontSize: 7.8,
                             fontWeight: pw.FontWeight.bold,
-                            height: 1.05,
+                            height: 1.0,
                           ),
                           textAlign: pw.TextAlign.center,
                         ),
-                        pw.SizedBox(height: 0.6),
+                        pw.SizedBox(height: 0.4),
                         pw.Text(
                           '• $disclaimer2',
                           style: pw.TextStyle(
-                            fontSize: 7.2,
+                            fontSize: 7.8,
                             fontWeight: pw.FontWeight.bold,
-                            height: 1.05,
+                            height: 1.0,
                           ),
                           textAlign: pw.TextAlign.center,
                         ),
@@ -379,14 +361,14 @@ class ThermalReceiptPrinter {
                     ),
                   ),
                   if (terms.isNotEmpty) ...[
-                    pw.SizedBox(height: 1.0),
+                    pw.SizedBox(height: 0.8),
                     pw.Text(
                       terms,
-                      style: const pw.TextStyle(fontSize: 7.0, height: 1.05),
+                      style: const pw.TextStyle(fontSize: 7.6, height: 1.0),
                       textAlign: pw.TextAlign.center,
                     ),
                   ],
-                  pw.SizedBox(height: 1.0),
+                  pw.SizedBox(height: 0.6),
                 ],
               );
             },
@@ -425,20 +407,20 @@ class ThermalReceiptPrinter {
     bool bold = false,
     bool compact = false,
   }) {
-    final fontSize = compact ? 7.6 : 8.0;
+    final fontSize = compact ? 9.4 : 9.2;
     return pw.Padding(
-      padding: pw.EdgeInsets.symmetric(vertical: compact ? 0.1 : 0.25),
+      padding: pw.EdgeInsets.symmetric(vertical: compact ? 0.0 : 0.15),
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.center,
         children: [
           pw.SizedBox(
-            width: compact ? 45 : 49,
+            width: compact ? 48 : 54,
             child: pw.Text(
               label,
               style: pw.TextStyle(
                 fontSize: fontSize,
                 fontWeight: pw.FontWeight.bold,
-                height: 1.02,
+                height: compact ? 0.9 : 0.96,
               ),
             ),
           ),
@@ -448,7 +430,7 @@ class ThermalReceiptPrinter {
               style: pw.TextStyle(
                 fontSize: fontSize,
                 fontWeight: bold ? pw.FontWeight.bold : pw.FontWeight.normal,
-                height: 1.02,
+                height: compact ? 0.9 : 0.96,
               ),
             ),
           ),

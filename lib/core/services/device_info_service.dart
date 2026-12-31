@@ -86,31 +86,31 @@ class DeviceInfoService {
         deviceName = 'Web Browser';
         deviceModel = 'Web';
         osVersion = 'Web';
-      } else if (Platform.isAndroid) {
+      } else if (!kIsWeb && Platform.isAndroid) {
         platform = 'android';
         final info = await _deviceInfo.androidInfo;
         deviceName = '${info.manufacturer} ${info.model}';
         deviceModel = info.model;
         osVersion = 'Android ${info.version.release}';
-      } else if (Platform.isIOS) {
+      } else if (!kIsWeb && Platform.isIOS) {
         platform = 'ios';
         final info = await _deviceInfo.iosInfo;
         deviceName = info.name;
         deviceModel = info.utsname.machine;
         osVersion = 'iOS ${info.systemVersion}';
-      } else if (Platform.isWindows) {
+      } else if (!kIsWeb && Platform.isWindows) {
         platform = 'windows';
         final info = await _deviceInfo.windowsInfo;
         deviceName = info.computerName;
         deviceModel = info.productName;
         osVersion = 'Windows ${info.releaseId}';
-      } else if (Platform.isMacOS) {
+      } else if (!kIsWeb && Platform.isMacOS) {
         platform = 'macos';
         final info = await _deviceInfo.macOsInfo;
         deviceName = info.computerName;
         deviceModel = info.model;
         osVersion = 'macOS ${info.osRelease}';
-      } else if (Platform.isLinux) {
+      } else if (!kIsWeb && Platform.isLinux) {
         platform = 'linux';
         final info = await _deviceInfo.linuxInfo;
         deviceName = info.prettyName;

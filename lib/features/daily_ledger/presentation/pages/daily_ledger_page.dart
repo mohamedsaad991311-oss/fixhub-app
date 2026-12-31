@@ -1,4 +1,5 @@
-﻿// lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
+import 'package:flutter/foundation.dart';
+// lib/features/daily_ledger/presentation/pages/daily_ledger_page.dart
 
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -65,7 +66,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   }
 
   void _initCloudPrintListener() {
-    if (!Platform.isWindows || _printListenerStarted) return;
+    if (kIsWeb || !Platform.isWindows || _printListenerStarted) return;
 
     final authState = ref.read(authProvider).valueOrNull;
     final workshopId = authState?.tenant?.id;
@@ -1269,7 +1270,7 @@ class _DailyLedgerPageState extends ConsumerState<DailyLedgerPage> {
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider).valueOrNull;
-    if (Platform.isWindows &&
+    if (!kIsWeb && Platform.isWindows &&
         !_printListenerStarted &&
         authState?.tenant?.id != null) {
       WidgetsBinding.instance

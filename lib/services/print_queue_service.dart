@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -9,10 +9,10 @@ class PrintQueueService {
   Timer? _pollTimer;
   bool _isProcessing = false;
 
-  /// يُستدعى من الموبايل لإرسال أمر طباعة للكمبيوتر
+  /// ??????? ?? ???????? ?????? ??? ????? ?????????
   Future<void> sendPrintJob({
     required String workshopId,
-    required String receiptType, // 'center' أو 'trade'
+    required String receiptType, // 'center' ?? 'trade'
     required Map<String, dynamic> payload,
   }) async {
     await _supabase.from('print_jobs').insert({
@@ -23,7 +23,7 @@ class PrintQueueService {
     });
   }
 
-  /// يُستدعى على نسخة Windows فقط عند تشغيل التطبيق
+  /// ??????? ??? ???? Windows ??? ??? ????? ???????
   void startListeningOnWindows({
     required String workshopId,
     required Future<void> Function(
@@ -31,20 +31,20 @@ class PrintQueueService {
       Map<String, dynamic> payload,
     ) onPrint,
   }) {
-    if (!Platform.isWindows) return;
+    if (kIsWeb || !Platform.isWindows) return;
 
-    debugPrint('🖨️ [PrintQueue] Started listening for workshop: $workshopId');
+    debugPrint('??? [PrintQueue] Started listening for workshop: $workshopId');
 
-    // 1. اسحب أي أوامر pending موجودة بالفعل أول ما التطبيق يفتح
+    // 1. ???? ?? ????? pending ?????? ?????? ??? ?? ??????? ????
     _processPendingJobs(workshopId: workshopId, onPrint: onPrint);
 
-    // 2. فحص احتياطي كل 5 ثوانٍ في حالة فصل Realtime
+    // 2. ??? ??????? ?? 5 ????? ?? ???? ??? Realtime
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       _processPendingJobs(workshopId: workshopId, onPrint: onPrint);
     });
 
-    // 3. الاستماع الفوري عبر Realtime
+    // 3. ???????? ?????? ??? Realtime
     _channel?.unsubscribe();
     _channel = _supabase
         .channel('print_jobs_$workshopId')
@@ -60,7 +60,7 @@ class PrintQueueService {
           },
         )
         .subscribe((status, error) {
-      debugPrint('🖨️ [PrintQueue] Realtime status: $status | error: $error');
+      debugPrint('??? [PrintQueue] Realtime status: $status | error: $error');
     });
   }
 
@@ -85,7 +85,7 @@ class PrintQueueService {
         await _handleSingleJob(row, onPrint);
       }
     } catch (e) {
-      debugPrint('🖨️ [PrintQueue] Error fetching pending jobs: $e');
+      debugPrint('??? [PrintQueue] Error fetching pending jobs: $e');
     } finally {
       _isProcessing = false;
     }
@@ -99,7 +99,7 @@ class PrintQueueService {
     ) onPrint,
   ) async {
     final dynamic jobId = row['id'];
-    debugPrint('🖨️ [PrintQueue] Printing job: $jobId (${row['receipt_type']})');
+    debugPrint('??? [PrintQueue] Printing job: $jobId (${row['receipt_type']})');
     try {
       await _supabase
           .from('print_jobs')
@@ -114,9 +114,9 @@ class PrintQueueService {
         'status': 'done',
         'printed_at': DateTime.now().toIso8601String(),
       }).eq('id', jobId);
-      debugPrint('✅ [PrintQueue] Job $jobId printed successfully!');
+      debugPrint('? [PrintQueue] Job $jobId printed successfully!');
     } catch (e, st) {
-      debugPrint('❌ [PrintQueue] Job $jobId FAILED: $e\n$st');
+      debugPrint('? [PrintQueue] Job $jobId FAILED: $e\n$st');
       try {
         await _supabase
             .from('print_jobs')
