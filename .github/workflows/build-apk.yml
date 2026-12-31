@@ -3,6 +3,8 @@ name: Build & Release TAKKA (Android & Windows)
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
 
@@ -46,11 +48,19 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
 
-      - name: Build Release APK
+      - name: Determine Version
+        id: ver
         run: |
-          VERSION_NAME="${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}"
-          VERSION_NAME="${VERSION_NAME#v}"
-          flutter build apk --release --build-name="$VERSION_NAME" --build-number="${{ github.run_number }}"
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "name=${TAG#v}" >> $GITHUB_OUTPUT
+
+      - name: Build Release APK
+        run: flutter build apk --release --build-name="${{ steps.ver.outputs.name }}" --build-number="${{ github.run_number }}"
 
       - name: Rename APK to TAKKA.apk
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/TAKKA.apk
@@ -58,8 +68,8 @@ jobs:
       - name: Publish Android APK to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          name: "TAKKA (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "TAKKA (${{ steps.ver.outputs.tag }})"
           body: "النسخة الرسمية الجاهزة للتثبيت المباشر على أندرويد وويندوز."
           files: build/app/outputs/flutter-apk/TAKKA.apk
 
@@ -78,25 +88,32 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build Windows Release
+      - name: Determine Version
+        id: ver
         shell: bash
         run: |
-          VERSION_NAME="${{ github.ref_type == 'tag' && github.ref_name || '1.0.0' }}"
-          VERSION_NAME="${VERSION_NAME#v}"
-          flutter build windows --release --build-name="$VERSION_NAME" --build-number="${{ github.run_number }}"
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v1.0.${{ github.run_number }}"
+          fi
+          echo "tag=$TAG" >> $GITHUB_OUTPUT
+          echo "name=${TAG#v}" >> $GITHUB_OUTPUT
+
+      - name: Build Windows Release
+        shell: bash
+        run: flutter build windows --release --build-name="${{ steps.ver.outputs.name }}" --build-number="${{ github.run_number }}"
 
       - name: Compile Inno Setup
         shell: cmd
         run: |
           choco install innosetup -y
-          set "VER=${{ github.ref_name }}"
-          set "VER=%VER:v=%"
-          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion="%VER%" takka_setup.iss
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion="${{ steps.ver.outputs.name }}" takka_setup.iss
 
       - name: Publish Windows Setup to Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-          name: "TAKKA (${{ github.ref_type == 'tag' && github.ref_name || 'Latest' }})"
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: "TAKKA (${{ steps.ver.outputs.tag }})"
           body: "النسخة الرسمية الجاهزة للتثبيت المباشر على أندرويد وويندوز."
           files: Output/TAKKA-Setup.exe
