@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:printing/printing.dart';
-
+import 'print_settings_page.dart';
 import '../../../../core/constants/app_sizes.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/services/settings_service.dart';
@@ -86,11 +86,15 @@ class SettingsPage extends ConsumerWidget {
                               context.push(RouteNames.whatsappSettings),
                         ),
                         SettingsTile(
-                          icon: Icons.print_outlined,
-                          title: 'إعدادات الطباعة وطول الورقة',
-                          subtitle: 'اختيار الطابعة وتعديل الهامش السفلي',
-                          onTap: () => _showPrintMarginDialog(context),
-                        ),
+  icon: Icons.print_outlined,
+  title: 'إعدادات الطباعة الحرارية',
+  subtitle: 'الخط، طول الورقة، الهوامش، الحقول، والـ QR',
+  onTap: () => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => const PrintSettingsPage(),
+    ),
+  ),
+),
                       ],
                     ),
 
