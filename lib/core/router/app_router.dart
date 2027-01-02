@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // lib/core/router/app_router.dart
 
 import 'package:flutter/material.dart';
@@ -21,13 +22,14 @@ import '../../features/delivery/presentation/pages/delivery_page.dart';
 import '../../features/devices/presentation/pages/devices_page.dart';
 import '../../features/expenses/presentation/screens/expense_form_screen.dart';
 import '../../features/expenses/presentation/screens/expenses_list_screen.dart';
-import '../../features/home/presentation/pages/home_dashboard_page.dart';
+import '../../features/home/presentation/pages/modern_home_dashboard.dart';
 import '../../features/inventory/data/models/inventory_item.dart';
 import '../../features/inventory/presentation/pages/inventory_detail_page.dart';
 import '../../features/inventory/presentation/pages/inventory_form_page.dart';
 import '../../features/inventory/presentation/pages/inventory_list_page.dart';
 import '../../features/inventory/presentation/pages/recycle_bin_page.dart';
 import '../../features/invitations/presentation/pages/invitations_page.dart';
+import '../../features/invitations/presentation/pages/accept_invitation_page.dart';
 import '../../features/onboarding/presentation/pages/onboarding_page.dart';
 import '../../features/onboarding/presentation/pages/splash_page.dart';
 import '../../features/pos/presentation/pages/pos_screen.dart';
@@ -75,7 +77,7 @@ class AppRouter {
   }) {
     return GoRouter(
       navigatorKey: rootNavigatorKey,
-      initialLocation: initialLocation,
+      initialLocation: kIsWeb ? null : initialLocation,
       debugLogDiagnostics: true,
       routes: _routes,
       errorBuilder: (context, state) => const NotFoundPlaceholderPage(),
@@ -83,7 +85,9 @@ class AppRouter {
       redirect: (context, state) {
         final location = state.matchedLocation;
 
-        if (location == RouteNames.splash) return null;
+        if (location.startsWith('/invite/') ||
+            state.uri.path.startsWith('/invite/')) return null;
+        if (location.startsWith('/invite/')) return null;
 
         final onboardingDone = ref.read(onboardingProvider);
         final authAsync = ref.read(authProvider);
@@ -129,13 +133,13 @@ class AppRouter {
           return RouteNames.home;
         }
 
-        // ─── 1. حماية لوحة الأدمن على حساب الأدمن فقط ───
+        // --- 1. ????? ???? ?????? ??? ???? ?????? ??? ---
         final isAdmin = auth?.user?.isAdmin ?? false;
         if (location == '/admin' && !isAdmin) {
           return RouteNames.home;
         }
 
-        // ─── 2. قفل الدخول إذا انتهى الاشتراك أو تعطلت الورشة ───
+        // --- 2. ??? ?????? ??? ????? ???????? ?? ????? ?????? ---
         final tenant = auth?.tenant;
         const allowedWhenExpired = <String>{
           RouteNames.subscription,
@@ -150,7 +154,7 @@ class AppRouter {
           return RouteNames.subscription;
         }
 
-        // ─── 3. تقييد المسارات حسب الأوضاع الخمسة المفعّلة ───
+        // --- 3. ????? ???????? ??? ??????? ?????? ???????? ---
         if (!isAdmin && tenant != null) {
           final hasWallets = tenant.hasMode(TenantModes.wallets);
           final hasSales = tenant.hasMode(TenantModes.salesOnly) ||
@@ -231,12 +235,12 @@ class AppRouter {
             GoRoute(
               path: RouteNames.home,
               name: 'home',
-              builder: (context, state) => const DailyLedgerPage(),
+              builder: (context, state) => const ModernHomeDashboard(),
             ),
           ],
         ),
 
-        // 1: Shop (المحل)
+        // 1: Shop (?????)
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -296,7 +300,7 @@ class AppRouter {
           ],
         ),
 
-        // 3: Inventory (مخزن الصيانة القديم)
+        // 3: Inventory (???? ??????? ??????)
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -455,15 +459,28 @@ class AppRouter {
             ),
           ],
         ),
+        StatefulShellBranch(routes: [
+          GoRoute(
+              path: '/pos',
+              name: 'pos',
+              builder: (context, state) => const PosScreen())
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+              path: RouteNames.wallets,
+              name: 'wallets',
+              builder: (context, state) => const WalletsPage())
+        ]),
+        StatefulShellBranch(routes: [
+          GoRoute(
+              path: RouteNames.dailyLedger,
+              name: 'dailyLedger',
+              builder: (context, state) => const DailyLedgerPage())
+        ]),
       ],
     ),
 
-    // Routes خارج الـ Shell
-    GoRoute(
-      path: '/pos',
-      name: 'pos',
-      builder: (context, state) => const PosScreen(),
-    ),
+    // Routes ???? ??? Shell
 
     GoRoute(
       path: RouteNames.suppliers,
@@ -575,12 +592,6 @@ class AppRouter {
     ),
 
     GoRoute(
-      path: RouteNames.wallets,
-      name: 'wallets',
-      builder: (context, state) => const WalletsPage(),
-    ),
-
-    GoRoute(
       path: RouteNames.recycleBin,
       name: 'recycleBin',
       builder: (context, state) => const RecycleBinPage(),
@@ -626,6 +637,15 @@ class AppRouter {
       path: '/invitations',
       name: 'invitations',
       builder: (context, state) => const InvitationsPage(),
+    ),
+
+    GoRoute(
+      path: '/invite/:token',
+      name: 'acceptInvitation',
+      builder: (context, state) {
+        final token = state.pathParameters['token'] ?? '';
+        return AcceptInvitationPage(token: token);
+      },
     ),
   ];
 }

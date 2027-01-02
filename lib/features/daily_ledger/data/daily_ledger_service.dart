@@ -1,4 +1,4 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
+﻿import 'package:supabase_flutter/supabase_flutter.dart';
 import 'daily_ledger_models.dart';
 
 typedef ItemRow = Map<String, dynamic>;
@@ -108,6 +108,7 @@ class DailyLedgerService {
       'used_limit': 0,
       'color_hex': colorHex,
       'is_active': true,
+      'is_disabled': false,
     });
   }
 
@@ -148,26 +149,57 @@ class DailyLedgerService {
         .update({'is_active': false}).eq('id', id);
   }
 
-  /// شحن/إضافة رصيد لماكينة مع خصم تلقائي من مصدر السداد (البند 8)
+  /// شحن/إضافة رصيد لماكينة مع دعم الشحن (فوري من الدرج/محفظة) أو (آجل مستحق للمندوب)
   Future<void> topUpAccountFromSource({
     required DailyShift shift,
     required PaymentAccount targetAccount,
     required double amount,
     PaymentAccount? sourceAccount,
+    bool isDeferred = false,
     String? notes,
   }) async {
     if (amount <= 0) return;
+    final tid = await _getTenantId();
 
-    // 1) زيادة رصيد الماكينة المستهدفة
+    // 1) زيادة رصيد الماكينة المستهدفة دائماً
     final newTargetBal = targetAccount.currentBalance + amount;
     await _db
         .from('payment_accounts')
         .update({'current_balance': newTargetBal}).eq('id', targetAccount.id);
 
-    // 2) خصم تلقائي من مصدر السداد إن وجد (درج كاش / فودافون كاش / إنستاباي)
+    // 2) لو الشحن آجل: نسجّله كمستحق للمندوب ولا نخصم من الدرج الآن
+    if (isDeferred) {
+      final accRow = await _db
+          .from('payment_accounts')
+          .select('pending_delegate_amount')
+          .eq('id', targetAccount.id)
+          .maybeSingle();
+      final currentPending =
+          ((accRow?['pending_delegate_amount'] as num?)?.toDouble() ?? 0.0);
+
+      await _db.from('payment_accounts').update({
+        'pending_delegate_amount': currentPending + amount,
+      }).eq('id', targetAccount.id);
+
+      await _db.from('delegate_dues').insert({
+        'tenant_id': tid,
+        'account_id': targetAccount.id,
+        'shift_id': shift.id,
+        'amount': amount,
+        'status': 'pending',
+        'notes': notes ?? 'شحن آجل - ${targetAccount.name}',
+      });
+      return;
+    }
+
+    // 3) لو الشحن فوري: خصم تلقائي من مصدر السداد مع منع السالب لدرج الكاش
     if (sourceAccount != null && sourceAccount.id != targetAccount.id) {
-      final tid = await _getTenantId();
-      final newSourceBal = sourceAccount.currentBalance - amount;
+      final rawNewBal = sourceAccount.currentBalance - amount;
+      if (sourceAccount.accountType == 'cash' && rawNewBal < 0) {
+        throw Exception('لا يمكن السحب لأن رصيد درج الكاش غير كافٍ');
+      }
+      final newSourceBal = rawNewBal < 0 ? 0.0 : rawNewBal;
+
       await _db
           .from('payment_accounts')
           .update({'current_balance': newSourceBal}).eq('id', sourceAccount.id);
@@ -183,9 +215,236 @@ class DailyLedgerService {
         'total_amount': amount,
         'account_id': sourceAccount.id,
         'created_by': _db.auth.currentUser?.id,
-        'notes': notes ?? 'سداد للمندوب من ${sourceAccount.name}',
+        'notes': notes ?? 'سداد فوري للمندوب من ${sourceAccount.name}',
       });
     }
+  }
+
+  /// جلب مستحقات المندوبين المعلقة (للإشعارات وشاشة التقفيل)
+  Future<List<ItemRow>> getPendingDelegateDues() async {
+    final tid = await _getTenantId();
+    try {
+      final res = await _db
+          .from('delegate_dues')
+          .select()
+          .eq('tenant_id', tid)
+          .eq('status', 'pending')
+          .order('created_at', ascending: false);
+      return (res as List).map((e) => ItemRow.from(e as Map)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// تأكيد سداد مبلغ آجل للمندوب وخصمه من درج الكاش كبند رسمي
+  Future<void> payDelegateDue({
+    required DailyShift shift,
+    required PaymentAccount cashAccount,
+    required String dueId,
+    required String machineAccountId,
+    required double amount,
+    String? notes,
+  }) async {
+    if (amount <= 0) return;
+    final tid = await _getTenantId();
+
+    if (cashAccount.currentBalance < amount) {
+      throw Exception('رصيد درج الكاش غير كافٍ لسداد المندوب');
+    }
+
+    // خصم من درج الكاش
+    await _db.from('payment_accounts').update({
+      'current_balance': cashAccount.currentBalance - amount,
+    }).eq('id', cashAccount.id);
+
+    // إنقاص المستحقات من المكنة
+    final accRow = await _db
+        .from('payment_accounts')
+        .select('pending_delegate_amount')
+        .eq('id', machineAccountId)
+        .maybeSingle();
+    final currentPending =
+        ((accRow?['pending_delegate_amount'] as num?)?.toDouble() ?? 0.0);
+    final newPending =
+        (currentPending - amount) < 0 ? 0.0 : (currentPending - amount);
+    await _db.from('payment_accounts').update({
+      'pending_delegate_amount': newPending,
+    }).eq('id', machineAccountId);
+
+    // تحديث حالة المستحق إلى مدفوع
+    await _db.from('delegate_dues').update({
+      'status': 'paid',
+      'paid_at': DateTime.now().toIso8601String(),
+      'paid_shift_id': shift.id,
+    }).eq('id', dueId);
+
+    // تسجيل الحركة في اليومية كـ سداد مندوب
+    await _db.from('daily_ledger_entries').insert({
+      'tenant_id': tid,
+      'shift_id': shift.id,
+      'entry_type': 'expense',
+      'title': 'سداد مندوب (شحن آجل)',
+      'quantity': 1,
+      'unit_price': amount,
+      'cost_price': 0,
+      'total_amount': amount,
+      'account_id': cashAccount.id,
+      'created_by': _db.auth.currentUser?.id,
+      'notes': notes ?? 'تم تسليم المبلغ للمندوب من درج الكاش',
+    });
+  }
+
+  /// إضافة أو سحب مباشر من درج الكاش مع منع السالب
+  Future<void> adjustCashDrawer({
+    required DailyShift shift,
+    required PaymentAccount cashAccount,
+    required double amount,
+    required bool isDeposit,
+    String? notes,
+  }) async {
+    if (amount <= 0) return;
+    final tid = await _getTenantId();
+    final newBal = isDeposit
+        ? cashAccount.currentBalance + amount
+        : cashAccount.currentBalance - amount;
+    if (!isDeposit && newBal < 0) {
+      throw Exception('درج الكاش لا يمكن أن يكون بالسالب');
+    }
+
+    await _db.from('payment_accounts').update({
+      'current_balance': newBal,
+    }).eq('id', cashAccount.id);
+
+    await _db.from('daily_ledger_entries').insert({
+      'tenant_id': tid,
+      'shift_id': shift.id,
+      'entry_type': isDeposit ? 'income' : 'expense',
+      'title': isDeposit ? 'إيداع في درج الكاش' : 'سحب من درج الكاش',
+      'quantity': 1,
+      'unit_price': amount,
+      'cost_price': 0,
+      'total_amount': amount,
+      'account_id': cashAccount.id,
+      'created_by': _db.auth.currentUser?.id,
+      'notes': notes,
+    });
+  }
+
+  /// مرتجع / سحب رصيد من المكنة للمندوب (إما استلمت كاش في الدرج أو خصم من حسابه الآجل)
+  Future<void> returnToDelegate({
+    required DailyShift shift,
+    required PaymentAccount machineAccount,
+    required PaymentAccount cashAccount,
+    required double amount,
+    required bool
+        receivedCash, // true = استلمت كاش في الدرج | false = خصم من الآجل (مقاصة)
+    String? notes,
+  }) async {
+    if (amount <= 0) return;
+    final tid = await _getTenantId();
+
+    if (machineAccount.currentBalance < amount) {
+      throw Exception('رصيد الماكينة غير كافٍ لعمل مرتجع بهذا المبلغ');
+    }
+
+    // 1) خصم المبلغ من رصيد الماكينة دائماً
+    await _db.from('payment_accounts').update({
+      'current_balance': machineAccount.currentBalance - amount,
+    }).eq('id', machineAccount.id);
+
+    if (receivedCash) {
+      // 2-أ) لو استلمت كاش: يزيد درج الكاش تلقائياً
+      await _db.from('payment_accounts').update({
+        'current_balance': cashAccount.currentBalance + amount,
+      }).eq('id', cashAccount.id);
+
+      await _db.from('daily_ledger_entries').insert({
+        'tenant_id': tid,
+        'shift_id': shift.id,
+        'entry_type': 'income',
+        'title': 'مرتجع من ${machineAccount.name} للمندوب (استلام كاش)',
+        'quantity': 1,
+        'unit_price': amount,
+        'cost_price': 0,
+        'total_amount': amount,
+        'account_id': cashAccount.id,
+        'created_by': _db.auth.currentUser?.id,
+        'notes': notes ?? 'تم سحب الرصيد من الماكينة واستلامه كاش في الدرج',
+      });
+    } else {
+      // 2-ب) لو مقاصة من الحساب الآجل: ينقص pending_delegate_amount بدون لمس الدرج
+      final accRow = await _db
+          .from('payment_accounts')
+          .select('pending_delegate_amount')
+          .eq('id', machineAccount.id)
+          .maybeSingle();
+      final curPending =
+          ((accRow?['pending_delegate_amount'] as num?)?.toDouble() ?? 0.0);
+      final newPending =
+          (curPending - amount) < 0 ? 0.0 : (curPending - amount);
+
+      await _db.from('payment_accounts').update({
+        'pending_delegate_amount': newPending,
+      }).eq('id', machineAccount.id);
+
+      await _db.from('daily_ledger_entries').insert({
+        'tenant_id': tid,
+        'shift_id': shift.id,
+        'entry_type': 'expense',
+        'title': 'مرتجع من ${machineAccount.name} للمندوب (خصم من الآجل)',
+        'quantity': 1,
+        'unit_price': amount,
+        'cost_price': 0,
+        'total_amount': amount,
+        'account_id': machineAccount.id,
+        'created_by': _db.auth.currentUser?.id,
+        'notes': notes ?? 'مقاصة: تم خصم المرتجع من مستحقات المندوب الآجلة',
+      });
+    }
+  }
+
+  /// تعطيل أو إعادة تفعيل ماكينة مؤقتاً مع بقاء رصيدها مُرحّلاً في اليوميات
+  Future<void> toggleAccountDisabled({
+    required String accountId,
+    required bool isDisabled,
+  }) async {
+    await _db.from('payment_accounts').update({
+      'is_disabled': isDisabled,
+    }).eq('id', accountId);
+  }
+
+  /// تصفية رصيد ماكينة معطلة بالكامل وتحويله إلى درج الكاش
+  Future<void> liquidateDisabledAccountToCash({
+    required DailyShift shift,
+    required PaymentAccount disabledAccount,
+    required PaymentAccount cashAccount,
+    String? notes,
+  }) async {
+    final amt = disabledAccount.currentBalance;
+    if (amt <= 0) return;
+    final tid = await _getTenantId();
+
+    await _db.from('payment_accounts').update({
+      'current_balance': 0.0,
+    }).eq('id', disabledAccount.id);
+
+    await _db.from('payment_accounts').update({
+      'current_balance': cashAccount.currentBalance + amt,
+    }).eq('id', cashAccount.id);
+
+    await _db.from('daily_ledger_entries').insert({
+      'tenant_id': tid,
+      'shift_id': shift.id,
+      'entry_type': 'income',
+      'title': 'تصفية رصيد ${disabledAccount.name} إلى درج الكاش',
+      'quantity': 1,
+      'unit_price': amt,
+      'cost_price': 0,
+      'total_amount': amt,
+      'account_id': cashAccount.id,
+      'created_by': _db.auth.currentUser?.id,
+      'notes': notes ?? 'تحويل رصيد ماكينة معطلة إلى درج الكاش',
+    });
   }
 
   Future<DailyShift> getOrOpenCurrentShift(
@@ -193,41 +452,20 @@ class DailyLedgerService {
     final tid = await _getTenantId();
     final today = DateTime.now().toIso8601String().split('T').first;
 
-    // 1) البحث عن وردية مفتوحة بتاريخ النهارده تحديداً
-    final todayOpenList = await _db
+    // 1) الإبقاء على أي شفت مفتوح حتى لو تغيّر التاريخ (التقفيل يدوي وليس بالوقت)
+    final openList = await _db
         .from('daily_shifts')
         .select()
         .eq('tenant_id', tid)
         .eq('status', 'open')
-        .eq('shift_date', today)
         .order('opened_at', ascending: false)
         .limit(1);
-    if ((todayOpenList as List).isNotEmpty) {
-      return DailyShift.fromJson(ItemRow.from(todayOpenList.first as Map));
+    if ((openList as List).isNotEmpty) {
+      return DailyShift.fromJson(ItemRow.from(openList.first as Map));
     }
 
-    // 2) لو فيه ورديات مفتوحة من أيام قديمة، نقفلها تلقائياً عشان ميعلّقش عليها
-    final staleOpenList = await _db
-        .from('daily_shifts')
-        .select('id')
-        .eq('tenant_id', tid)
-        .eq('status', 'open')
-        .neq('shift_date', today);
+    // 2) لو مفيش أي شفت مفتوح، نفتح يومية جديدة بتاريخ النهارده وبالأرصدة الحالية
     final opening = {for (final a in accounts) a.id: a.currentBalance};
-    for (final row in (staleOpenList as List)) {
-      await _db.from('daily_shifts').update({
-        'status': 'closed',
-        'closed_at': DateTime.now().toIso8601String(),
-        'closed_by': _db.auth.currentUser?.id,
-        'expected_balances': opening,
-        'actual_balances': opening,
-        'discrepancy_total': 0,
-        'has_discrepancy': false,
-        'notes': 'تم إغلاقها تلقائياً مع بداية يوم جديد',
-      }).eq('id', row['id']);
-    }
-
-    // 3) فتح يومية جديدة بتاريخ النهارده
     final inserted = await _db
         .from('daily_shifts')
         .insert({
@@ -258,7 +496,7 @@ class DailyLedgerService {
     List<PaymentAccount> accounts,
   ) async {
     final tid = await _getTenantId();
-    final dateStr = date.toIso8601String().split('T').first;
+    final dateStr = '${date.year}-${date.month.toString().padLeft(2,'0')}-${date.day.toString().padLeft(2,'0')}';
     final existing = await _db
         .from('daily_shifts')
         .select()
@@ -396,9 +634,16 @@ class DailyLedgerService {
     final tid = await _getTenantId();
     final total = unitPrice * quantity;
     final isOut = entryType == 'expense';
-    final newBalance = isOut
+    final rawNewBalance = isOut
         ? (account.currentBalance - total)
         : (account.currentBalance + total);
+
+    // منع درج الكاش من السالب
+    if (isOut && account.accountType == 'cash' && rawNewBalance < 0) {
+      throw Exception('رصيد درج الكاش غير كافٍ لهذه العملية');
+    }
+
+    final newBalance = rawNewBalance;
     final newUsedLimit = (account.monthlyLimit > 0 && !isOut)
         ? (account.usedLimit + total)
         : account.usedLimit;

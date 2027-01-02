@@ -1,7 +1,9 @@
-// lib/features/pos/presentation/pages/shop_dashboard_page.dart
+﻿// lib/features/pos/presentation/pages/shop_dashboard_page.dart
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/takka_hover_card.dart';
+
 import '../../../../core/router/route_names.dart';
 import '../../../daily_ledger/presentation/pages/daily_ledger_page.dart';
 import '../../../inventory/presentation/pages/inventory_list_page.dart';
@@ -31,7 +33,9 @@ class ShopDashboardPage extends StatelessWidget {
             Text(
               'من هنا يمكنك إدارة نقطة البيع، المخزون، والجرد الخاص بالإكسسوارات والهواتف.',
               style: TextStyle(
-                  fontSize: 14, color: theme.colorScheme.onSurfaceVariant),
+                fontSize: 14,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 24),
 
@@ -109,40 +113,35 @@ class ShopDashboardPage extends StatelessWidget {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return InkWell(
+    return TakkaHoverCard(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircleAvatar(
-                radius: 30,
-                backgroundColor: color.withValues(alpha: 0.15),
-                child: Icon(icon, size: 32, color: color),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant),
-                textAlign: TextAlign.center,
-              ),
-            ],
+      accentColor: color,
+      radius: 16,
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: color.withValues(alpha: 0.15),
+            child: Icon(icon, size: 32, color: color),
           ),
-        ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 12,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

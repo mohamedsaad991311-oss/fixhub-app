@@ -1,4 +1,4 @@
-// lib/features/inventory/presentation/widgets/inventory_card.dart
+﻿// lib/features/inventory/presentation/widgets/inventory_card.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -209,8 +209,7 @@ class InventoryCard extends ConsumerWidget {
                                 (s) => s.id == item.supplierId,
                                 orElse: () => SimpleSupplier(id: '', name: ''),
                               );
-                              if (supplier.name.isEmpty)
-                                return const SizedBox.shrink();
+                              if (supplier.name.isEmpty) { return const SizedBox.shrink(); }
                               return Row(
                                 children: [
                                   Icon(Icons.store_outlined,
@@ -446,8 +445,7 @@ class _QuantityBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (Color bg, Color fg) = _colors();
+        final (Color bg, Color fg) = _colors();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -470,16 +468,14 @@ class _QuantityBadge extends StatelessWidget {
   }
 
   (Color, Color) _colors() {
-    if (item.quantity <= 0)
-      return (
+    if (item.quantity <= 0) { return (
         const Color(0xFFEF4444).withValues(alpha: 0.15),
         const Color(0xFFEF4444)
-      );
-    if (item.isLowStock)
-      return (
+      ); }
+    if (item.isLowStock) { return (
         const Color(0xFFF59E0B).withValues(alpha: 0.15),
         const Color(0xFFF59E0B)
-      );
+      ); }
     return (
       const Color(0xFF10B981).withValues(alpha: 0.12),
       const Color(0xFF10B981)

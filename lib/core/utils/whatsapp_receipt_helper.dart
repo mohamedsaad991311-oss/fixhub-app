@@ -20,7 +20,8 @@ enum ReceiptWhatsappTemplateType {
 class WhatsappReceiptHelper {
   WhatsappReceiptHelper._();
 
-  static const String trackBaseUrl = 'https://fixhub-app.web.app/track.html';
+  static const String trackBaseUrl =
+      'https://mohamedsaad991311-oss.github.io/takka-track/';
 
   /// تنسيق رقم الموبايل المصري لرابط wa.me (مثال: 01012345678 -> 201012345678)
   static String formatPhoneForWhatsapp(String phone) {
@@ -35,10 +36,10 @@ class WhatsappReceiptHelper {
 
   static String buildTrackUrl(Receipt receipt) {
     if (receipt.receiptNumber.isNotEmpty) {
-      return '$trackBaseUrl?receipt=${receipt.receiptNumber}';
+      return '$trackBaseUrl?code=${Uri.encodeComponent(receipt.receiptNumber)}';
     }
     if (receipt.customerPhone != null && receipt.customerPhone!.isNotEmpty) {
-      return '$trackBaseUrl?phone=${receipt.customerPhone}';
+      return '$trackBaseUrl?code=${Uri.encodeComponent(receipt.customerPhone!)}';
     }
     return trackBaseUrl;
   }

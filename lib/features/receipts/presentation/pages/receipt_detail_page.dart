@@ -130,6 +130,14 @@ class ReceiptDetailPage extends ConsumerWidget {
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final customerSubtitle = [
+      if (receipt.customerName.isNotEmpty) receipt.customerName,
+      if (receipt.customerPhone?.isNotEmpty == true) receipt.customerPhone!,
+    ].join(' • ');
+
+    final deviceSubtitle = receipt.extraDevices.isNotEmpty
+        ? '${receipt.deviceFullName} (+${receipt.extraDevices.length} جهاز إضافي)'
+        : receipt.deviceFullName;
 
     return RefreshIndicator(
       onRefresh: () =>
@@ -140,7 +148,7 @@ class ReceiptDetailPage extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // الحالة + المسطرة التفاعلية
+            // ═══ 1) الحالة + المسطرة التفاعلية (ظاهر فوراً) ═══
             _StatusHeader(
               receipt: receipt,
               isDark: isDark,
@@ -150,7 +158,7 @@ class ReceiptDetailPage extends ConsumerWidget {
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // التسعير (ظاهر فوق لسهولة القراءة)
+            // ═══ 2) الحساب والتسعير (ظاهر فوراً) ═══
             if (receipt.total > 0 ||
                 receipt.deposit > 0 ||
                 receipt.remainingAmount > 0 ||
@@ -160,84 +168,125 @@ class ReceiptDetailPage extends ConsumerWidget {
               const SizedBox(height: AppSizes.spaceSmMd),
             ],
 
-            // لوحة متابعة الورشة وتعيين الفني وصرف قطع الغيار
+            // ═══ 3) لوحة متابعة الورشة وملاحظة الفني (ظاهرة فوراً) ═══
             WorkshopControlSection(receipt: receipt),
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // العميل
-            _Section(
+            // ═══ 4) بيانات العميل (أكورديون) ═══
+            _ExpandableCard(
               icon: Icons.person_outline,
-              title: 'العميل',
-              rows: [
-                _Row(label: 'الاسم', value: receipt.customerName),
-                if (receipt.customerPhone != null)
-                  _Row(
-                    label: 'التليفون',
-                    value: receipt.customerPhone!,
-                    ltr: true,
-                  ),
-                if (receipt.customerEmail != null)
-                  _Row(
-                    label: 'الإيميل',
-                    value: receipt.customerEmail!,
-                    ltr: true,
-                  ),
-                if (receipt.customerNotes != null)
-                  _Row(label: 'ملاحظات', value: receipt.customerNotes!),
-              ],
+              title: customerSubtitle.isNotEmpty
+                  ? 'العميل: $customerSubtitle'
+                  : 'العميل',
+              child: Column(
+                children: [
+                  _Row(label: 'الاسم', value: receipt.customerName),
+                  if (receipt.customerPhone != null)
+                    _Row(
+                      label: 'التليفون',
+                      value: receipt.customerPhone!,
+                      ltr: true,
+                    ),
+                  if (receipt.customerEmail != null)
+                    _Row(
+                      label: 'الإيميل',
+                      value: receipt.customerEmail!,
+                      ltr: true,
+                    ),
+                  if (receipt.customerNotes != null)
+                    _Row(label: 'ملاحظات', value: receipt.customerNotes!),
+                ],
+              ),
             ),
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // الجهاز
-            _Section(
+            // ═══ 5) بيانات الجهاز والأجهزة الإضافية (أكورديون) ═══
+            _ExpandableCard(
               icon: Icons.smartphone_outlined,
-              title: 'الجهاز',
-              rows: [
-                if (receipt.deviceType != null)
-                  _Row(label: 'النوع', value: receipt.deviceType!),
-                if (receipt.deviceBrand != null)
-                  _Row(label: 'الماركة', value: receipt.deviceBrand!),
-                if (receipt.deviceModel != null)
-                  _Row(label: 'الموديل', value: receipt.deviceModel!),
-                if (receipt.deviceImei != null)
-                  _Row(label: 'IMEI', value: receipt.deviceImei!, ltr: true),
-                if (receipt.deviceSerial != null)
-                  _Row(
-                    label: 'السيريال',
-                    value: receipt.deviceSerial!,
-                    ltr: true,
-                  ),
-                if (receipt.deviceColor != null)
-                  _Row(label: 'اللون', value: receipt.deviceColor!),
-                if (state.devicePassword != null &&
-                    state.devicePassword!.isNotEmpty)
-                  _Row(
-                    label: 'كلمة السر',
-                    value: state.devicePassword!,
-                    ltr: true,
-                  ),
-                if (receipt.conditionNotes != null)
-                  _Row(label: 'حالة الجهاز', value: receipt.conditionNotes!),
-              ],
+              title: 'الجهاز: $deviceSubtitle',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (receipt.deviceType != null)
+                    _Row(label: 'النوع', value: receipt.deviceType!),
+                  if (receipt.deviceBrand != null)
+                    _Row(label: 'الماركة', value: receipt.deviceBrand!),
+                  if (receipt.deviceModel != null)
+                    _Row(label: 'الموديل', value: receipt.deviceModel!),
+                  if (receipt.deviceImei != null)
+                    _Row(label: 'IMEI', value: receipt.deviceImei!, ltr: true),
+                  if (receipt.deviceSerial != null)
+                    _Row(
+                      label: 'السيريال',
+                      value: receipt.deviceSerial!,
+                      ltr: true,
+                    ),
+                  if (receipt.deviceColor != null)
+                    _Row(label: 'اللون', value: receipt.deviceColor!),
+                  if (state.devicePassword != null &&
+                      state.devicePassword!.isNotEmpty)
+                    _Row(
+                      label: 'كلمة السر',
+                      value: state.devicePassword!,
+                      ltr: true,
+                    ),
+                  if (receipt.conditionNotes != null)
+                    _Row(label: 'حالة الجهاز', value: receipt.conditionNotes!),
+                  if (receipt.extraDevices.isNotEmpty) ...[
+                    const Divider(height: 16),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 6),
+                      child: Text(
+                        'الأجهزة الإضافية',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    ...receipt.extraDevices.map(
+                      (d) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: _Row(
+                          label: d.fullName,
+                          value: [
+                            if (d.issueText?.isNotEmpty == true) d.issueText!,
+                            if (d.cost > 0) CurrencyFormatter.format(d.cost),
+                          ].join(' — '),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ),
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // الأعطال
+            // ═══ 6) الأعطال (أكورديون) ═══
             if (receipt.issues.isNotEmpty) ...[
-              _IssuesSection(issues: receipt.issues),
+              _ExpandableCard(
+                icon: Icons.build_outlined,
+                title: 'الأعطال (${receipt.issues.length})',
+                child: _IssuesList(issues: receipt.issues),
+              ),
               const SizedBox(height: AppSizes.spaceSmMd),
             ],
 
-            // الملحقات
+            // ═══ 7) الملحقات (أكورديون) ═══
             if (receipt.accessories.isNotEmpty) ...[
-              _AccessoriesSection(accessories: receipt.accessories),
+              _ExpandableCard(
+                icon: Icons.inventory_2_outlined,
+                title:
+                    'الملحقات (${receipt.accessories.where((a) => a.isIncluded).length})',
+                child: _AccessoriesList(accessories: receipt.accessories),
+              ),
               const SizedBox(height: AppSizes.spaceSmMd),
             ],
 
-            // معلومات إضافية (أكورديون قابل للطي)
+            // ═══ 8) معلومات إضافية (أكورديون) ═══
             _ExpandableCard(
               icon: Icons.schedule_outlined,
               title: 'معلومات إضافية',
@@ -273,7 +322,7 @@ class ReceiptDetailPage extends ConsumerWidget {
 
             const SizedBox(height: AppSizes.spaceSmMd),
 
-            // سجل الحالة (Timeline) - أكورديون قابل للطي
+            // ═══ 9) سجل الحالة (Timeline) — أكورديون ═══
             if (state.statusHistory.isNotEmpty)
               _ExpandableCard(
                 icon: Icons.history_outlined,
@@ -311,16 +360,13 @@ class _StatusHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isWaiting = receipt.status == ReceiptStatus.waitingParts;
-    final headerColor = isWaiting
-        ? const Color(0xFFD9822B)
-        : receipt.status.color;
+    final headerColor =
+        isWaiting ? const Color(0xFFD9822B) : receipt.status.color;
 
     return Container(
       padding: const EdgeInsets.all(AppSizes.spaceSmMd),
       decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1E242B)
-            : const Color(0xFFFBFDFD),
+        color: isDark ? const Color(0xFF1E242B) : const Color(0xFFFBFDFD),
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         border: Border.all(
           color: headerColor.withValues(alpha: 0.4),
@@ -451,9 +497,8 @@ class _DetailStatusRuler extends StatelessWidget {
       activeIndex = 1;
     }
 
-    final trackInactive = isDark
-        ? const Color(0xFF333D48)
-        : const Color(0xFFE2E8F0);
+    final trackInactive =
+        isDark ? const Color(0xFF333D48) : const Color(0xFFE2E8F0);
     final activeColor = isWaiting
         ? const Color(0xFFD9822B)
         : (activeIndex >= 0
@@ -468,9 +513,8 @@ class _DetailStatusRuler extends StatelessWidget {
             : const Color(0xFFF4F7FA),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: isDark
-              ? const Color(0xFF2A333D)
-              : const Color(0xFFE6ECF2),
+          color:
+              isDark ? const Color(0xFF2A333D) : const Color(0xFFE6ECF2),
         ),
       ),
       child: Row(
@@ -593,14 +637,10 @@ class _ExpandableCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1E242B)
-            : const Color(0xFFFBFDFD),
+        color: isDark ? const Color(0xFF1E242B) : const Color(0xFFFBFDFD),
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         border: Border.all(
-          color: isDark
-              ? const Color(0xFF2E3742)
-              : const Color(0xFFE2E8F0),
+          color: isDark ? const Color(0xFF2E3742) : const Color(0xFFE2E8F0),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -611,14 +651,15 @@ class _ExpandableCard extends StatelessWidget {
           leading: Icon(
             icon,
             size: 18,
-            color: isDark
-                ? const Color(0xFF7BB7D4)
-                : const Color(0xFF3A7CA5),
+            color:
+                isDark ? const Color(0xFF7BB7D4) : const Color(0xFF3A7CA5),
           ),
           title: Text(
             title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
               color: scheme.onSurface,
             ),
@@ -631,66 +672,6 @@ class _ExpandableCard extends StatelessWidget {
           ),
           children: [child],
         ),
-      ),
-    );
-  }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({
-    required this.icon,
-    required this.title,
-    required this.rows,
-  });
-
-  final IconData icon;
-  final String title;
-  final List<_Row> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1E242B)
-            : const Color(0xFFFBFDFD),
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(
-          color: isDark
-              ? const Color(0xFF2E3742)
-              : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(
-                icon,
-                size: 18,
-                color: isDark
-                    ? const Color(0xFF7BB7D4)
-                    : const Color(0xFF3A7CA5),
-              ),
-              const SizedBox(width: AppSizes.spaceSm),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSizes.spaceSmMd),
-          ...rows,
-        ],
       ),
     );
   }
@@ -739,8 +720,8 @@ class _Row extends StatelessWidget {
   }
 }
 
-class _IssuesSection extends StatelessWidget {
-  const _IssuesSection({required this.issues});
+class _IssuesList extends StatelessWidget {
+  const _IssuesList({required this.issues});
 
   final List<ReceiptIssue> issues;
 
@@ -748,172 +729,102 @@ class _IssuesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark
-        ? const Color(0xFF7BB7D4)
-        : const Color(0xFF3A7CA5);
+    final accent =
+        isDark ? const Color(0xFF7BB7D4) : const Color(0xFF3A7CA5);
 
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1E242B)
-            : const Color(0xFFFBFDFD),
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(
-          color: isDark
-              ? const Color(0xFF2E3742)
-              : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return Column(
+      children: List.generate(issues.length, (i) {
+        final issue = issues[i];
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.build_outlined, size: 18, color: accent),
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(AppSizes.radiusSm),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  '${i + 1}',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.bold,
+                    color: accent,
+                  ),
+                ),
+              ),
               const SizedBox(width: AppSizes.spaceSm),
-              Text(
-                'الأعطال (${issues.length})',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      issue.title,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface,
+                      ),
+                    ),
+                    if (issue.description != null &&
+                        issue.description!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        issue.description!,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSizes.spaceSm),
-          ...List.generate(issues.length, (i) {
-            final issue = issues[i];
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(AppSizes.radiusSm),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                      '${i + 1}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: accent,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSizes.spaceSm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          issue.title,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: scheme.onSurface,
-                          ),
-                        ),
-                        if (issue.description != null &&
-                            issue.description!.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            issue.description!,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: scheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
+        );
+      }),
     );
   }
 }
 
-class _AccessoriesSection extends StatelessWidget {
-  const _AccessoriesSection({required this.accessories});
+class _AccessoriesList extends StatelessWidget {
+  const _AccessoriesList({required this.accessories});
 
   final List<ReceiptAccessory> accessories;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark
-        ? const Color(0xFF7BB7D4)
-        : const Color(0xFF3A7CA5);
+    final accent =
+        isDark ? const Color(0xFF7BB7D4) : const Color(0xFF3A7CA5);
     final included = accessories.where((a) => a.isIncluded).toList();
 
-    return Container(
-      padding: const EdgeInsets.all(AppSizes.spaceSmMd),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1E242B)
-            : const Color(0xFFFBFDFD),
-        borderRadius: BorderRadius.circular(AppSizes.radiusLg),
-        border: Border.all(
-          color: isDark
-              ? const Color(0xFF2E3742)
-              : const Color(0xFFE2E8F0),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(
-                Icons.inventory_2_outlined,
-                size: 18,
-                color: accent,
-              ),
-              const SizedBox(width: AppSizes.spaceSm),
-              Text(
-                'الملحقات (${included.length})',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
-                  color: scheme.onSurface,
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: included
+            .map(
+              (a) => Chip(
+                avatar: Icon(
+                  Icons.check_circle,
+                  size: 14,
+                  color: accent,
                 ),
+                label: Text(a.name),
+                labelStyle: const TextStyle(fontSize: 12),
+                padding: EdgeInsets.zero,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-            ],
-          ),
-          const SizedBox(height: AppSizes.spaceSm),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: included
-                .map(
-                  (a) => Chip(
-                    avatar: Icon(
-                      Icons.check_circle,
-                      size: 14,
-                      color: accent,
-                    ),
-                    label: Text(a.name),
-                    labelStyle: const TextStyle(fontSize: 12),
-                    padding: EdgeInsets.zero,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                )
-                .toList(),
-          ),
-        ],
+            )
+            .toList(),
       ),
     );
   }
@@ -928,16 +839,13 @@ class _PricingSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final accent = isDark
-        ? const Color(0xFF7BB7D4)
-        : const Color(0xFF3A7CA5);
+    final accent =
+        isDark ? const Color(0xFF7BB7D4) : const Color(0xFF3A7CA5);
 
     return Container(
       padding: const EdgeInsets.all(AppSizes.spaceSmMd),
       decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF1F2A33)
-            : const Color(0xFFF1F6FA),
+        color: isDark ? const Color(0xFF1F2A33) : const Color(0xFFF1F6FA),
         borderRadius: BorderRadius.circular(AppSizes.radiusLg),
         border: Border.all(
           color: accent.withValues(alpha: 0.3),
@@ -978,7 +886,10 @@ class _PricingSection extends StatelessWidget {
               value: CurrencyFormatter.format(receipt.tax),
               scheme: scheme,
             ),
-          Divider(height: 12, color: scheme.outlineVariant.withValues(alpha: 0.5)),
+          Divider(
+            height: 12,
+            color: scheme.outlineVariant.withValues(alpha: 0.5),
+          ),
           _PriceRow(
             label: 'الإجمالي',
             value: CurrencyFormatter.format(receipt.total),
@@ -990,18 +901,16 @@ class _PricingSection extends StatelessWidget {
               label: 'المدفوع',
               value: CurrencyFormatter.format(receipt.deposit),
               scheme: scheme,
-              color: isDark
-                  ? const Color(0xFF52B788)
-                  : const Color(0xFF2D8A68),
+              color:
+                  isDark ? const Color(0xFF52B788) : const Color(0xFF2D8A68),
             ),
           if (receipt.remainingAmount > 0)
             _PriceRow(
               label: 'المتبقي',
               value: CurrencyFormatter.format(receipt.remainingAmount),
               scheme: scheme,
-              color: isDark
-                  ? const Color(0xFFE07A7A)
-                  : const Color(0xFFC85A5A),
+              color:
+                  isDark ? const Color(0xFFE07A7A) : const Color(0xFFC85A5A),
               bold: true,
             ),
         ],

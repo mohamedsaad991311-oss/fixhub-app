@@ -78,6 +78,89 @@ const _navIcons = [
   Icons.settings_outlined,
 ];
 
+/// نافذة إشعارات النظام الموحّدة (التحديثات + الاشتراك + تنبيهات التطبيق)
+void _showSystemNotificationsDialog(
+  BuildContext context, {
+  required UpdateInfo? updateInfo,
+  required int? daysLeft,
+  required bool isExpired,
+  required bool isAdmin,
+}) {
+  final hasSubAlert =
+      !isAdmin && daysLeft != null && (isExpired || daysLeft <= 7);
+
+  showDialog(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Row(
+        children: [
+          Icon(Icons.notifications_active, color: Colors.blue),
+          SizedBox(width: 8),
+          Expanded(child: Text('إشعارات النظام')),
+        ],
+      ),
+      content: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (updateInfo != null)
+                ListTile(
+                  leading: const Icon(Icons.system_update_alt_rounded,
+                      color: Color(0xFF10B981)),
+                  title: Text('تحديث جديد متاح (${updateInfo.latestVersion})'),
+                  subtitle: const Text('اضغط لتحميل وتثبيت أحدث إصدار من تكة'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    UpdateChecker.checkForUpdate(context);
+                  },
+                ),
+              if (hasSubAlert)
+                ListTile(
+                  leading: Icon(
+                    isExpired
+                        ? Icons.error_outline
+                        : Icons.hourglass_bottom_rounded,
+                    color: isExpired
+                        ? const Color(0xFFEF4444)
+                        : const Color(0xFFF59E0B),
+                  ),
+                  title: Text(
+                    isExpired
+                        ? 'انتهى الاشتراك'
+                        : (daysLeft == 0
+                            ? 'آخر يوم في الاشتراك'
+                            : 'متبقي $daysLeft يوم في الاشتراك'),
+                  ),
+                  subtitle: const Text('اضغط لعرض تفاصيل الاشتراك والتجديد'),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    context.push(RouteNames.subscription);
+                  },
+                ),
+              if (updateInfo == null && !hasSubAlert)
+                const ListTile(
+                  leading: Icon(Icons.check_circle, color: Colors.green),
+                  title: Text('لا توجد إشعارات جديدة'),
+                  subtitle:
+                      Text('النظام والتطبيق يعملان بأحدث إصدار وبشكل طبيعي.'),
+                ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: const Text('إغلاق'),
+        ),
+      ],
+    ),
+  );
+}
+
 PreferredSizeWidget _buildUnifiedAppBar(
   BuildContext context,
   WidgetRef ref,
@@ -91,14 +174,12 @@ PreferredSizeWidget _buildUnifiedAppBar(
 
   final auth = ref.watch(authProvider).valueOrNull;
   final isAdmin = auth?.user?.isAdmin ?? false;
-  final tenant = auth?.tenant;
-  final hasWallets =
-      isAdmin || tenant == null || tenant.hasMode(TenantModes.wallets);
   final daysLeft = auth?.subscriptionDaysLeft;
   final isExpired = auth?.isSubscriptionExpired ?? false;
   final updateInfo = ref.watch(availableUpdateProvider).valueOrNull;
 
-  final isWide = MediaQuery.sizeOf(context).width >= 600;
+  final notifCount = (updateInfo != null ? 1 : 0) +
+      ((!isAdmin && daysLeft != null && (isExpired || daysLeft <= 7)) ? 1 : 0);
 
   return AppBar(
     leading: Builder(
@@ -111,20 +192,6 @@ PreferredSizeWidget _buildUnifiedAppBar(
     title: Text(title),
     backgroundColor: scheme.surfaceContainer,
     actions: [
-      // ─── إشعار التحديث العلوي (يظهر فقط عند وجود إصدار أحدث) ───
-      if (updateInfo != null)
-        IconButton(
-          tooltip: 'تحديث جديد متاح (${updateInfo.latestVersion})',
-          onPressed: () => UpdateChecker.checkForUpdate(context),
-          icon: Badge(
-            label: const Text('جديد', style: TextStyle(fontSize: 9)),
-            backgroundColor: const Color(0xFF10B981),
-            child: Icon(
-              Icons.system_update_alt_rounded,
-              color: scheme.primary,
-            ),
-          ),
-        ),
       // ─── عداد الأيام المتبقية للاشتراك / الفترة التجريبية ───
       if (!isAdmin && daysLeft != null) ...[
         Center(
@@ -186,45 +253,28 @@ PreferredSizeWidget _buildUnifiedAppBar(
         ),
         const SizedBox(width: 4),
       ],
-      // ─── مربع المحافظ الإلكترونية (جنب المظهر واللغة) ───
-      if (hasWallets) ...[
-        Center(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(10),
-            onTap: () => context.push(RouteNames.wallets),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: scheme.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                  color: scheme.primary.withValues(alpha: 0.35),
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.account_balance_wallet_rounded,
-                    size: 17,
-                    color: scheme.primary,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    isWide ? 'المحافظ الإلكترونية' : 'المحافظ',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.primary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+      // ─── 1) جرس إشعارات النظام ───
+      IconButton(
+        tooltip: 'إشعارات النظام',
+        onPressed: () => _showSystemNotificationsDialog(
+          context,
+          updateInfo: updateInfo,
+          daysLeft: daysLeft,
+          isExpired: isExpired,
+          isAdmin: isAdmin,
         ),
-        const SizedBox(width: 4),
-      ],
+        icon: notifCount > 0
+            ? Badge(
+                label:
+                    Text('$notifCount', style: const TextStyle(fontSize: 10)),
+                backgroundColor: updateInfo != null
+                    ? const Color(0xFF10B981)
+                    : const Color(0xFFEF4444),
+                child: const Icon(Icons.notifications_outlined),
+              )
+            : const Icon(Icons.notifications_outlined),
+      ),
+      // ─── 2) إعدادات المظهر ───
       IconButton(
         icon: const Icon(Icons.palette_outlined),
         tooltip: 'إعدادات المظهر',
@@ -237,6 +287,7 @@ PreferredSizeWidget _buildUnifiedAppBar(
           );
         },
       ),
+      // ─── 3) تغيير اللغة ───
       IconButton(
         icon: const Icon(Icons.language),
         tooltip: 'تغيير اللغة',

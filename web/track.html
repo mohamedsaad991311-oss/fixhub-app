@@ -1,73 +1,444 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FixHub - تتبع جهازك</title>
-  <link rel="stylesheet" href="track.css">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تتبع حالة جهازك | FixHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fa;
+      --card: #fbfdfd;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #3a7ca5;
+      --primary-soft: rgba(58, 124, 165, 0.12);
+      --success: #2d8a68;
+      --warning: #d9822b;
+      --danger: #c85a5a;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .container { width: 100%; max-width: 480px; }
+
+    .header {
+      text-align: center;
+      margin-bottom: 14px;
+      padding: 18px 16px;
+      background: linear-gradient(135deg, #214e6d, #3a7ca5);
+      color: #fff;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(58, 124, 165, 0.18);
+    }
+    .shop-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin: 0 auto 8px;
+      background: rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .shop-logo img { width: 100%; height: 100%; border-radius: 14px; object-fit: cover; }
+    .header h1 { font-size: 20px; font-weight: 800; }
+    .header p { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .search-box { display: flex; gap: 8px; }
+    .search-box input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      direction: ltr;
+      text-align: center;
+      background: #fff;
+    }
+    .search-box input:focus { border-color: var(--primary); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    /* المسطرة المتحركة بأيقونة موبايل */
+    .ruler-wrap { margin: 22px 6px 10px; position: relative; }
+    .ruler-track {
+      position: relative;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin: 18px 20px 26px;
+    }
+    .ruler-fill {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 0.5s ease, background 0.3s ease;
+      width: 0%;
+    }
+    .phone-marker {
+      position: absolute;
+      top: -15px;
+      right: 0%;
+      transform: translateX(50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+      transition: right 0.5s ease, border-color 0.3s ease;
+      z-index: 3;
+    }
+
+    .steps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: -18px;
+    }
+    .step {
+      text-align: center;
+      width: 25%;
+      position: relative;
+    }
+    .step .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid var(--border);
+      margin: 0 auto 6px;
+    }
+    .step.done .dot { background: var(--success); border-color: var(--success); }
+    .step.active .dot { background: var(--primary); border-color: var(--primary); }
+    .step.waiting .dot { background: var(--warning); border-color: var(--warning); }
+    .step span { font-size: 11px; font-weight: 600; color: var(--muted); display: block; }
+    .step.active span, .step.done span, .step.waiting span { color: var(--text); font-weight: 700; }
+
+    .note-box {
+      background: #f1f6fa;
+      border-right: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row .label { color: var(--muted); }
+    .row .value { font-weight: 700; }
+
+    .whatsapp-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      background: #10b981;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+      margin-top: 6px;
+    }
+
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 14px; }
+    .msg { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 14px; }
+    .hidden { display: none; }
+  </style>
 </head>
 <body>
-  <!-- ═══ Header ═══ -->
-  <header class="header">
-    <div class="logo">
-      <div class="logo-icon">🔧</div>
-      <div class="logo-text">FixHub</div>
+  <div class="container">
+    <div class="header">
+      <div class="shop-logo" id="shopLogo">🔧</div>
+      <h1 id="shopName">FixHub</h1>
+      <p>متابعة حالة صيانة جهازك لحظة بلحظة</p>
     </div>
-    <p class="header-subtitle">نظام تتبع صيانة الموبايل</p>
-  </header>
 
-  <!-- ═══ Main ═══ -->
-  <main class="main">
-    <!-- ─── Search Box ─── -->
-    <div class="search-box">
-      <h1 class="search-title">تابع حالة جهازك</h1>
-      <p class="search-subtitle">أدخل رقم التليفون أو رقم الإيصال عشان تشوف حالة جهازك</p>
+    <div class="card">
+      <div class="search-box">
+        <input id="codeInput" type="text" placeholder="رقم الإيصال أو رقم التليفون..." />
+        <button class="btn" onclick="searchReceipt()">بحث</button>
+      </div>
+    </div>
 
-      <div class="search-inputs">
-        <div class="input-group">
-          <label>رقم التليفون</label>
-          <input type="tel" id="phoneInput" placeholder="مثال: 01100055005" dir="ltr">
+    <div id="loading" class="card msg hidden">جاري تحميل بيانات الإيصال...</div>
+    <div id="errorBox" class="card msg hidden" style="color: var(--danger);"></div>
+
+    <div id="result" class="hidden">
+      <div class="card" style="text-align: center;">
+        <div style="font-size: 12.5px; color: var(--muted);">رقم الإيصال</div>
+        <div id="receiptNo" style="font-size: 20px; font-weight: 800; direction: ltr;"></div>
+        <div id="statusBadge" class="status-badge"></div>
+
+        <div class="ruler-wrap">
+          <div class="ruler-track">
+            <div class="ruler-fill" id="rulerFill"></div>
+            <div class="phone-marker" id="phoneMarker">📱</div>
+          </div>
+          <div class="steps" id="stepsBar">
+            <div class="step" data-idx="0"><div class="dot"></div><span>تم الاستلام</span></div>
+            <div class="step" data-idx="1"><div class="dot"></div><span id="step1Label">جاري الفحص</span></div>
+            <div class="step" data-idx="2"><div class="dot"></div><span>جاهز</span></div>
+            <div class="step" data-idx="3"><div class="dot"></div><span>تم التسليم</span></div>
+          </div>
         </div>
 
-        <div class="or-divider">أو</div>
-
-        <div class="input-group">
-          <label>رقم الإيصال</label>
-          <input type="text" id="receiptInput" placeholder="مثال: RCP-20261015-0001" dir="ltr">
-        </div>
+        <div id="noteBox" class="note-box hidden"></div>
       </div>
 
-      <button id="searchBtn" class="search-btn">
-        <span>بحث</span>
-        <span class="search-icon">🔍</span>
-      </button>
+      <div class="card">
+        <h3 style="font-size: 14.5px; margin-bottom: 6px;">بيانات الجهاز</h3>
+        <div class="row"><span class="label">الجهاز</span><span class="value" id="deviceName">-</span></div>
+        <div class="row"><span class="label">اللون</span><span class="value" id="deviceColor">-</span></div>
+        <div class="row"><span class="label">تاريخ الاستلام</span><span class="value" id="createdAt">-</span></div>
+        <div class="row"><span class="label">التسليم المتوقع</span><span class="value" id="expectedDate">-</span></div>
+        <div class="row"><span class="label">الضمان</span><span class="value" id="warranty">-</span></div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 14.5px; margin-bottom: 6px;">ملخص الحساب</h3>
+        <div class="row"><span class="label">الإجمالي</span><span class="value" id="total">-</span></div>
+        <div class="row"><span class="label">المدفوع</span><span class="value" id="deposit" style="color: var(--success);">-</span></div>
+        <div class="row"><span class="label">المتبقي</span><span class="value" id="remaining">-</span></div>
+      </div>
+
+      <a id="waBtn" class="whatsapp-btn hidden" target="_blank" rel="noopener">
+        تواصل مع المركز عبر واتساب
+      </a>
     </div>
 
-    <!-- ─── Results Container (مخفي في البداية) ─── -->
-    <div id="results" class="results hidden">
-      <!-- النتائج هتظهر هنا -->
-    </div>
+    <div class="footer">FixHub © 2026</div>
+  </div>
 
-    <!-- ─── Loading Spinner ─── -->
-    <div id="loading" class="loading hidden">
-      <div class="spinner"></div>
-      <p>جاري البحث...</p>
-    </div>
+  <script>
+    const SUPABASE_URL = 'https://skhssmwzdrubgkoykavo.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNraHNzbXd6ZHJ1Ymdrb3lrYXZvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE1MTI2NDksImV4cCI6MjEwNzA4ODY0OX0.z83lKNKmG15EnlyyWweAVHOtufbYfAoAM4xprbk3za0';
 
-    <!-- ─── Error Message ─── -->
-    <div id="errorMessage" class="error-message hidden">
-      <span class="error-icon">⚠️</span>
-      <p id="errorText">حدث خطأ</p>
-    </div>
-  </main>
+    const STATUS_MAP = {
+      received:      { label: 'تم الاستلام',        color: '#3a7ca5', idx: 0, pct: 0 },
+      in_progress:   { label: 'جاري الفحص والإصلاح', color: '#3a7ca5', idx: 1, pct: 33 },
+      waiting_parts: { label: 'بانتظار قطعة غيار',  color: '#d9822b', idx: 1, pct: 33, waiting: true },
+      ready:         { label: 'جاهز للاستلام',      color: '#2d8a68', idx: 2, pct: 66 },
+      delivered:     { label: 'تم التسليم',         color: '#1f6e54', idx: 3, pct: 100 },
+      rejected:      { label: 'تم الرفض / ملغي',    color: '#c85a5a', idx: -1, pct: 0 },
+    };
 
-  <!-- ═══ Footer ═══ -->
-  <footer class="footer">
-    <p>صُنع بحب في مصر 🇪🇬 — FixHub © 2026</p>
-  </footer>
+    function formatDate(iso) {
+      if (!iso) return '-';
+      const d = new Date(iso);
+      return isNaN(d) ? '-' : d.toLocaleDateString('ar-EG');
+    }
 
-  <!-- ═══ JS ═══ -->
-  <script src="track.js"></script>
+    function formatMoney(v) {
+      const n = Number(v || 0);
+      return n > 0 ? `${n.toLocaleString('ar-EG')} ج.م` : 'يُحدد بعد الفحص';
+    }
+
+    function normalizeWhatsApp(phone) {
+      const digits = (phone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      return digits.startsWith('0') ? '2' + digits : digits;
+    }
+
+    async function loadReceipt(code) {
+      const loading = document.getElementById('loading');
+      const errorBox = document.getElementById('errorBox');
+      const result = document.getElementById('result');
+
+      result.classList.add('hidden');
+      errorBox.classList.add('hidden');
+      loading.classList.remove('hidden');
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_public_receipt_track`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify({ p_code: code.trim() }),
+        });
+
+        const data = await res.json();
+        loading.classList.add('hidden');
+
+        if (!res.ok || !data) {
+          errorBox.textContent = 'لم يتم العثور على إيصال بهذا الرقم. تأكد من الرقم وحاول مرة أخرى.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        renderReceipt(data);
+      } catch (e) {
+        loading.classList.add('hidden');
+        errorBox.textContent = 'تعذر الاتصال بالخادم، حاول مرة أخرى بعد قليل.';
+        errorBox.classList.remove('hidden');
+      }
+    }
+
+    function renderReceipt(r) {
+      // اسم الورشة والشعار (Multi-Tenant)
+      const shopName = r.shop_name || 'مركز الصيانة';
+      document.getElementById('shopName').textContent = shopName;
+      document.title = `تتبع جهازك | ${shopName}`;
+      const logoEl = document.getElementById('shopLogo');
+      if (r.shop_logo) {
+        logoEl.innerHTML = `<img src="${r.shop_logo}" alt="${shopName}" />`;
+      } else {
+        logoEl.textContent = '🔧';
+      }
+
+      const st = STATUS_MAP[r.status] || { label: r.status || 'غير معروف', color: '#3a7ca5', idx: 0, pct: 0 };
+
+      document.getElementById('receiptNo').textContent = `#${r.receipt_number || '-'}`;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = st.label;
+      badge.style.background = `${st.color}1F`;
+      badge.style.color = st.color;
+
+      // تحريك المسطرة وأيقونة الموبايل
+      const fill = document.getElementById('rulerFill');
+      const marker = document.getElementById('phoneMarker');
+      fill.style.width = `${st.pct}%`;
+      fill.style.background = st.color;
+      marker.style.right = `${st.pct}%`;
+      marker.style.borderColor = st.color;
+
+      document.getElementById('step1Label').textContent = st.waiting ? 'انتظار قطعة' : 'جاري الفحص';
+      document.querySelectorAll('#stepsBar .step').forEach((el) => {
+        el.classList.remove('active', 'done', 'waiting');
+        const idx = Number(el.dataset.idx);
+        if (st.idx < 0) return;
+        if (idx < st.idx) el.classList.add('done');
+        else if (idx === st.idx) el.classList.add(st.waiting ? 'waiting' : 'active');
+      });
+
+      // ملاحظة الفني الاختيارية
+      const noteBox = document.getElementById('noteBox');
+      if (r.public_notes && r.public_notes.trim()) {
+        noteBox.textContent = `ملاحظة المركز: ${r.public_notes}`;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      // بيانات الجهاز
+      const device = [r.device_brand, r.device_model].filter(Boolean).join(' ') || '-';
+      document.getElementById('deviceName').textContent = device;
+      document.getElementById('deviceColor').textContent = r.device_color || '-';
+      document.getElementById('createdAt').textContent = formatDate(r.created_at);
+      document.getElementById('expectedDate').textContent = formatDate(r.expected_delivery_date);
+      document.getElementById('warranty').textContent = r.warranty_days > 0 ? `${r.warranty_days} يوم` : '-';
+
+      // ملخص الحساب
+      const totalNum = Number(r.total || 0);
+      const remNum = Number(r.remaining_amount || 0);
+      document.getElementById('total').textContent = formatMoney(totalNum);
+      document.getElementById('deposit').textContent = formatMoney(r.deposit);
+      const remEl = document.getElementById('remaining');
+      if (totalNum > 0 && remNum <= 0) {
+        remEl.textContent = 'خالص';
+        remEl.style.color = 'var(--success)';
+      } else if (totalNum > 0) {
+        remEl.textContent = `${remNum.toLocaleString('ar-EG')} ج.م`;
+        remEl.style.color = 'var(--danger)';
+      } else {
+        remEl.textContent = '-';
+        remEl.style.color = 'var(--text)';
+      }
+
+      // زر واتساب الخاص بالورشة
+      const waBtn = document.getElementById('waBtn');
+      const waPhone = normalizeWhatsApp(r.shop_phone);
+      if (waPhone) {
+        const msg = encodeURIComponent(`مرحباً ${shopName}، أستفسر عن إيصال الصيانة رقم #${r.receipt_number}`);
+        waBtn.href = `https://wa.me/${waPhone}?text=${msg}`;
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
+
+      document.getElementById('result').classList.remove('hidden');
+    }
+
+    function searchReceipt() {
+      const code = document.getElementById('codeInput').value.trim();
+      if (!code) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set('code', code);
+      window.history.replaceState({}, '', url);
+      loadReceipt(code);
+    }
+
+    document.getElementById('codeInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') searchReceipt();
+    });
+
+    // تحميل تلقائي من الرابط (?code=XXX أو ?id=XXX)
+    const params = new URLSearchParams(window.location.search);
+    const initialCode = params.get('code') || params.get('id') || '';
+    if (initialCode) {
+      document.getElementById('codeInput').value = initialCode;
+      loadReceipt(initialCode);
+    }
+  </script>
 </body>
 </html>

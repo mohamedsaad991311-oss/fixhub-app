@@ -3,9 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'inventory_form_v2_page.dart';
+
+import '../../../../core/widgets/takka_hover_card.dart';
 import '../../../pos/presentation/pages/pos_screen.dart';
 import '../../../suppliers/presentation/pages/suppliers_list_page.dart';
+import 'inventory_form_v2_page.dart';
 
 class InventoryListV2Page extends StatefulWidget {
   const InventoryListV2Page({super.key});
@@ -40,7 +42,9 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
 
   bool _isItemLowStock(Map item) {
     final type = (item['item_type'] ?? 'accessory').toString();
-    if (type == 'phone_new' || type == 'phone_used') return false;
+    if (type == 'phone_new' || type == 'phone_used') {
+      return false;
+    }
     final qty = (item['quantity'] as num?)?.toInt() ?? 0;
     final minQty = (item['min_quantity'] as num?)?.toInt() ?? 3;
     return qty <= minQty;
@@ -52,7 +56,9 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
   Future<void> _fetchItems() async {
     try {
       final user = _client.auth.currentUser;
-      if (user == null) throw 'غير مسجل دخول';
+      if (user == null) {
+        throw 'غير مسجل دخول';
+      }
 
       final staff = await _client
           .from('staff')
@@ -60,7 +66,9 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
           .eq('user_id', user.id)
           .maybeSingle();
       final tenantId = staff?['tenant_id'];
-      if (tenantId == null) throw 'لا يوجد tenant_id';
+      if (tenantId == null) {
+        throw 'لا يوجد tenant_id';
+      }
 
       final res = await _client
           .from('inventory')
@@ -69,14 +77,18 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
           .isFilter('deleted_at', null)
           .order('created_at', ascending: false);
 
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() {
         _items = List.from(res as List);
         _applyFilter();
         _isLoading = false;
       });
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text('خطأ: $e')));
@@ -114,7 +126,9 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
 
   Future<void> _sendLowStockWhatsApp() async {
     final lows = _lowStockItems;
-    if (lows.isEmpty) return;
+    if (lows.isEmpty) {
+      return;
+    }
 
     final lines = <String>[
       'السلام عليكم، مطلوب طلبية نواقص للمركز:',
@@ -137,8 +151,12 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
   }
 
   IconData _getIconForItem(Map item) {
-    if (item['item_type'] == 'phone_new') return Icons.phone_iphone;
-    if (item['item_type'] == 'phone_used') return Icons.phone_android;
+    if (item['item_type'] == 'phone_new') {
+      return Icons.phone_iphone;
+    }
+    if (item['item_type'] == 'phone_used') {
+      return Icons.phone_android;
+    }
 
     final nameAr = (item['name_ar'] ?? item['name'] ?? '').toString();
     final nameEn = (item['name'] ?? '').toString().toLowerCase();
@@ -204,7 +222,9 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
       ),
     );
 
-    if (confirm != true) return;
+    if (confirm != true) {
+      return;
+    }
 
     try {
       await _client.from('inventory').update(
@@ -231,7 +251,9 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
       context,
       MaterialPageRoute(builder: (_) => InventoryFormV2Page(itemToEdit: item)),
     );
-    if (result == true) _fetchItems();
+    if (result == true) {
+      _fetchItems();
+    }
   }
 
   @override
@@ -358,98 +380,104 @@ class _InventoryListV2PageState extends State<InventoryListV2Page> {
                           final imei =
                               (item['imei'] ?? item['serial_number'] ?? '')
                                   .toString();
+                          final accentColor = isLowStock
+                              ? Colors.red
+                              : isPhone
+                                  ? Colors.blue
+                                  : Colors.green;
 
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            child: ListTile(
-                              leading: CircleAvatar(
-                                backgroundColor: isLowStock
-                                    ? Colors.red.withValues(alpha: 0.15)
-                                    : isPhone
-                                        ? Colors.blue.withValues(alpha: 0.2)
-                                        : Colors.green.withValues(alpha: 0.2),
-                                child: Icon(
-                                  _getIconForItem(item),
-                                  color: isLowStock
-                                      ? Colors.red
-                                      : isPhone
-                                          ? Colors.blue
-                                          : Colors.green,
-                                ),
-                              ),
-                              title: Text(
-                                (item['name_ar'] ?? item['name'] ?? 'بدون اسم')
-                                    .toString(),
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w700),
-                              ),
-                              subtitle: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'بيع: ${item['selling_price']} ج.م | شراء: ${item['cost_price'] ?? 0} ج.م',
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: TakkaHoverCard(
+                              onTap: () => _openForm(item),
+                              accentColor: accentColor,
+                              radius: 12,
+                              padding: EdgeInsets.zero,
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor:
+                                      accentColor.withValues(alpha: 0.15),
+                                  child: Icon(
+                                    _getIconForItem(item),
+                                    color: accentColor,
                                   ),
-                                  Row(
-                                    children: [
-                                      Text(
-                                        isLowStock
-                                            ? 'الكمية: $qty (نواقص!)'
-                                            : 'الكمية: $qty',
-                                        style: TextStyle(
-                                          color: isLowStock
-                                              ? Colors.red
-                                              : Colors.grey,
-                                          fontWeight: isLowStock
-                                              ? FontWeight.bold
-                                              : FontWeight.normal,
+                                ),
+                                title: Text(
+                                  (item['name_ar'] ??
+                                          item['name'] ??
+                                          'بدون اسم')
+                                      .toString(),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w700),
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'بيع: ${item['selling_price']} ج.م | شراء: ${item['cost_price'] ?? 0} ج.م',
+                                    ),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          isLowStock
+                                              ? 'الكمية: $qty (نواقص!)'
+                                              : 'الكمية: $qty',
+                                          style: TextStyle(
+                                            color: isLowStock
+                                                ? Colors.red
+                                                : Colors.grey,
+                                            fontWeight: isLowStock
+                                                ? FontWeight.bold
+                                                : FontWeight.normal,
+                                          ),
                                         ),
-                                      ),
-                                      if (imei.isNotEmpty) ...[
-                                        const SizedBox(width: 8),
-                                        Expanded(
-                                          child: Text(
-                                            'IMEI: $imei',
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                              fontSize: 11,
-                                              color: Colors.blueGrey,
+                                        if (imei.isNotEmpty) ...[
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              'IMEI: $imei',
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                color: Colors.blueGrey,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                      ] else if (item['barcode'] != null &&
-                                          item['barcode']
-                                              .toString()
-                                              .isNotEmpty) ...[
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          'باركود: ${item['barcode']}',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.grey,
+                                        ] else if (item['barcode'] != null &&
+                                            item['barcode']
+                                                .toString()
+                                                .isNotEmpty) ...[
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            'باركود: ${item['barcode']}',
+                                            style: const TextStyle(
+                                              fontSize: 11,
+                                              color: Colors.grey,
+                                            ),
                                           ),
-                                        ),
+                                        ],
                                       ],
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  IconButton(
-                                    tooltip: 'تعديل',
-                                    icon: const Icon(Icons.edit,
-                                        color: Colors.blue),
-                                    onPressed: () => _openForm(item),
-                                  ),
-                                  IconButton(
-                                    tooltip: 'حذف',
-                                    icon: const Icon(Icons.delete,
-                                        color: Colors.red),
-                                    onPressed: () =>
-                                        _deleteItem(item['id'].toString()),
-                                  ),
-                                ],
+                                    ),
+                                  ],
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      tooltip: 'تعديل',
+                                      icon: const Icon(Icons.edit,
+                                          color: Colors.blue),
+                                      onPressed: () => _openForm(item),
+                                    ),
+                                    IconButton(
+                                      tooltip: 'حذف',
+                                      icon: const Icon(Icons.delete,
+                                          color: Colors.red),
+                                      onPressed: () =>
+                                          _deleteItem(item['id'].toString()),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           );

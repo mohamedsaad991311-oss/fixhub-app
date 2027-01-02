@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -333,25 +333,6 @@ class InventoryService {
       if (kDebugMode) print('InventoryService.delete error: $e');
       return false;
     }
-  Future<List<Map<String, dynamic>>> listDeletedRaw() async {
-    try {
-      final r = await _client.from(_table).select().not('deleted_at', 'is', null).order('deleted_at', ascending: false);
-      return List<Map<String, dynamic>>.from(r as List);
-    } catch (e) {
-      return [];
-    }
-  }
-
-  Future<String?> restoreWithError(String id) async { try { final res = await _client.rpc('restore_row', params: {'p_table': _table, 'p_id': id.trim()}); return res == true ? null : 'DB returned: $res'; } catch (e) { return e.toString(); } } Future<bool> restore(String id) async => (await restoreWithError(id)) == null;
-
-  Future<bool> permanentDelete(String id) async {
-    try {
-      final res = await _client.rpc('hard_delete_inventory_item', params: {'p_id': id}); return res == true;
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
 
   }
 
@@ -635,7 +616,6 @@ class InventoryService {
   Future<bool> permanentDelete(String id) async {
     try {
       final res = await _client.rpc('hard_delete_inventory_item', params: {'p_id': id}); return res == true;
-      return true;
     } catch (e) {
       return false;
     }

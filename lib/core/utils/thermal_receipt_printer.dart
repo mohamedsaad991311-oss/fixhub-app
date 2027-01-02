@@ -34,7 +34,7 @@ class ThermalPrintConfig {
   final bool showSignature;
   final bool showBarcode;
   final bool showWarranty;
-  final bool showQrCode; // مخفي افتراضياً لحد ما صفحة التتبع تتنشر
+  final bool showQrCode; // مُفعّل افتراضياً بعد نشر صفحة التتبع
 
   // نصوص إخلاء المسؤولية
   final String disclaimer1;
@@ -60,7 +60,7 @@ class ThermalPrintConfig {
     this.showSignature = true,
     this.showBarcode = true,
     this.showWarranty = true,
-    this.showQrCode = false,
+    this.showQrCode = true,
     this.disclaimer1 = 'المركز غير مسؤول عن الملحقات غير المسجلة بالإيصال.',
     this.disclaimer2 =
         'المركز غير مسؤول عن أي أعطال أخرى غير المثبتة بالإيصال.',
@@ -162,7 +162,7 @@ class ThermalPrintConfig {
       showSignature: json['showSignature'] as bool? ?? true,
       showBarcode: json['showBarcode'] as bool? ?? true,
       showWarranty: json['showWarranty'] as bool? ?? true,
-      showQrCode: json['showQrCode'] as bool? ?? false,
+      showQrCode: json['showQrCode'] as bool? ?? true,
       disclaimer1: json['disclaimer1'] as String? ??
           'المركز غير مسؤول عن الملحقات غير المسجلة بالإيصال.',
       disclaimer2: json['disclaimer2'] as String? ??
@@ -335,20 +335,30 @@ class ThermalReceiptPrinter {
                   ],
                 ),
                 pw.Divider(thickness: 0.5, height: 1.0),
-                _kvRow('العميل:', receipt.customerName, cfg: cfg, compact: true),
+                _kvRow('العميل:', receipt.customerName,
+                    cfg: cfg, compact: true),
                 if (cfg.showPhone && receipt.customerPhone?.isNotEmpty == true)
-                  _kvRow('تليفون:', receipt.customerPhone!, cfg: cfg, compact: true),
-                _kvRow('الجهاز:', receipt.deviceFullName, cfg: cfg, compact: true),
+                  _kvRow('تليفون:', receipt.customerPhone!,
+                      cfg: cfg, compact: true),
+                _kvRow('الجهاز:', receipt.deviceFullName,
+                    cfg: cfg, compact: true),
                 if (cfg.showColor && receipt.deviceColor?.isNotEmpty == true)
-                  _kvRow('اللون:', receipt.deviceColor!, cfg: cfg, compact: true),
-                if (cfg.showPassword && receipt.devicePassword?.isNotEmpty == true)
-                  _kvRow('القفل:', receipt.devicePassword!, cfg: cfg, compact: true),
-                if (cfg.showPattern && receipt.lockPatternImage?.isNotEmpty == true)
-                  _kvRow('النمط:', receipt.lockPatternImage!, cfg: cfg, compact: true),
+                  _kvRow('اللون:', receipt.deviceColor!,
+                      cfg: cfg, compact: true),
+                if (cfg.showPassword &&
+                    receipt.devicePassword?.isNotEmpty == true)
+                  _kvRow('القفل:', receipt.devicePassword!,
+                      cfg: cfg, compact: true),
+                if (cfg.showPattern &&
+                    receipt.lockPatternImage?.isNotEmpty == true)
+                  _kvRow('النمط:', receipt.lockPatternImage!,
+                      cfg: cfg, compact: true),
                 if (cfg.showImei && receipt.deviceImei?.isNotEmpty == true)
                   _kvRow('IMEI:', receipt.deviceImei!, cfg: cfg, compact: true),
-                if (cfg.showCondition && receipt.conditionNotes?.isNotEmpty == true)
-                  _kvRow('الحالة:', receipt.conditionNotes!, cfg: cfg, compact: true),
+                if (cfg.showCondition &&
+                    receipt.conditionNotes?.isNotEmpty == true)
+                  _kvRow('الحالة:', receipt.conditionNotes!,
+                      cfg: cfg, compact: true),
                 _kvRow('الأعطال:', issuesText, cfg: cfg, compact: true),
                 if (cfg.showAccessories)
                   _kvRow('الملحقات:', accText, cfg: cfg, compact: true),
@@ -491,16 +501,16 @@ class ThermalReceiptPrinter {
                     _kvRow('الضمان:', '${receipt.warrantyDays} يوم', cfg: cfg),
                   _kvRow('التاريخ:', dateStr, cfg: cfg),
                   if (cfg.showQrCode) ...[
-                    pw.SizedBox(height: 1.0),
+                    pw.SizedBox(height: 1.5),
                     pw.Center(
                       child: pw.BarcodeWidget(
                         barcode: pw.Barcode.qrCode(),
                         data: trackUrl,
-                        width: 36,
-                        height: 36,
+                        width: 58,
+                        height: 58,
                       ),
                     ),
-                    pw.SizedBox(height: 0.4),
+                    pw.SizedBox(height: 0.6),
                     pw.Center(
                       child: pw.Text(
                         'امسح لمتابعة جهازك',

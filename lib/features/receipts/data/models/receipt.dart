@@ -255,14 +255,14 @@ class ReceiptIssue {
   final String? description;
   final double? cost;
   final bool isResolved;
-  final String? categoryId; // ✅ جديد
+  final String? categoryId;
 
   const ReceiptIssue({
     required this.title,
     this.description,
     this.cost,
     this.isResolved = false,
-    this.categoryId, // ✅ جديد
+    this.categoryId,
   });
 
   ReceiptIssue copyWith({
@@ -270,14 +270,14 @@ class ReceiptIssue {
     String? description,
     double? cost,
     bool? isResolved,
-    String? categoryId, // ✅ جديد
+    String? categoryId,
   }) {
     return ReceiptIssue(
       title: title ?? this.title,
       description: description ?? this.description,
       cost: cost ?? this.cost,
       isResolved: isResolved ?? this.isResolved,
-      categoryId: categoryId ?? this.categoryId, // ✅ جديد
+      categoryId: categoryId ?? this.categoryId,
     );
   }
 
@@ -286,7 +286,7 @@ class ReceiptIssue {
         'description': description,
         'cost': cost,
         'is_resolved': isResolved,
-        'category_id': categoryId, // ✅ جديد
+        'category_id': categoryId,
       };
 
   factory ReceiptIssue.fromJson(Map<String, dynamic> json) {
@@ -295,7 +295,7 @@ class ReceiptIssue {
       description: json['description'] as String?,
       cost: (json['cost'] as num?)?.toDouble(),
       isResolved: json['is_resolved'] as bool? ?? false,
-      categoryId: json['category_id'] as String?, // ✅ جديد
+      categoryId: json['category_id'] as String?,
     );
   }
 }
@@ -325,6 +325,73 @@ class ReceiptAccessory {
       name: json['name'] as String? ?? '',
       isIncluded: json['is_included'] as bool? ?? true,
       notes: json['notes'] as String?,
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// ReceiptDevice — جهاز إضافي في نفس الإيصال
+// ═══════════════════════════════════════════════════════════
+class ReceiptDevice {
+  final String? deviceBrand;
+  final String? deviceModel;
+  final String? deviceColor;
+  final String? issueText;
+  final String? accessoriesText;
+  final double cost;
+
+  const ReceiptDevice({
+    this.deviceBrand,
+    this.deviceModel,
+    this.deviceColor,
+    this.issueText,
+    this.accessoriesText,
+    this.cost = 0,
+  });
+
+  String get fullName {
+    final parts = [deviceBrand, deviceModel]
+        .where((e) => e != null && e.trim().isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'جهاز إضافي';
+    return parts.join(' ');
+  }
+
+  ReceiptDevice copyWith({
+    String? deviceBrand,
+    String? deviceModel,
+    String? deviceColor,
+    String? issueText,
+    String? accessoriesText,
+    double? cost,
+  }) {
+    return ReceiptDevice(
+      deviceBrand: deviceBrand ?? this.deviceBrand,
+      deviceModel: deviceModel ?? this.deviceModel,
+      deviceColor: deviceColor ?? this.deviceColor,
+      issueText: issueText ?? this.issueText,
+      accessoriesText: accessoriesText ?? this.accessoriesText,
+      cost: cost ?? this.cost,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'device_brand': deviceBrand,
+        'device_model': deviceModel,
+        'device_color': deviceColor,
+        'issue_text': issueText,
+        'accessories_text': accessoriesText,
+        'cost': cost,
+      };
+
+  factory ReceiptDevice.fromJson(Map<String, dynamic> json) {
+    return ReceiptDevice(
+      deviceBrand: json['device_brand'] as String?,
+      deviceModel: json['device_model'] as String?,
+      deviceColor: json['device_color'] as String?,
+      issueText: json['issue_text'] as String?,
+      accessoriesText: json['accessories_text'] as String?,
+      cost: _parseDouble(json['cost']),
     );
   }
 }
@@ -382,12 +449,13 @@ class Receipt {
   final String? deviceSerial;
   final String? deviceColor;
   final String? devicePassword;
-  final String? lockType; // ✅ نوع القفل
-  final String? lockPatternImage; // ✅ صورة النمط
+  final String? lockType;
+  final String? lockPatternImage;
   final String? conditionNotes;
 
   final List<ReceiptIssue> issues;
   final List<ReceiptAccessory> accessories;
+  final List<ReceiptDevice> extraDevices; // ✅ أجهزة إضافية في نفس الإيصال
   final List<String> images;
 
   final ReceiptStatus status;
@@ -396,12 +464,12 @@ class Receipt {
 
   final double estimatedCost;
   final double finalCost;
-  final double partsCost; // ✅ تكلفة قطع الغيار
+  final double partsCost;
   final double deposit;
   final double discount;
   final double tax;
   final double total;
-  final bool isCommercial; // ✅ إيصال تجاري (نسخة واحدة للمركز)
+  final bool isCommercial;
 
   final String? trackingToken;
   final String? technicianId;
@@ -436,6 +504,7 @@ class Receipt {
     this.conditionNotes,
     this.issues = const [],
     this.accessories = const [],
+    this.extraDevices = const [],
     this.images = const [],
     this.status = ReceiptStatus.received,
     this.statusHistory = const [],
@@ -487,6 +556,7 @@ class Receipt {
     String? conditionNotes,
     List<ReceiptIssue>? issues,
     List<ReceiptAccessory>? accessories,
+    List<ReceiptDevice>? extraDevices,
     List<String>? images,
     ReceiptStatus? status,
     List<StatusChange>? statusHistory,
@@ -530,6 +600,7 @@ class Receipt {
       conditionNotes: conditionNotes ?? this.conditionNotes,
       issues: issues ?? this.issues,
       accessories: accessories ?? this.accessories,
+      extraDevices: extraDevices ?? this.extraDevices,
       images: images ?? this.images,
       status: status ?? this.status,
       statusHistory: statusHistory ?? this.statusHistory,
@@ -576,6 +647,7 @@ class Receipt {
       conditionNotes: json['condition_notes'] as String?,
       issues: _parseList(json['issues'], ReceiptIssue.fromJson),
       accessories: _parseList(json['accessories'], ReceiptAccessory.fromJson),
+      extraDevices: _parseList(json['extra_devices'], ReceiptDevice.fromJson),
       images: _parseStringList(json['images']),
       status: ReceiptStatusX.fromString(json['status'] as String?),
       statusHistory: _parseList(json['status_history'], StatusChange.fromJson),
@@ -622,6 +694,7 @@ class Receipt {
       'condition_notes': conditionNotes,
       'issues': issues.map((e) => e.toJson()).toList(),
       'accessories': accessories.map((e) => e.toJson()).toList(),
+      'extra_devices': extraDevices.map((e) => e.toJson()).toList(),
       'images': images,
       'status': status.name,
       'status_history': statusHistory.map((e) => e.toJson()).toList(),

@@ -226,7 +226,8 @@ class _WhatsappSettingsPageState extends ConsumerState<WhatsappSettingsPage> {
       '{shop_name}': 'ورشة النور',
       '{device_name}': 'iPhone 13 Pro',
       '{receipt_number}': 'RCP-20261017-0001',
-      '{tracking_url}': 'https://fixhub.app/track/abc123',
+      '{tracking_url}':
+          'https://mohamedsaad991311-oss.github.io/takka-track/?code=1001',
       '{status}': 'قيد الإصلاح',
       '{notes}': 'تم استبدال الشاشة',
       '{amount}': '1,500 ج.م',

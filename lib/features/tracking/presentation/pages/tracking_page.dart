@@ -6,8 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_sizes.dart';
-
 import '../../../../core/services/settings_service.dart';
+import '../../../../core/utils/whatsapp_receipt_helper.dart';
 import '../../../receipts/data/models/receipt.dart';
 import '../providers/tracking_provider.dart';
 import '../widgets/tracking_receipt_card.dart';
@@ -50,10 +50,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
   // ═══════════════════════════════════════════════════════════════
 
   Future<void> _copyLink(Receipt receipt) async {
-    final token = receipt.trackingToken;
-    if (token == null || token.isEmpty) return;
-
-    final link = 'https://fixhub.app/track/$token';
+    final link = WhatsappReceiptHelper.buildTrackUrl(receipt);
     await Clipboard.setData(ClipboardData(text: link));
 
     if (!mounted) return;
@@ -65,9 +62,6 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
   // ═══════════════════════════════════════════════════════════════
 
   Future<void> _sendWhatsapp(Receipt receipt) async {
-    final token = receipt.trackingToken;
-    if (token == null || token.isEmpty) return;
-
     // 1) جلب رقم واتساب الورشة من الإعدادات
     final settingsService = ref.read(settingsServiceProvider);
     final settings = await settingsService.getSettings();
@@ -91,7 +85,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
     }
 
     // 3) بناء رسالة الترحيب من القالب
-    final trackingUrl = 'https://fixhub.app/track/$token';
+    final trackingUrl = WhatsappReceiptHelper.buildTrackUrl(receipt);
     final deviceName = [
       receipt.deviceBrand,
       receipt.deviceModel,
@@ -105,7 +99,7 @@ class _TrackingPageState extends ConsumerState<TrackingPage> {
     );
 
     // 4) فتح واتساب
-    final phone = customerPhone.replaceAll(RegExp(r'\D'), '');
+    final phone = WhatsappReceiptHelper.formatPhoneForWhatsapp(customerPhone);
     final uri =
         Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(message)}');
 
@@ -638,8 +632,7 @@ class _PreviewSheet extends StatelessWidget {
                   borderRadius: BorderRadius.circular(AppSizes.radiusMd),
                 ),
                 child: Text(
-                  'هذه هي المعلومات التي سيراها العميل عند فتح رابط التتبع. '
-                  'الصفحة الفعلية على الويب ستكون في Phase 10.',
+                  'هذه هي المعلومات التي سيراها العميل عند فتح رابط التتبع عبر صفحة الويب.',
                   style: TextStyle(
                     fontSize: 12,
                     color: scheme.onSurface,

@@ -49,11 +49,17 @@ class InventoryListState {
 //  INVENTORY LIST NOTIFIER
 // ═══════════════════════════════════════════════════════════
 class InventoryListNotifier extends StateNotifier<InventoryListState> {
-  InventoryListNotifier(this._ref, this.isShopItem) : super(InventoryListState(filter: InventoryFilter(isShopItem: isShopItem))) {
+  InventoryListNotifier(this._ref, this.isShopItem)
+      : super(
+          InventoryListState(
+            filter: InventoryFilter(isShopItem: isShopItem),
+          ),
+        ) {
     load();
   }
 
-  final Ref _ref; final bool isShopItem;
+  final Ref _ref;
+  final bool isShopItem;
   InventoryService get _service => _ref.read(inventoryServiceProvider);
 
   Future<void> load() async {
@@ -87,7 +93,7 @@ class InventoryListNotifier extends StateNotifier<InventoryListState> {
     load();
   }
 
-  // ✅ فلتر الموردين
+  // فلتر الموردين
   void filterBySupplier(String? supplierId) {
     final newFilter = state.filter.copyWith(
       supplierId: supplierId,
@@ -98,7 +104,7 @@ class InventoryListNotifier extends StateNotifier<InventoryListState> {
     load();
   }
 
-  // ✅ فلتر الماركة
+  // فلتر الماركة
   void filterByBrand(String? brandName) {
     final newFilter = state.filter.copyWith(
       brandName: brandName,
@@ -136,7 +142,9 @@ class InventoryListNotifier extends StateNotifier<InventoryListState> {
 
   Future<bool> delete(String id) async {
     final ok = await _service.delete(id);
-    if (ok) load();
+    if (ok) {
+      load();
+    }
     return ok;
   }
 }
@@ -144,4 +152,7 @@ class InventoryListNotifier extends StateNotifier<InventoryListState> {
 // ═══════════════════════════════════════════════════════════
 //  PROVIDER
 // ═══════════════════════════════════════════════════════════
-final inventoryListProvider = StateNotifierProvider.family<InventoryListNotifier, InventoryListState, bool>((ref, isShopItem) { return InventoryListNotifier(ref, isShopItem); });
+final inventoryListProvider = StateNotifierProvider.family<
+    InventoryListNotifier, InventoryListState, bool>(
+  (ref, isShopItem) => InventoryListNotifier(ref, isShopItem),
+);

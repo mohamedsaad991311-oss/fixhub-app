@@ -1,4 +1,4 @@
-// lib/features/receiving/presentation/pages/receiving_wizard_page.dart
+﻿// lib/features/receiving/presentation/pages/receiving_wizard_page.dart
 
 import 'dart:convert';
 import 'dart:io';
@@ -660,7 +660,7 @@ class _ReceivingWizardPageState extends ConsumerState<ReceivingWizardPage> {
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: const Icon(Icons.close),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () {
             if (context.canPop()) {
               context.pop();

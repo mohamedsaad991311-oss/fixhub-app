@@ -1,4 +1,4 @@
-// lib/core/router/route_names.dart
+﻿// lib/core/router/route_names.dart
 
 /// â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 /// RouteNames â€” Ø«ÙˆØ§Ø¨Øª Ø£Ø³Ù…Ø§Ø¡ Ø§Ù„Ù…Ø³Ø§Ø±Ø§Øª
@@ -76,7 +76,7 @@ class RouteNames {
   static const String salesInventory = '/sales-inventory'; static const String recycleBin = '/recycle-bin';
 
   /// Point of Sale
-  static const String pos = '/pos'; static const String wallets = '/wallets';
+  static const String pos = '/pos'; static const String wallets = '/wallets';  static const String dailyLedger = '/daily-ledger';
 
   /// ØªÙØ§ØµÙŠÙ„ Ù‚Ø·Ø¹Ø©
   static const String inventoryDetail = '/inventory/:id';
